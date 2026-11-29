@@ -27,7 +27,6 @@ All 20 plans are done.
 | [019 Report Bridge capture failures](019-bridge-reports-what-failed.md) | DONE | `78b3dc9` |
 | [020 Guard Mine Storage Control settings startup](020-guard-mine-storage-settings-startup.md) | DONE | `91fd53c` |
 
-Mark a plan `DONE` once the work is implemented and all required checks pass.
 Use `IN PROGRESS` while verification is pending. Use `TODO` for work that
 hasn't started and include a reason for `BLOCKED` or `REJECTED`.
 
