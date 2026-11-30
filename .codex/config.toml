@@ -14,6 +14,7 @@ args = [
 enabled = true
 
 [marketplaces.carbonid1]
+auto_update = true
 source_type = "git"
 source = "https://github.com/carbonid1/ai.git"
 ref = "main"
