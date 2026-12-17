@@ -86,14 +86,14 @@ export const BuildingStateCounts: React.FC<Props> = ({
       <span
         aria-label={label}
         className={cn(
-          "inline-flex items-center gap-1 text-xs text-muted-foreground",
+          "inline-flex items-center gap-xs text-xs text-muted-foreground",
           className,
         )}
       >
         {visibleCounts.map(({ state, value }, index) => (
           <span key={state} className="contents">
             {index > 0 && <span aria-hidden="true">·</span>}
-            <span className="inline-flex items-center gap-0.5">
+            <span className="inline-flex items-center gap-xs">
               <span className="font-mono">{formatCount(value)}</span>
               <BuildingStateIcon state={state} />
             </span>

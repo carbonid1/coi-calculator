@@ -7,7 +7,7 @@ import {
 } from '../db/offices'
 import { type FocusAllocations } from '../focus-state'
 import { getFocusDefinitions, type OfficeFocusDefinitions } from '../office-focus-state'
-import { getDataSourceSurfaceClassName } from './DataSourceState'
+import { DataSourceBadge } from './DataSourceState'
 
 interface Props {
   calculation: OfficePlanCalculation
@@ -29,16 +29,16 @@ const Metric = ({ label, value }: { label: string; value: string }) => (
 )
 
 export const FocusView: React.FC<Props> = ({ calculation, allocations, definitions }) => (
-  <div className="space-y-5">
-    <section className="max-w-2xl space-y-2" aria-label="Focus budget">
-      <div className="grid grid-cols-3 gap-2">
+  <div className="space-y-xl">
+    <section className="max-w-2xl space-y-sm" aria-label="Focus budget">
+      <div className="grid grid-cols-3 gap-sm">
         <Metric label="Capacity" value={formatNumber(calculation.focusPointsCapacity)} />
         <Metric label="Allocated" value={formatNumber(calculation.focusPointsRequired)} />
         <Metric label="Available" value={formatNumber(calculation.focusPointsAvailable)} />
       </div>
 
       {!calculation.isAffordable && (
-        <p className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p className="flex items-start gap-sm rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           Allocation exceeds capacity by
           {` ${formatNumber(calculation.focusPointsRequired - calculation.focusPointsCapacity)} points`}.
@@ -46,32 +46,25 @@ export const FocusView: React.FC<Props> = ({ calculation, allocations, definitio
       )}
     </section>
 
-    <section className="space-y-3">
+    <section className="space-y-md">
       <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
         Allocation
       </h2>
       {Object.values(allocations).some(allocation => !allocation.synced) && (
         <p className="text-sm text-muted-foreground">Focus allocations have not synced yet.</p>
       )}
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-md md:grid-cols-2 xl:grid-cols-3">
         {getFocusDefinitions(definitions).map((focus) => {
           const { step, source, synced } = allocations[focus.id]
           const active = step !== null && step > 0
           const effect = active ? formatSignedPercent(calculation.bonuses[focus.id]) : 'Off'
 
           return (
-            <Card.Root
-              key={focus.id}
-              data-source={source ?? undefined}
-              className={source ? getDataSourceSurfaceClassName(source, {
-                inactive: !active,
-                className: step === 0 ? '[&>*]:opacity-40 shadow-none' : undefined,
-              }) : undefined}
-            >
-              <Card.Content className="gap-3 p-3">
+            <Card.Root key={focus.id} data-source={source ?? undefined}>
+              <Card.Content className="gap-md">
                 <Card.Header>
-                  <Card.Title className="text-sm">{focus.name}</Card.Title>
-                  <Card.Description className="text-xs">
+                  <Card.Title>{focus.name}</Card.Title>
+                  <Card.Description>
                     {formatSignedPercent(focus.percentPerStep)} {focus.effectLabel} per step
                   </Card.Description>
                   <Card.Action>
@@ -80,7 +73,7 @@ export const FocusView: React.FC<Props> = ({ calculation, allocations, definitio
                     </span>
                   </Card.Action>
                 </Card.Header>
-                <div className="flex items-end justify-between gap-3">
+                <div className="flex items-end justify-between gap-md">
                   <div>
                     <p className="text-xs text-muted-foreground">
                       Effect
@@ -106,6 +99,7 @@ export const FocusView: React.FC<Props> = ({ calculation, allocations, definitio
                     Not included in calculator totals.
                   </p>
                 )}
+                {source && <div><DataSourceBadge source={source} /></div>}
               </Card.Content>
             </Card.Root>
           )

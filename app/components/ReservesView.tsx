@@ -71,7 +71,7 @@ const ReserveCard: React.FC<{
 
   return (
     <Card.Root>
-      <Card.Content className="gap-3 p-4">
+      <Card.Content className="gap-md">
         <Card.Header>
           <Card.Title>{name}</Card.Title>
           <Card.Action>
@@ -80,7 +80,7 @@ const ReserveCard: React.FC<{
             </span>
           </Card.Action>
         </Card.Header>
-        <dl className="grid gap-2 sm:grid-cols-2">
+        <dl className="grid gap-sm sm:grid-cols-2">
           {metrics.map((metric) => (
             <div
               key={metric.label}
@@ -106,11 +106,11 @@ export const ReservesView: React.FC<Props> = ({
   growthPerProductionCycle,
   burstCyclesRemaining,
 }) => (
-  <div className="space-y-3">
+  <div className="space-y-md">
     {burstCyclesRemaining !== null && burstCyclesRemaining !== undefined && (
       <p className="text-sm text-muted-foreground">Current delivery burst: {formatInGameDuration(burstCyclesRemaining)} remaining.</p>
     )}
-    <div className="grid gap-3 lg:grid-cols-2">
+    <div className="grid gap-md lg:grid-cols-2">
     {reserveResourceCatalog.map(({ key, name }) => (
       <ReserveCard
         key={key}

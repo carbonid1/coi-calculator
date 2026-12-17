@@ -72,7 +72,7 @@ export const BuildingCount: React.FC<Props> = ({
           : "Average load / active buildings. Paused buildings are shown separately."}
         maxWidth={280}
       >
-        <span className="inline-flex gap-1 text-sm font-medium text-foreground">
+        <span className="inline-flex gap-xs text-sm font-medium text-foreground">
           <span className="text-muted-foreground">
             {animalPopulation ? "Chickens" : "Load"}
           </span>

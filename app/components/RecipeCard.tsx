@@ -76,11 +76,10 @@ export const RecipeCard: React.FC<Props> = ({ recipe, dataSource, activeBuilding
       dataSource={dataSource}
       operatingMode={operatingMode}
       inactive={inactive && !diagnostic?.keepReady && diagnostic?.attention !== 'can-pause'}
-      className="p-3"
     >
       <div className={displaysFlows
-        ? "mb-2 flex items-start justify-between gap-3"
-        : "flex items-start justify-between gap-3"}
+        ? "mb-2 flex items-start justify-between gap-md"
+        : "flex items-start justify-between gap-md"}
       >
         <div>
           <h3 className="font-semibold text-foreground">

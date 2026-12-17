@@ -1,4 +1,4 @@
-import { cn } from "@carbonid1/design-system";
+import { Badge, cn } from "@carbonid1/design-system";
 
 import { type ValueSource } from "../data-source";
 
@@ -13,16 +13,11 @@ const dataSourceSurfaceClassNames: Record<ValueSource, string> = {
   ),
 };
 
-interface DataSourceSurfaceOptions {
-  className?: string;
-  inactive?: boolean;
-}
+export const getDataSourceSurfaceClassName = (source: ValueSource, className?: string) =>
+  cn(dataSourceSurfaceClassNames[source], className);
 
-export const getDataSourceSurfaceClassName = (
-  source: ValueSource,
-  { className, inactive = false }: DataSourceSurfaceOptions = {},
-) => cn(
-  dataSourceSurfaceClassNames[source],
-  inactive && source === "synced" && "border-success/20",
-  className,
+export const DataSourceBadge = ({ source }: { source: ValueSource }) => (
+  <Badge variant={source === "synced" ? "success" : "highlight"}>
+    {source === "synced" ? "Synced" : "Planned"}
+  </Badge>
 );

@@ -64,9 +64,9 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
 
   return (
     <section aria-label="Module resource balance">
-      <Button variant="ghost" size="small" fullWidth className="justify-between gap-3 px-1"
+      <Button variant="ghost" size="small" fullWidth contentSpacing="relaxed" className="justify-between"
         aria-expanded={expanded} aria-controls={contentId} onClick={() => setExpanded(value => !value)}>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="flex flex-wrap items-center gap-x-md gap-y-xs">
           Resource balance
           <span className="text-xs font-normal text-muted-foreground">
             {groups.map(group => `${group.rows.length} ${group.label.toLowerCase()}`).join(" · ")}
@@ -75,7 +75,7 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
         <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${expanded ? "rotate-180" : ""}`} />
       </Button>
       <div id={contentId} hidden={!expanded}>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2 grid gap-md sm:grid-cols-2">
           {groups.map(({ label, inbound, rows }) => (
             <section key={label} aria-label={`Module ${label.toLowerCase()}`} className="min-w-0 rounded-lg bg-surface-inset p-2 inset-shadow-surface">
               <h4 className="px-1 text-xs font-medium text-muted-foreground">{label} / cycle</h4>
@@ -88,7 +88,7 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
                   : `Planned ${inbound ? "import" : "export"}: ${format(requested)} / cycle.${delivery} Net balance: ${format(net)} / cycle.`;
 
                 return (
-                <div key={resourceId} data-resource-id={resourceId} className="flex min-w-0 items-baseline justify-between gap-3 rounded-lg px-1 py-1 text-sm hover:bg-accent">
+                <div key={resourceId} data-resource-id={resourceId} className="flex min-w-0 items-baseline justify-between gap-md rounded-lg px-1 py-1 text-sm hover:bg-accent">
                   <span className="min-w-0">
                     <span className="text-foreground">{resources[resourceId].name}</span>
                     {routes.map(route => {
@@ -99,7 +99,7 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
                       const distinctQuantity = routes.length > 1 || Math.abs(quantity - route.quantity) > 0.001;
 
                       return <Tooltip key={route.id} label={detail} maxWidth={320}>
-                        <span tabIndex={0} className="ml-1.5 inline-flex max-w-full items-center gap-1 rounded text-xs text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                        <span tabIndex={0} className="ml-1.5 inline-flex max-w-full items-center gap-xs rounded text-xs text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                           <Icon aria-hidden="true" className="size-3 shrink-0" />
                           <span className="truncate">{name}</span>
                           {distinctQuantity && <span className="font-mono tabular-nums">{format(route.quantity)}</span>}

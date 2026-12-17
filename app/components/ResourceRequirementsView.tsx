@@ -84,7 +84,7 @@ export const ResourceRequirementsView = ({
                 const Icon = row.icon
 
                 return (
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-sm">
                     <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
                     {row.label}
                   </span>
@@ -99,8 +99,8 @@ export const ResourceRequirementsView = ({
             },
           ]}
         />
-        <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-sm text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-xs">
             <CloudRain aria-hidden="true" className="size-3.5" />
             Farm rain · {format(water.farmRain)} irrigation avoided / month
           </span>

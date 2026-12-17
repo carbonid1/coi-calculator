@@ -28,12 +28,12 @@ const SourceDetails = ({ source, number, snapshot }: { source: WaterSource; numb
   if (!hasDemand && source.areas.length === 0) return null;
 
   return (
-    <div className={cn('space-y-3', hasDemand && 'rounded-lg bg-surface-inset p-3 inset-shadow-surface')} aria-label="Aquifer details">
+    <div className={cn('space-y-md', hasDemand && 'rounded-lg bg-surface-inset p-3 inset-shadow-surface')} aria-label="Aquifer details">
       <h3 className="text-sm font-semibold">Aquifer {number}
         {source.areas.length > 0 && <span className="font-normal text-muted-foreground"> · {source.areas.join(' · ')}</span>}
       </h3>
       {forecast && (
-        <dl className="grid gap-3 text-sm sm:grid-cols-3" aria-live="polite">
+        <dl className="grid gap-md text-sm sm:grid-cols-3" aria-live="polite">
           <div><dt className="text-xs text-muted-foreground"><Tooltip maxWidth={320} label={`Steady draw ${format(source.projectedWithdrawalPerCycle)} / cycle · pump capacity ${format(source.projectedPumps * snapshot.groundwater.pumpCapacityPerCycle)} · sustainable output ${format(source.sustainableOutputPerCycle)} Water / cycle. ${source.dailyWithdrawal ? 'Current farm rotations for 1Y; steady draw afterward. ' : ''}${source.buffer ? `${format(source.buffer.quantity)} Water in connected tanks and pipes. Pipe throughput excluded.` : 'Pipe delivery and tank buffers excluded.'}`}>
             <span tabIndex={0} aria-label="First shortfall estimate">First shortfall · estimate</span>
           </Tooltip></dt>
@@ -132,14 +132,14 @@ const CurrentWaterPlanningView = ({ snapshot, sourceResults, waterFlow, rainwate
 
   return (
     <Card.Root aria-label="Water planning">
-      <Card.Header className="px-4 pt-4">
-        <Card.Title><Droplets className="mr-2 inline h-4 w-4" />Water</Card.Title>
-        <Card.Description><Tooltip label={`${snapshot.weather.difficulty} · Seed ${snapshot.weather.gameSeed}`}>
-          <span tabIndex={0}>Year {date.year} · {date.month}/{date.day}</span>
-        </Tooltip></Card.Description>
-      </Card.Header>
-      <Card.Content className="space-y-4">
-        <dl className="grid grid-cols-2 gap-3 text-sm lg:grid-cols-4">
+      <Card.Content>
+        <Card.Header>
+          <Card.Title><Droplets className="mr-2 inline h-4 w-4" />Water</Card.Title>
+          <Card.Description><Tooltip label={`${snapshot.weather.difficulty} · Seed ${snapshot.weather.gameSeed}`}>
+            <span tabIndex={0}>Year {date.year} · {date.month}/{date.day}</span>
+          </Tooltip></Card.Description>
+        </Card.Header>
+        <dl className="grid grid-cols-2 gap-md text-sm lg:grid-cols-4">
           <div><dt className="text-xs text-muted-foreground">Supply / demand per cycle</dt>
             <dd className="font-mono">{format(waterFlow?.produced ?? 0)} / {format(waterFlow?.consumed ?? 0)}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Next rain</dt>
@@ -151,36 +151,36 @@ const CurrentWaterPlanningView = ({ snapshot, sourceResults, waterFlow, rainwate
           <div><dt className="text-xs text-muted-foreground">Longest dry spell · 100Y</dt>
             <dd className="font-mono">{formatInGameDuration(climate.longestDryCycles)}</dd></div>
         </dl>
-        <div aria-label="Weather over the next in-game year" className="space-y-1">
+        <div aria-label="Weather over the next in-game year" className="space-y-xs">
           <div className="text-xs text-muted-foreground">Next year</div>
-          <div className="grid grid-cols-12 gap-1">
+          <div className="grid grid-cols-12 gap-xs">
             {climate.cycles.map((cycle, index) => (
               <Tooltip key={index} label={`Month ${index + 1}: rain ${format(cycle.rainIntensityPercent)}%, sunlight ${format(cycle.sunIntensityPercent)}%`}>
-                <div tabIndex={0} className="w-full space-y-1 rounded bg-surface-inset p-1 inset-shadow-surface">
+                <div tabIndex={0} className="w-full space-y-xs rounded bg-surface-inset p-1 inset-shadow-surface">
                   <div className="flex h-8 items-end"><span className="block w-full rounded-sm bg-primary" style={{ height: `${cycle.rainIntensityPercent}%` }} /></div>
                   <div className="flex h-4 items-end"><span className="block w-full rounded-sm bg-foreground/40" style={{ height: `${cycle.sunIntensityPercent}%` }} /></div>
                 </div>
               </Tooltip>
             ))}
           </div>
-          <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap justify-between gap-sm text-xs text-muted-foreground">
             <Tooltip label="Average rain intensity over the next 100 in-game years.">
-              <span tabIndex={0} className="flex items-center gap-1"><CloudRain className="h-3 w-3" aria-label="Rain" />{format(climate.averageRainIntensityPercent)}% · 100Y</span>
+              <span tabIndex={0} className="flex items-center gap-xs"><CloudRain className="h-3 w-3" aria-label="Rain" />{format(climate.averageRainIntensityPercent)}% · 100Y</span>
             </Tooltip>
             <Tooltip label="Average sunlight over the next in-game year.">
-              <span tabIndex={0} className="flex items-center gap-1"><Sun className="h-3 w-3" aria-label="Sunlight" />{format(climate.nextYearAverageSunIntensityPercent)}% · 1Y</span>
+              <span tabIndex={0} className="flex items-center gap-xs"><Sun className="h-3 w-3" aria-label="Sunlight" />{format(climate.nextYearAverageSunIntensityPercent)}% · 1Y</span>
             </Tooltip>
           </div>
           {snapshot.weather.hasOverride && <p className="text-xs text-muted-foreground">Forecast excludes weather override.</p>}
         </div>
-        <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
+        <div className="flex flex-wrap justify-between gap-sm text-xs text-muted-foreground">
           <h3 className="font-semibold text-foreground">Aquifers · {sources.length} · {unused.length} unused</h3>
           <Tooltip maxWidth={320} label="Aquifers without built pumps. Physical source ceiling with enough pumps; excluded from factory supply until assigned and connected.">
             <span tabIndex={0}>Untapped {format(unused.reduce((sum, row) => sum + row.sustainableCeilingPerCycle, 0))} / cycle</span>
           </Tooltip>
         </div>
         {sources.length > 0 ? <>
-          <div ref={inventoryRef} className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div ref={inventoryRef} className="grid min-w-0 gap-lg lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <MapFrame label="Aquifer positions" bounds={bounds} terrain={terrain} loading={mapLoading || layoutLoading} interactive>
               {project => <>
                 {selected && <FactoryMapLayer layout={layout} entities={snapshot.areaEntities} areaIds={selected.areaIds} worldUnitsPerPixel={hitRadius / 16} />}
@@ -191,23 +191,25 @@ const CurrentWaterPlanningView = ({ snapshot, sourceResults, waterFlow, rainwate
                   data-aquifer-id={row.source.id} selected={row.source.id === selected?.source.id}
                   aria-pressed={row.source.id === selected?.source.id}
                   aria-label={`Select aquifer ${row.source.position.x}, ${row.source.position.y} on map`}
-                  onClick={() => selectFromMap(row.source.id)}
-                  className={`cursor-pointer ${row.source.id === selected?.source.id ? 'text-primary' : 'text-muted-foreground'}`}>
+                  onClick={() => selectFromMap(row.source.id)}>
+                  <g className={cn('cursor-pointer', row.source.id === selected?.source.id ? 'text-primary' : 'text-muted-foreground')}>
                   <circle cx={point.x} cy={point.y} r={hitRadius} fill="transparent" />
                   <circle cx={point.x} cy={point.y} r={hitRadius} fill="none" stroke="currentColor" strokeWidth={2}
                     vectorEffect="non-scaling-stroke" className="pointer-events-none opacity-0 group-focus-visible/button:opacity-100" />
                   <circle cx={point.x} cy={point.y} r={row.source.radius} fill="currentColor" fillOpacity={0.12} stroke="currentColor" strokeWidth={1} vectorEffect="non-scaling-stroke" />
                   <text x={point.x} y={point.y - row.source.radius - markerFontSize * 0.7} textAnchor="middle" dominantBaseline="central" fill="currentColor" fontSize={markerFontSize}>{index + 1}</text>
+                  </g>
                 </Button>;
                 })}
               </>}
             </MapFrame>
+            {/* eslint-disable-next-line shadcn/no-restyle -- The sticky header needs a background. Remove once TableScrollRegion has a sticky header option (WRK-271). */}
             <TableScrollRegion label="Aquifer inventory" className="max-h-80 min-w-0 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-card" rows={sources} rowKey={row => row.source.id} columns={[
                 { accessorKey: 'source', header: 'Position', render: row => <Button variant="ghost" size="small" selected={row.source.id === selected?.source.id}
                   aria-pressed={row.source.id === selected?.source.id} aria-label={`Inspect aquifer ${row.source.position.x}, ${row.source.position.y}`}
                   data-aquifer-row={row.source.id}
-                  onClick={() => onSelect(row.source.id)} className="font-mono text-xs">
-                  {sources.indexOf(row) + 1} · {row.source.position.x}, {row.source.position.y}
+                  onClick={() => onSelect(row.source.id)}>
+                  <span className="font-mono">{sources.indexOf(row) + 1} · {row.source.position.x}, {row.source.position.y}</span>
                 </Button> },
                 { accessorKey: 'activePumps', header: <Tooltip maxWidth={320} label="Active pumps / pumps needed to reach the aquifer's sustainable ceiling."><span tabIndex={0}>Pumps</span></Tooltip>, align: 'end', render: row => <Tooltip label={`${row.activePumps} active · ${row.builtPumps} built · ${row.pumpsForCeiling} for sustainable ceiling`}>
                   <span tabIndex={0} className="font-mono">{row.activePumps}/{row.pumpsForCeiling}</span>

@@ -14,7 +14,7 @@ export const RecipeTitle = ({ title, descriptions }: { title: string; descriptio
       </Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Positioner>
-          <Tooltip.Popup className="max-w-[min(22rem,calc(100vw-1rem))] flex-col items-start gap-1 whitespace-normal [overflow-wrap:anywhere]">
+          <Tooltip.Popup className="max-w-[min(22rem,calc(100vw-1rem))] flex-col items-start gap-xs whitespace-normal [overflow-wrap:anywhere]">
             <span className="block font-medium">{title}</span>
             <span className="block whitespace-pre-line">{detail}</span>
           </Tooltip.Popup>

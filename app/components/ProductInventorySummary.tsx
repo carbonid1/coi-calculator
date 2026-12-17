@@ -17,11 +17,9 @@ export const ProductInventorySummary = ({ resourceId }: { resourceId: ResourceId
   ] as const
 
   return (
-    <section aria-label="Island inventory" className={getDataSourceSurfaceClassName('synced', {
-      className: 'rounded-lg border p-3',
-    })}>
+    <section aria-label="Island inventory" className={getDataSourceSurfaceClassName('synced', 'rounded-lg border p-3')}>
       <p className="mb-2 text-xs text-muted-foreground">Island inventory</p>
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="grid gap-md sm:grid-cols-3">
         {values.map(([name, quantity]) => (
           <div key={name}>
             <dt className="text-xs text-muted-foreground">{name}</dt>

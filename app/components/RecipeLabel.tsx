@@ -32,18 +32,18 @@ export const RecipeLabel = ({ recipe, onInspectInput }: {
   recipe: RecipePresentation
   onInspectInput?: (resourceId: ResourceId) => void
 }) => (
-  <span role="group" aria-label={recipe.name} className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 align-middle">
+  <span role="group" aria-label={recipe.name} className="inline-flex max-w-full flex-wrap items-center gap-x-sm gap-y-xs align-middle">
     {recipe.configuration ? <ConfigurationLabel recipe={recipe} /> : (
       <>
         {recipe.inputs.map((resourceId, index) => (
-          <span key={resourceId} className="inline-flex items-center gap-1">
+          <span key={resourceId} className="inline-flex items-center gap-xs">
             {index > 0 && <span aria-hidden="true" className="text-muted-foreground">+</span>}
             <ResourceToken resourceId={resourceId} detail={amountDetail(recipe, 'inputs', resourceId)}
               onInspect={onInspectInput ? () => onInspectInput(resourceId) : undefined} />
           </span>
         ))}
         {recipe.outputs.map((resourceId, index) => (
-          <span key={resourceId} className="inline-flex items-center gap-1">
+          <span key={resourceId} className="inline-flex items-center gap-xs">
             {(index > 0 || recipe.inputs.length > 0) && <span aria-hidden="true" className="text-muted-foreground">{index > 0 ? '+' : '→'}</span>}
             <ResourceToken resourceId={resourceId} detail={amountDetail(recipe, 'outputs', resourceId)} />
           </span>

@@ -72,9 +72,8 @@ export const SharedRecipeCard: React.FC<Props> = ({
       dataSource={dataSource}
       operatingMode={operatingMode}
       inactive={effective === 0 && !diagnostic?.keepReady && diagnostic?.attention !== 'can-pause'}
-      className="p-3"
     >
-      <div className="mb-2 flex items-start justify-between gap-3">
+      <div className="mb-2 flex items-start justify-between gap-md">
         <h3 className="font-semibold text-foreground">
           <RecipeTitle title={firstLine.recipe.displayGroup?.label ??
             firstLine.recipe.sharedCapacity?.label ??
@@ -94,7 +93,7 @@ export const SharedRecipeCard: React.FC<Props> = ({
       </div>
 
       <KeepReadyNote enabled={diagnostic?.keepReady} />
-      <div className={cn('grid grid-cols-1 gap-1', wide && 'md:grid-cols-2',
+      <div className={cn('grid grid-cols-1 gap-xs', wide && 'md:grid-cols-2',
         wide && lines.length % 3 === 0 && 'xl:grid-cols-3')}>
         {lines.map((line, index) => {
           const result = results[index]

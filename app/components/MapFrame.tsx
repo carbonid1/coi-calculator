@@ -27,7 +27,7 @@ export const MapFrame = ({ label, bounds, className, interactive = false, terrai
   const outline = useMemo(() => terrain ? buildIslandOutline(terrain) : '', [terrain]);
 
   return <figure aria-busy={loading || undefined} className={cn('min-w-0 self-start rounded-lg bg-surface-inset p-2 inset-shadow-surface', className)}>
-    <div className="flex items-center justify-end gap-1 text-xs text-muted-foreground" aria-label="North">
+    <div className="flex items-center justify-end gap-xs text-xs text-muted-foreground" aria-label="North">
       <ArrowUp className="h-4 w-4" aria-hidden="true" /><span>N</span>
     </div>
     <svg viewBox={`${bounds.minX} ${-bounds.maxY} ${bounds.maxX - bounds.minX} ${bounds.maxY - bounds.minY}`}

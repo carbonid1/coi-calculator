@@ -51,7 +51,7 @@ export const GameSyncStatus: React.FC<Props> = ({
   const label = getStatusLabel(Boolean(snapshot), source === "live" && status === "available", status, isSyncing, error);
 
   return (
-    <div className="flex items-center gap-1 sm:justify-end">
+    <div className="flex items-center gap-xs sm:justify-end">
       <p
         role="status"
         data-game-sync={isSyncing ? "syncing" : status}
@@ -70,8 +70,8 @@ export const GameSyncStatus: React.FC<Props> = ({
         )}
       </p>
       <Tooltip label="Sync now · Automatic sync every minute" position="bottom">
-        <Button type="button" variant="ghost" size="smallIcon" aria-label="Sync now"
-          loading={isSyncing} onClick={onSync} className="text-muted-foreground">
+        <Button type="button" variant="subtle" size="smallIcon" aria-label="Sync now"
+          loading={isSyncing} onClick={onSync}>
           <RefreshCw aria-hidden="true" className="size-4" />
         </Button>
       </Tooltip>

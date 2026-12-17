@@ -46,9 +46,9 @@ export const ModuleSwitcher = ({
     ?? views.find(view => view.id === backId)?.name;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-md">
       <nav className="-mx-1 overflow-x-auto p-1" aria-label="Calculator sections">
-        <div className="flex min-w-max gap-1" role="group" aria-label="Overview tools">
+        <div className="flex min-w-max gap-xs" role="group" aria-label="Overview tools">
           {views.map(({ id, name, icon: Icon }) => (
             <Button key={id} type="button" variant="ghost" size="small"
               selected={active === id} aria-current={active === id ? "page" : undefined}
@@ -59,8 +59,8 @@ export const ModuleSwitcher = ({
           ))}
         </div>
       </nav>
-      <div className="flex min-w-0 items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex min-w-0 items-center justify-between gap-md">
+        <div className="flex min-w-0 items-center gap-xs">
           {onBack && backLabel && (
             <Tooltip label={`Back to ${backLabel}`}>
               <Button variant="ghost" size="small" aria-label={`Back to ${backLabel}`} onClick={onBack}>
@@ -92,7 +92,7 @@ export const ModuleSwitcher = ({
                       const Icon = getModuleIcon(selectedModule);
 
                       return <Autocomplete.Item key={selectedModule.id} value={selectedModule} aria-label={selectedModule.name}>
-                        <span className="flex items-center gap-2">
+                        <span className="flex items-center gap-sm">
                           <Icon aria-hidden="true" className="size-4 shrink-0" />
                           {selectedModule.name}
                           {selectedModule.includedInFactoryTotals === false && !selectedModule.liveArea && (

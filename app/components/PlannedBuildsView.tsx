@@ -114,12 +114,12 @@ const ChecklistRow = ({ entry, onOpenBuilding }: {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger delay={400} render={
-        <Button
-          variant="ghost"
+        <Item.Root
+          as="button"
+          interactive
           size="small"
-          fullWidth
           aria-label={label}
-          className="grid h-auto min-w-0 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 gap-y-1 px-2 py-1.5 text-left whitespace-normal sm:grid-cols-[1rem_minmax(0,2fr)_minmax(0,3fr)]"
+          className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-sm gap-y-xs sm:grid-cols-[1rem_minmax(0,2fr)_minmax(0,3fr)]"
           onClick={() => onOpenBuilding(entry.diagnostic)}
         />
       }>
@@ -127,7 +127,7 @@ const ChecklistRow = ({ entry, onOpenBuilding }: {
         <span className="min-w-0">
           <span className="block text-sm font-medium text-foreground">{entry.buildingName}</span>
           {(entry.diagnostic.outputResourceIds?.length ?? 0) > 0 && (
-            <span data-checklist-outputs aria-hidden="true" className="mt-0.5 flex flex-wrap items-center gap-1">
+            <span data-checklist-outputs aria-hidden="true" className="mt-0.5 flex flex-wrap items-center gap-xs">
               {entry.diagnostic.outputResourceIds?.map(resourceId => (
                 <ResourceToken key={resourceId} resourceId={resourceId} interactive={false} />
               ))}
@@ -210,11 +210,8 @@ export const PlannedBuildsView: React.FC<Props> = ({
   if (entries.length === 0 && !hasMachineOwnershipActions) return null;
 
   return (
-    <section aria-label="Plan checklist" className={getDataSourceSurfaceClassName(
-      "planned",
-      { className: "rounded-lg border p-3" },
-    )}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+    <section aria-label="Plan checklist" className={getDataSourceSurfaceClassName("planned", "rounded-lg border p-3")}>
+      <div className="flex flex-wrap items-center justify-between gap-x-md gap-y-xs">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-foreground">
           Plan checklist
         </h4>
@@ -225,28 +222,26 @@ export const PlannedBuildsView: React.FC<Props> = ({
         )}
       </div>
       {moduleGroups.length > 0 && (
-        <div className="mt-2 space-y-1">
+        <div className="mt-2 space-y-xs">
           {moduleGroups.map(group => (
-            <Item.Root
-              as="details"
+            <details
               key={group.moduleId}
-              surface="inset"
-              className="group/checklist-module block p-0"
+              className="group/checklist-module min-w-0 rounded-lg bg-surface-inset inset-shadow-surface"
               data-checklist-module={group.moduleId}
             >
-              <Item.Root as="summary" interactive className="cursor-pointer list-none gap-2 px-2 py-2 [&::-webkit-details-marker]:hidden">
+              <Item.Root as="summary" interactive size="small" className="cursor-pointer [&::-webkit-details-marker]:hidden">
                 <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open/checklist-module:rotate-90" />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{group.moduleName}</span>
                 <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                   {group.items.length} {group.items.length === 1 ? "item" : "items"}
                 </span>
               </Item.Root>
-              <div className="space-y-1 px-1 pb-1">
+              <div className="space-y-xs px-1 pb-1">
                 {group.items.filter(entry => !entry.later).map(entry => (
                   <ChecklistRow key={entry.key} entry={entry} onOpenBuilding={onOpenBuilding} />
                 ))}
                 {group.items.some(entry => entry.later) && (
-                  <div className="space-y-1 pt-2">
+                  <div className="space-y-xs pt-2">
                     <h5 className="px-2 text-xs font-medium text-muted-foreground">Later</h5>
                     {group.items.filter(entry => entry.later).map(entry => (
                       <ChecklistRow key={entry.key} entry={entry} onOpenBuilding={onOpenBuilding} />
@@ -254,7 +249,7 @@ export const PlannedBuildsView: React.FC<Props> = ({
                   </div>
                 )}
               </div>
-            </Item.Root>
+            </details>
           ))}
         </div>
       )}
@@ -263,13 +258,13 @@ export const PlannedBuildsView: React.FC<Props> = ({
           <h5 className="text-xs font-medium text-muted-foreground">
             Unresolved machine inventory
           </h5>
-          <div className="mt-1 grid gap-1">
+          <div className="mt-1 grid gap-xs">
             {machineInventory.map(machine => (
               <div
                 key={machine.kind}
-                className="flex items-center justify-between gap-3 rounded px-2 py-1.5"
+                className="flex items-center justify-between gap-md rounded px-2 py-1.5"
               >
-                <span className="flex min-w-0 items-center gap-2">
+                <span className="flex min-w-0 items-center gap-sm">
                   <Boxes
                     aria-hidden="true"
                     className="size-4 shrink-0 text-success"
@@ -305,7 +300,7 @@ export const PlannedBuildsView: React.FC<Props> = ({
           <p className="mt-1 text-xs text-muted-foreground">
             Assign each ambiguous zone once. Current and future machines inside it will follow.
           </p>
-          <div className="mt-1 grid gap-1">
+          <div className="mt-1 grid gap-xs">
             {actionableMachineZones.map(zone => {
               const zoneLabel = zone.name?.trim() || `Vehicle zone ${zone.id}`;
               const zoneIdentifier = zone.id < 0 ? "Default zone" : `Zone ${zone.id}`;
@@ -313,9 +308,9 @@ export const PlannedBuildsView: React.FC<Props> = ({
               return (
                 <div
                   key={zone.id}
-                  className="flex flex-col gap-2 rounded px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-sm rounded px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <span className="flex min-w-0 items-center gap-2">
+                  <span className="flex min-w-0 items-center gap-sm">
                     <MapPin
                       aria-hidden="true"
                       className="size-4 shrink-0 text-highlight-foreground"
@@ -335,7 +330,7 @@ export const PlannedBuildsView: React.FC<Props> = ({
                   </span>
                   <span
                     aria-label={`Assign ${zoneLabel}`}
-                    className="flex shrink-0 flex-wrap gap-1"
+                    className="flex shrink-0 flex-wrap gap-xs"
                     role="group"
                   >
                     {machineZoneClaims.map(claim => {
@@ -349,7 +344,6 @@ export const PlannedBuildsView: React.FC<Props> = ({
                           size="small"
                           selected={selected}
                           aria-pressed={selected}
-                          className="h-7 px-2"
                           onClick={() => onAssignMachineZone(
                             zone.id,
                             selected ? null : claim.id,
@@ -371,11 +365,11 @@ export const PlannedBuildsView: React.FC<Props> = ({
           <h5 className="text-xs font-medium text-muted-foreground">
             Unresolved machine ownership
           </h5>
-          <div className="mt-1 grid gap-1">
+          <div className="mt-1 grid gap-xs">
             {machineAllocationIssues.map(issue => (
               <div
                 key={issue.id}
-                className="flex items-start gap-2 rounded px-2 py-1.5"
+                className="flex items-start gap-sm rounded px-2 py-1.5"
               >
                 <Tags
                   aria-hidden="true"

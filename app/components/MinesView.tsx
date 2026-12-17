@@ -39,19 +39,19 @@ export const MinesView: React.FC<Props> = ({
   const resources = useResources();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-lg">
       {sections.map((section) => {
         const mines = sourceResults.filter((result) => result.recipe.sourceKind === section.kind);
 
         if (mines.length === 0) return null;
 
         return (
-          <section key={section.kind} className="space-y-2">
+          <section key={section.kind} className="space-y-sm">
             <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
               {section.label}
             </h2>
 
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-sm md:grid-cols-2 xl:grid-cols-3">
               {mines.map((result) => {
                 const output = result.actualOutputs[0];
                 const quantity = output?.quantity ?? 0;
@@ -72,11 +72,9 @@ export const MinesView: React.FC<Props> = ({
                     <ProductionCard
                       dataSource={result.dataSource}
                       operatingMode="balanced"
-                      passive
                       inactive={quantity <= 0.001}
-                      className="p-3"
                     >
-                      <div className="flex items-center justify-between gap-4 text-sm">
+                      <div className="flex items-center justify-between gap-lg text-sm">
                         <h3 className="font-semibold text-foreground">
                           {title}
                         </h3>
@@ -112,12 +110,12 @@ export const MinesView: React.FC<Props> = ({
       })}
 
       {sinkResults.length > 0 && (
-        <section className="space-y-2">
+        <section className="space-y-sm">
           <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
             Disposal
           </h2>
 
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-sm md:grid-cols-2 xl:grid-cols-3">
             {sinkResults.map((result) => {
               const input = result.recipe.inputs[0];
               const actualInput = result.actualInputs.find(
@@ -136,11 +134,9 @@ export const MinesView: React.FC<Props> = ({
                   <ProductionCard
                     dataSource={result.dataSource}
                     operatingMode="balanced"
-                    passive
                     inactive={quantity <= 0.001}
-                    className="p-3"
                   >
-                    <div className="flex items-center justify-between gap-4 text-sm">
+                    <div className="flex items-center justify-between gap-lg text-sm">
                       <h3 className="font-semibold text-foreground">
                         {input ? resources[input.resourceId].name : result.recipe.building}
                       </h3>

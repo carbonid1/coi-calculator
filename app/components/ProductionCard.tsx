@@ -1,37 +1,36 @@
-import { Card, cn, type CardRootProps } from "@carbonid1/design-system";
+import { Badge, Card, type CardRootProps } from "@carbonid1/design-system";
 
 import { type ValueSource } from "../data-source";
 import { type OperatingMode } from "../helpers/calculate/calculate";
-import { getDataSourceSurfaceClassName } from "./DataSourceState";
+import { DataSourceBadge } from "./DataSourceState";
 
-interface Props extends CardRootProps {
+interface Props extends Omit<CardRootProps, "className"> {
   operatingMode: OperatingMode;
   dataSource?: ValueSource;
   inactive?: boolean;
-  passive?: boolean;
 }
 
 export const ProductionCard: React.FC<Props> = ({
   operatingMode,
   dataSource,
   inactive = false,
-  passive = false,
-  className,
+  children,
   ...props
-}) => (
-  <Card.Root
-    data-source={dataSource}
-    className={cn(
-      passive && !dataSource && "shadow-none",
-      inactive && "[&>*]:opacity-40 shadow-none",
-      inactive && !dataSource && "bg-transparent",
-      !inactive
-        && !dataSource
-        && operatingMode === "fixed"
-        && "bg-primary/10 ring-1 ring-primary/20",
-      dataSource && getDataSourceSurfaceClassName(dataSource, { inactive }),
-      className,
-    )}
-    {...props}
-  />
-);
+}) => {
+  const fixed = !inactive && !dataSource && operatingMode === "fixed";
+
+  return (
+    <Card.Root data-source={dataSource} {...props}>
+      <Card.Content className="gap-0">
+        {children}
+        {(dataSource || inactive || fixed) && (
+          <div className="mt-2 flex flex-wrap gap-xs">
+            {dataSource && <DataSourceBadge source={dataSource} />}
+            {fixed && <Badge variant="primary">Fixed</Badge>}
+            {inactive && <Badge>Inactive</Badge>}
+          </div>
+        )}
+      </Card.Content>
+    </Card.Root>
+  );
+};

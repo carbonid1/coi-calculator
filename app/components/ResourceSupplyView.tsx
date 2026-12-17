@@ -134,7 +134,7 @@ export const ResourceSupplyView = ({
         const zoneId = priorityModule?.liveArea?.zoneId
 
         return (
-          <div className="space-y-1 text-xs text-muted-foreground">
+          <div className="space-y-xs text-xs text-muted-foreground">
             {canPrioritize && zoneId != null && onProcessingPriorityChange && (
               <Select
                 aria-label={`${resources[resourceId].name} processing priority in ${row.moduleName}`}
@@ -154,7 +154,7 @@ export const ResourceSupplyView = ({
             {row.incoming.map(transfer => (
               <div key={transfer.id}>
                 From{' '}
-                <Button variant="link" size="small" className="h-auto px-0 py-1 text-left whitespace-normal"
+                <Button variant="link" size="small" className="-mx-2.5 h-auto text-left whitespace-normal"
                   aria-label={`Inspect ${resources[resourceId].name} in ${transfer.sourceModuleName}`}
                   onClick={() => inspect({ resourceId, moduleId: transfer.sourceModuleId })}>
                   {transfer.sourceModuleName}
@@ -179,8 +179,8 @@ export const ResourceSupplyView = ({
   ]
 
   const content = (
-    <section className="space-y-4 rounded-lg bg-card p-4 shadow-card" aria-label="Resource supply">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="space-y-lg rounded-lg bg-card p-4 shadow-card" aria-label="Resource supply">
+      <div className="flex flex-wrap items-center justify-between gap-md">
         <div>
           <h3 ref={headingRef} tabIndex={-1} className="font-semibold text-foreground outline-hidden">{getScopeName(target)}</h3>
           <p className="text-xs text-muted-foreground">Calculated / cycle</p>
@@ -193,9 +193,9 @@ export const ResourceSupplyView = ({
           }}
         />
       </div>
-      {trail.length > 1 && <nav aria-label="Supply trail" className="flex flex-wrap items-center gap-1 text-sm">
+      {trail.length > 1 && <nav aria-label="Supply trail" className="flex flex-wrap items-center gap-xs text-sm">
         {trail.map((step, index) => (
-          <span key={supplyTargetKey(step)} className="inline-flex items-center gap-1">
+          <span key={supplyTargetKey(step)} className="inline-flex items-center gap-xs">
             {index > 0 && <span aria-hidden="true" className="text-muted-foreground">→</span>}
             <Button variant="ghost" size="small" selected={index === trail.length - 1}
               aria-current={index === trail.length - 1 ? 'page' : undefined} onClick={() => inspect(step)}>
@@ -210,7 +210,7 @@ export const ResourceSupplyView = ({
         contracts={target.moduleId ? [] : contractRows}
         deliveries={target.moduleId ? rows.flatMap(row => row.incoming) : []}
         onInspect={inspect} getScopeName={getScopeName} />
-      <div className="space-y-3">
+      <div className="space-y-md">
         <Button variant="ghost" size="small" aria-expanded={showRouting} aria-controls={routingId}
           onClick={() => setShowRouting(value => !value)}>
           {showRouting ? 'Hide supply rules' : 'Supply rules & priorities'}

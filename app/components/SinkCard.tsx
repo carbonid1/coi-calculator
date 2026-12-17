@@ -62,10 +62,8 @@ export const SinkCard: React.FC<Props> = ({
       dataSource={dataSource}
       operatingMode="balanced"
       inactive={inactive && !diagnostic?.keepReady && diagnostic?.attention !== "can-pause"}
-      passive
-      className="p-3"
     >
-      <div className="mb-2 flex items-start justify-between gap-3">
+      <div className="mb-2 flex items-start justify-between gap-md">
         <div>
           <h3 className="font-semibold text-foreground">
             <RecipeTitle title={result.recipe.building} descriptions={[recipeDisplayName]} />
@@ -95,8 +93,8 @@ export const SinkCard: React.FC<Props> = ({
       )}
 
       {groundwaterConstraint && (
-        <dl className="mt-2 space-y-1 rounded-lg bg-surface-inset px-2 py-1.5 inset-shadow-surface">
-          <div className="flex items-baseline justify-between gap-2 text-xs">
+        <dl className="mt-2 space-y-xs rounded-lg bg-surface-inset px-2 py-1.5 inset-shadow-surface">
+          <div className="flex items-baseline justify-between gap-sm text-xs">
             <dt className="text-muted-foreground">
               Synced {groundwaterConstraint.aquiferCount === 1 ? "aquifer" : "aquifers"} reserve
             </dt>
@@ -104,13 +102,13 @@ export const SinkCard: React.FC<Props> = ({
               {formatQuantity(groundwaterConstraint.currentReserve)} / {formatQuantity(groundwaterConstraint.reserveCapacity)}
             </dd>
           </div>
-          <div className="flex items-baseline justify-between gap-2 text-xs">
+          <div className="flex items-baseline justify-between gap-sm text-xs">
             <dt className="text-muted-foreground">Aquifer ceiling</dt>
             <dd className="shrink-0 font-mono text-foreground">
               {formatQuantity(groundwaterConstraint.aquiferSustainableCeilingPerCycle)} Water / cycle
             </dd>
           </div>
-          <div className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
+          <div className="flex items-baseline justify-between gap-sm text-xs text-muted-foreground">
             <dt>Active pump ceiling</dt>
             <dd className="shrink-0 font-mono">
               {formatQuantity(groundwaterConstraint.pumpCapacityPerCycle)} Water / cycle

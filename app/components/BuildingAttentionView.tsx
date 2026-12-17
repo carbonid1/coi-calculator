@@ -1,4 +1,4 @@
-import { Button, Tooltip } from '@carbonid1/design-system'
+import { Button, Item, Tooltip } from '@carbonid1/design-system'
 import { ChevronDown, CircleMinus, CirclePause, CirclePlus, Hammer, Play } from 'lucide-react'
 import { useId, useState } from 'react'
 
@@ -146,7 +146,7 @@ export const BuildingAttentionView: React.FC<Props> = ({
   const requiredChanges = actionable.filter(diagnostic => diagnostic.attention !== 'can-pause')
   const pauseSuggestions = actionable.filter(diagnostic => diagnostic.attention === 'can-pause')
   const renderDiagnostics = (items: ActionableDiagnostic[]) => (
-      <div className="grid gap-1 md:grid-cols-2">
+      <div className="grid gap-xs md:grid-cols-2">
         {items.map(diagnostic => {
           const attention = diagnostic.attention
 
@@ -163,15 +163,15 @@ export const BuildingAttentionView: React.FC<Props> = ({
               {open => (
                 <div className="min-w-0 rounded-lg">
                   <Tooltip label={tooltip} maxWidth={320} className="w-full" disabled={open}>
-                    <Button
-                      variant="ghost"
+                    <Item.Root
+                      as="button"
+                      interactive
                       size="small"
-                      fullWidth
                       aria-label={`${diagnostic.buildingName} · ${diagnostic.moduleName} · ${getAttentionLabel(diagnostic)}`}
-                      className="h-auto min-w-0 justify-between gap-2 px-2 py-1.5 text-left"
+                      className="justify-between"
                       onClick={() => onOpenBuilding(diagnostic)}
                     >
-                      <span className="flex min-w-0 items-center gap-2">
+                      <span className="flex min-w-0 items-center gap-sm">
                         <Icon
                           aria-hidden="true"
                           className={
@@ -203,7 +203,7 @@ export const BuildingAttentionView: React.FC<Props> = ({
                           {getAttentionStatus(diagnostic)}
                         </span>
                       </span>
-                    </Button>
+                    </Item.Root>
                   </Tooltip>
                 </div>
               )}
@@ -214,7 +214,7 @@ export const BuildingAttentionView: React.FC<Props> = ({
   )
 
   return (
-    <section className="space-y-2 rounded-lg bg-surface-inset p-3 inset-shadow-surface">
+    <section className="space-y-sm rounded-lg bg-surface-inset p-3 inset-shadow-surface">
       {requiredChanges.length > 0 && <>
         <h4 className="text-xs font-semibold uppercase tracking-wide text-foreground">
           Building attention
@@ -222,8 +222,8 @@ export const BuildingAttentionView: React.FC<Props> = ({
         {renderDiagnostics(requiredChanges)}
       </>}
       {pauseSuggestions.length > 0 && <>
-        <Button variant="ghost" size="small" fullWidth
-          className="justify-between gap-2 text-left"
+        <Button variant="ghost" size="small" fullWidth contentSpacing="relaxed"
+          className="justify-between text-left"
           aria-expanded={showPauseSuggestions} aria-controls={pauseSuggestionsId}
           onClick={() => setShowPauseSuggestions(shown => !shown)}>
           {showPauseSuggestions ? 'Hide' : 'Show'} pause suggestions ({pauseSuggestions.length})

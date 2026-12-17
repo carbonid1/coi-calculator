@@ -17,7 +17,7 @@ const getLabel = (failed: boolean, hasSnapshot: boolean) => {
 export const FactoryStartup = ({ failed, hasSnapshot, onRetry }: Props) => {
   return (
   <div className="flex min-h-[60svh] items-center justify-center">
-    <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
+    <div className="flex flex-col items-center gap-md text-sm text-muted-foreground">
       {hasSnapshot && !failed && (
         <div className="size-5">
           <ProgressRing progress={null} label="Calculating plan" />

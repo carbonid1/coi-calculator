@@ -94,7 +94,7 @@ const SummaryMetric = ({ label, detail, breakdown, children }: {
   children: ReactNode;
 }) => (
   <div data-summary-metric={label} className="min-w-0 rounded-lg bg-surface-inset p-2.5 inset-shadow-surface">
-    <dt className="flex min-h-9 flex-wrap items-baseline gap-x-2 text-sm font-medium text-foreground sm:min-h-0">
+    <dt className="flex min-h-9 flex-wrap items-baseline gap-x-sm text-sm font-medium text-foreground sm:min-h-0">
       {label}
       {detail && <span className="text-xs font-normal text-muted-foreground">{detail}</span>}
     </dt>
@@ -218,7 +218,7 @@ export const NetSummary: React.FC<Props> = ({
     || unityBudget != null
   );
   const renderResourceName = (flow: ResourceFlow) => onInspectResource ? (
-    <Button variant="link" size="small" className="h-auto justify-start border-0 p-0 text-left text-sm font-medium leading-5 whitespace-normal"
+    <Button variant="link" size="small" className="-ml-2.5 h-auto justify-start text-left whitespace-normal"
       aria-label={`Inspect ${flow.name} supply`} onClick={() => onInspectResource(flow.resourceId)}>
       {flow.name}
     </Button>
@@ -239,14 +239,14 @@ export const NetSummary: React.FC<Props> = ({
         ];
 
     return (
-      <div className="space-y-3">
+      <div className="space-y-md">
         {sections.filter(section => section.entries.length > 0).map(section => (
           <div key={section.label ?? "other"}>
             {section.label && <h5 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{section.label}</h5>}
-            <ul className="space-y-1">
+            <ul className="space-y-xs">
               {section.entries.map(({ flow, detail }) => (
-                <li key={flow.resourceId} className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 rounded-lg px-2 py-1 hover:bg-accent">
-                  <div className="flex min-w-0 flex-col items-start gap-0.5 text-sm font-medium leading-5 text-foreground">
+                <li key={flow.resourceId} className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md rounded-lg px-2 py-1 hover:bg-accent">
+                  <div className="flex min-w-0 flex-col items-start gap-xs text-sm font-medium leading-5 text-foreground">
                     {group.label === "Deficit" ? renderResourceName(flow) : <span>{flow.name}</span>}
                     {detail && <span className="text-xs font-normal leading-4 text-muted-foreground">{detail}</span>}
                   </div>
@@ -280,9 +280,9 @@ export const NetSummary: React.FC<Props> = ({
     : null;
   const powerStatus = (powerMarginMw ?? 0) < -BALANCE_THRESHOLD ? "short" : "spare";
   const powerBreakdown = powerProjection && syncedElectricity ? (
-    <div className="min-w-56 space-y-2">
+    <div className="min-w-56 space-y-sm">
       <p className="font-medium">Current running capacity at synced sunlight</p>
-      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1">
+      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-lg gap-y-xs">
         <dt>Synced demand</dt><dd className="text-right font-mono tabular-nums">{formatPower(powerProjection.measuredDemandMw)}</dd>
         {hasPlannedChanges && <>
           <dt>Plan increase</dt><dd className="text-right font-mono tabular-nums">{formatPowerMargin(powerProjection.plannedDeltaMw)}</dd>
@@ -304,8 +304,8 @@ export const NetSummary: React.FC<Props> = ({
   );
 
   return (
-    <div className="space-y-3 rounded-lg bg-card p-3 shadow-card">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+    <div className="space-y-md rounded-lg bg-card p-3 shadow-card">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-xs">
         <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="font-semibold text-foreground outline-hidden">
           {groupByBalance ? "Factory Summary" : "Summary"}
         </h3>
@@ -319,13 +319,13 @@ export const NetSummary: React.FC<Props> = ({
       </div>
 
       {hasOperationalSummary && (
-        <dl className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+        <dl className="grid grid-cols-2 gap-sm lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
           {groupByBalance ? (
             <SummaryMetric label="Electricity" detail={powerProjection ? `${powerProjection.bufferPercent}% reserve` : "Modeled demand"}
               breakdown={powerBreakdown}>
               {powerMarginMw == null ? formatPower(consumptionMw) : `${formatPower(Math.abs(powerMarginMw))} ${powerStatus}`}
               {powerMarginMw != null && powerProjection && syncedElectricity ? (
-                <span className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 font-sans text-xs font-normal text-muted-foreground">
+                <span className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-md gap-y-xs font-sans text-xs font-normal text-muted-foreground">
                   <span>Capacity now</span><span className="text-right font-mono tabular-nums">{formatPower(syncedElectricity.generationCapacityMw)}</span>
                   <span>Required</span><span className="text-right font-mono tabular-nums">{formatPower(powerProjection.capacityTargetMw)}</span>
                 </span>
@@ -367,9 +367,9 @@ export const NetSummary: React.FC<Props> = ({
               <BuildingAttentionView diagnostics={buildingDiagnostics} onOpenBuilding={onOpenBuilding} onKeepReadyChange={onKeepReadyChange} />
             </>
           )}
-          <div className="grid items-start gap-2 lg:grid-cols-2">
+          <div className="grid items-start gap-sm lg:grid-cols-2">
             {balanceGroups.map(group => (
-              <div key={group.label} className="space-y-2">
+              <div key={group.label} className="space-y-sm">
                 <section className="rounded-lg bg-surface-inset p-3 inset-shadow-surface">
                   <h4 className="mb-3 text-sm font-semibold text-foreground">{group.label} / cycle</h4>
                   {renderBalanceGroup(group)}
@@ -377,10 +377,10 @@ export const NetSummary: React.FC<Props> = ({
                 {group.label === "Deficit" && storageDraws.length > 0 && (
                   <section aria-label="From storage" className="rounded-lg bg-surface-inset p-3 inset-shadow-surface">
                     <h4 className="mb-3 text-sm font-semibold text-foreground">From storage / cycle</h4>
-                    <ul className="space-y-1">
+                    <ul className="space-y-xs">
                       {storageDraws.map(({ flow, draw, balance, years }) => (
-                        <li key={flow.resourceId} className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 rounded-lg px-2 py-1 hover:bg-accent">
-                          <div className="flex min-w-0 flex-col items-start gap-0.5">
+                        <li key={flow.resourceId} className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md rounded-lg px-2 py-1 hover:bg-accent">
+                          <div className="flex min-w-0 flex-col items-start gap-xs">
                             {renderResourceName(flow)}
                             <span className="text-xs leading-4 text-muted-foreground">
                               {balance.toLocaleString("en-US", { maximumFractionDigits: 2 })} stored · {formatInGameDuration(years * 12)} remaining

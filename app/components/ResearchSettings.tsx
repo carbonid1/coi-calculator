@@ -84,7 +84,7 @@ const ResearchProgressCard = ({
 
   return (
     <Card.Root>
-      <Card.Content className="gap-3 p-3">
+      <Card.Content className="gap-md">
         <Tooltip.Root>
           <Tooltip.Trigger
             delay={600}
@@ -108,8 +108,8 @@ const ResearchProgressCard = ({
         </Tooltip.Root>
 
         <Card.Header>
-          <Card.Title className="text-sm">{research.name}</Card.Title>
-          <Card.Description className="text-xs">
+          <Card.Title>{research.name}</Card.Title>
+          <Card.Description>
             {research.effectPerLevel}
           </Card.Description>
           <Card.Action>
@@ -129,7 +129,7 @@ const ResearchProgressCard = ({
 };
 
 const EfficiencyMetric = ({ label, value }: { label: string; value: string }) => (
-  <div className="space-y-1">
+  <div className="space-y-xs">
     <p className="text-xs text-muted-foreground">{label}</p>
     <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
       {value}
@@ -140,14 +140,14 @@ const EfficiencyMetric = ({ label, value }: { label: string; value: string }) =>
 export const ResearchSettings: React.FC<ResearchSettingsProps> = ({ efficiency }) => (
   <Card.Root className="max-w-3xl">
     <Card.Content>
-      <div className="space-y-3 rounded-lg bg-surface-inset px-3 py-2 inset-shadow-surface">
-        <div className="flex items-baseline justify-between gap-3">
+      <div className="space-y-md rounded-lg bg-surface-inset px-3 py-2 inset-shadow-surface">
+        <div className="flex items-baseline justify-between gap-md">
           <p className="text-sm text-muted-foreground">Combined research output</p>
           <p className="font-mono font-semibold tabular-nums text-foreground">
             {efficiency.totalOutputPercent.toLocaleString()}%
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-md sm:grid-cols-4">
           <EfficiencyMetric
             label="Edict"
             value={`+${efficiency.edictBonusPercent}%`}
@@ -181,8 +181,8 @@ export const InfiniteResearchSettings: React.FC<InfiniteResearchSettingsProps> =
   )).length;
 
   return (
-    <section className="space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <section className="space-y-md">
+      <div className="flex flex-col gap-md sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
             Infinite research
@@ -207,7 +207,7 @@ export const InfiniteResearchSettings: React.FC<InfiniteResearchSettingsProps> =
         </SegmentedControl.Root>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-md md:grid-cols-2 xl:grid-cols-3">
         {infiniteResearchCatalog.map((research) => (
           <ResearchProgressCard
             key={research.id}

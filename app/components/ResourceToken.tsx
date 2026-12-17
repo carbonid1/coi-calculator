@@ -32,7 +32,7 @@ export const ResourceTooltip = ({ label, detail, shape = 'text', children, onCli
           }
         }}
         render={shape === 'icon'
-          ? <Button type="button" variant="ghost" size="icon" className="rounded-md" aria-label={ariaLabel} />
+          ? <Button type="button" variant="ghost" size="icon" aria-label={ariaLabel} />
           // Stock padding, pulled out so the label lines up with the text around it.
           : <Button type="button" variant="ghost" size="small" aria-label={ariaLabel}
               className="-mx-2.5 h-auto min-h-7 text-left whitespace-normal" />}>
@@ -40,7 +40,7 @@ export const ResourceTooltip = ({ label, detail, shape = 'text', children, onCli
       </Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Positioner>
-          <Tooltip.Popup className="max-w-[min(22rem,calc(100vw-1rem))] flex-col items-start gap-1 whitespace-normal [overflow-wrap:anywhere]">
+          <Tooltip.Popup className="max-w-[min(22rem,calc(100vw-1rem))] flex-col items-start gap-xs whitespace-normal [overflow-wrap:anywhere]">
             <span className="block font-medium">{label}</span>
             {detail && <span className="block whitespace-pre-line">{detail}</span>}
           </Tooltip.Popup>
@@ -82,7 +82,7 @@ export const ResourceToken = ({ resourceId, label, named = false, interactive = 
 
   if (!interactive || (!showImage && !detail && !onClick && amount == null)) {
     return (
-      <span className={cn('inline-flex min-w-0 items-center gap-1.5 align-middle', stacked && cn('grid gap-x-2 gap-y-0', showImage ? 'grid-cols-[1.5rem_minmax(0,1fr)]' : 'grid-cols-1'))}>
+      <span className={cn('inline-flex min-w-0 items-center gap-xs align-middle', stacked && cn('grid gap-x-sm gap-y-0', showImage ? 'grid-cols-[1.5rem_minmax(0,1fr)]' : 'grid-cols-1'))}>
         {image && <span className={cn('inline-flex shrink-0', stacked && 'row-span-2')}>{image}</span>}
         {showName && <span className={stacked ? cn(textColumn, 'row-start-2 min-w-0 text-xs wrap-break-word') : undefined}>{name}</span>}
         {amountText}

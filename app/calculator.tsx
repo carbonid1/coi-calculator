@@ -266,12 +266,12 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
   })()
 
   const header = (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+    <div className="flex flex-col gap-sm sm:flex-row sm:items-baseline sm:justify-between">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Captain of Industry</h1>
         <p className="text-sm text-muted-foreground">Production Chain Calculator</p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-sm">
         <FactoryPresetPicker selected={factoryPreset.presetId} modified={factoryPreset.isModified} disabled={!factoryPreset.canSave}
           calculationStatus={calculationStatus}
           onChange={id => { if (!factoryPreset.selectPreset(id)) toast.error('Could not save preset. Check browser storage and try again.') }} />
@@ -290,7 +290,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
 
   if (!settled) {
     return (
-      <div className="mx-auto min-h-svh max-w-7xl space-y-4 p-4 sm:p-5">
+      <div className="mx-auto min-h-svh max-w-7xl space-y-lg p-4 sm:p-5">
         {header}
         <FactoryStartup failed={failed} hasSnapshot={Boolean(latestSnapshot)} onRetry={retry} />
       </div>
@@ -670,7 +670,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
   }
 
   const page = (
-    <div className="mx-auto max-w-7xl space-y-4 p-4 sm:p-5">
+    <div className="mx-auto max-w-7xl space-y-lg p-4 sm:p-5">
       <Toaster />
       {header}
       {failed && <Button variant="ghost" onClick={retry}>Retry calculation</Button>}
@@ -902,13 +902,13 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
               return (
                 <BuildingCardTarget
                   key={group}
-                  className="space-y-2"
+                  className="space-y-sm"
                   focused={buildingTarget?.key === groupTargetKey}
                   stretchChild={false}
                   targetKey={groupTargetKey}
                 >
                   <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">{label}</h2>
-                  <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-sm md:grid-cols-2 xl:grid-cols-3">
                     {groupProductionCardLines(items).map(({ key, targetKey, lines }) => {
                       const line = lines[0]
                       const diagnostic = activeBuildingDiagnostics.find(candidate => candidate.key === targetKey)
@@ -1014,14 +1014,14 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
             })}
 
           {supplementalAreaLines.length > 0 && (
-            <section className="space-y-2" aria-labelledby="area-buildings-heading">
+            <section className="space-y-sm" aria-labelledby="area-buildings-heading">
               <h2
                 id="area-buildings-heading"
                 className="text-sm font-medium uppercase tracking-wide text-muted-foreground"
               >
                 Area buildings
               </h2>
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-sm md:grid-cols-2 xl:grid-cols-3">
                 {supplementalAreaLines.map(line => {
                   const targetKey = line.capacityPoolId ?? `${line.moduleId}:${line.recipe.id}`
                   const result = moduleResult.regularResults.find(

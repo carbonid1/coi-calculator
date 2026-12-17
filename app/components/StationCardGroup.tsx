@@ -41,7 +41,7 @@ export const StationCardGroup: React.FC<Props> = ({
   const counts = calculateStationActivityCounts(lines)
 
   return (
-    <section className="space-y-1" aria-labelledby={headingId}>
+    <section className="space-y-xs" aria-labelledby={headingId}>
       <h2
         id={headingId}
         className="text-sm font-medium uppercase tracking-wide text-muted-foreground"
