@@ -32,7 +32,7 @@ export const ResourceTooltip = ({ label, detail, shape = 'text', children, onCli
           }
         }}
         render={shape === 'icon'
-          ? <Button type="button" variant="ghost" size="icon" aria-label={ariaLabel} />
+          ? <Button type="button" variant="ghost" size="icon" className="rounded-md" aria-label={ariaLabel} />
           // Stock padding, pulled out so the label lines up with the text around it.
           : <Button type="button" variant="ghost" size="small" aria-label={ariaLabel}
               className="-mx-2.5 h-auto min-h-7 text-left whitespace-normal" />}>
