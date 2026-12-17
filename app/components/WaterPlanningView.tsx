@@ -203,8 +203,7 @@ const CurrentWaterPlanningView = ({ snapshot, sourceResults, waterFlow, rainwate
                 })}
               </>}
             </MapFrame>
-            {/* eslint-disable-next-line shadcn/no-restyle -- The sticky header needs a background. Remove once TableScrollRegion has a sticky header option (WRK-271). */}
-            <TableScrollRegion label="Aquifer inventory" className="max-h-80 min-w-0 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-card" rows={sources} rowKey={row => row.source.id} columns={[
+            <TableScrollRegion label="Aquifer inventory" stickyHeader="card" className="max-h-80 min-w-0" rows={sources} rowKey={row => row.source.id} columns={[
                 { accessorKey: 'source', header: 'Position', render: row => <Button variant="ghost" size="small" selected={row.source.id === selected?.source.id}
                   aria-pressed={row.source.id === selected?.source.id} aria-label={`Inspect aquifer ${row.source.position.x}, ${row.source.position.y}`}
                   data-aquifer-row={row.source.id}
