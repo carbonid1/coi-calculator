@@ -22,7 +22,7 @@ const configurationDetail = (recipe: RecipePresentation, resources: ReturnType<t
 const ConfigurationLabel = ({ recipe }: { recipe: RecipePresentation }) => {
   const resources = useResources()
 
-  return recipe.amounts ? <ResourceTooltip label={recipe.configuration ?? recipe.name} detail={configurationDetail(recipe, resources)} className="text-left whitespace-normal">
+  return recipe.amounts ? <ResourceTooltip label={recipe.configuration ?? recipe.name} detail={configurationDetail(recipe, resources)}>
     {recipe.configuration}
   </ResourceTooltip> : <span>{recipe.configuration}</span>
 }

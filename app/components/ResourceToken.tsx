@@ -9,15 +9,16 @@ import { useResourceNavigation } from './ResourceNavigation'
 import { useProductState } from './ResourceProducts'
 
 /** The same reveal behavior for an icon or an authored recipe configuration. */
-export const ResourceTooltip = ({ label, detail, className, children, onClick }: {
+export const ResourceTooltip = ({ label, detail, shape = 'text', children, onClick }: {
   label: string
   detail?: string
-  className?: string
+  shape?: 'icon' | 'text'
   children: ReactNode
   onClick?: () => void
 }) => {
   const [open, setOpen] = useState(false)
   const triggerId = useId()
+  const ariaLabel = detail ? `${label} · ${detail}` : label
 
   return (
     <Tooltip.Root open={open} onOpenChange={setOpen} triggerId={triggerId}>
@@ -30,8 +31,11 @@ export const ResourceTooltip = ({ label, detail, className, children, onClick }:
             setOpen(true)
           }
         }}
-        render={<Button type="button" variant="ghost" size="small" aria-label={detail ? `${label} · ${detail}` : label}
-          className={cn('h-auto min-h-7 w-fit justify-start gap-1 px-0.5 py-0 align-middle', className)} />}>
+        render={shape === 'icon'
+          ? <Button type="button" variant="ghost" size="icon" aria-label={ariaLabel} />
+          // Stock padding, pulled out so the label lines up with the text around it.
+          : <Button type="button" variant="ghost" size="small" aria-label={ariaLabel}
+              className="-mx-2.5 h-auto min-h-7 text-left whitespace-normal" />}>
         {children}
       </Tooltip.Trigger>
       <Tooltip.Portal>
@@ -47,7 +51,7 @@ export const ResourceTooltip = ({ label, detail, className, children, onClick }:
 }
 
 /** Named tokens are inert by default for use inside links and menu items. */
-export const ResourceToken = ({ resourceId, label, named = false, interactive = !named, detail, amount, layout = 'inline', className, onInspect }: {
+export const ResourceToken = ({ resourceId, label, named = false, interactive = !named, detail, amount, layout = 'inline', onInspect }: {
   resourceId: ResourceId
   label?: string
   named?: boolean
@@ -55,7 +59,6 @@ export const ResourceToken = ({ resourceId, label, named = false, interactive = 
   detail?: string
   amount?: ReactNode
   layout?: 'inline' | 'stacked'
-  className?: string
   onInspect?: () => void
 }) => {
   const inspectResource = useResourceNavigation()
@@ -65,28 +68,37 @@ export const ResourceToken = ({ resourceId, label, named = false, interactive = 
   const source = getProductIconUrl(resources[resourceId].productId, products?.sessionId)
   const name = label ?? resources[resourceId].name
   const showImage = source && source !== failedSource
+  const showName = named || !showImage
   const stacked = layout === 'stacked' && named && amount != null
   const textColumn = showImage ? 'col-start-2' : 'col-start-1'
-  const content = (
-    <>
-      {showImage && (
-        // The game's icons have a fixed display size, including the loading state.
-        <span className={cn('inline-flex shrink-0', amount != null && !stacked && 'px-1.5', stacked && 'row-span-2')}>
-          <img src={source} alt="" width={28} height={28} className="size-7 shrink-0 object-contain"
-            decoding="async" onError={() => setFailedSource(source)} />
-        </span>
-      )}
-      {(named || !showImage) && <span className={stacked ? cn(textColumn, 'row-start-2 min-w-0 text-xs wrap-break-word') : undefined}>{name}</span>}
-      {amount != null && <span className={cn('font-mono text-sm font-normal tabular-nums whitespace-nowrap text-foreground', stacked && cn(textColumn, 'row-start-1 font-semibold'))}>{amount}</span>}
-    </>
+  // The game's icons have a fixed display size, including the loading state.
+  const image = showImage && (
+    <img src={source} alt="" width={24} height={24} className="size-6 shrink-0 object-contain"
+      decoding="async" onError={() => setFailedSource(source)} />
+  )
+  const amountText = amount != null && (
+    <span className={cn('font-mono text-sm font-normal tabular-nums whitespace-nowrap text-foreground', stacked && cn(textColumn, 'row-start-1 font-semibold'))}>{amount}</span>
   )
 
   if (!interactive || (!showImage && !detail && !onClick && amount == null)) {
-    return <span className={cn('inline-flex min-w-0 items-center gap-1.5 align-middle', stacked && cn('grid gap-x-2 gap-y-0', showImage ? 'grid-cols-[1.75rem_minmax(0,1fr)]' : 'grid-cols-1'), className)}>{content}</span>
+    return (
+      <span className={cn('inline-flex min-w-0 items-center gap-1.5 align-middle', stacked && cn('grid gap-x-2 gap-y-0', showImage ? 'grid-cols-[1.5rem_minmax(0,1fr)]' : 'grid-cols-1'))}>
+        {image && <span className={cn('inline-flex shrink-0', stacked && 'row-span-2')}>{image}</span>}
+        {showName && <span className={stacked ? cn(textColumn, 'row-start-2 min-w-0 text-xs wrap-break-word') : undefined}>{name}</span>}
+        {amountText}
+      </span>
+    )
   }
 
-  return (
-    <ResourceTooltip label={name} detail={detail} onClick={onClick}
-      className={cn('p-1.5', amount != null && 'min-w-10 flex-col justify-center gap-0.5 px-0', className)}>{content}</ResourceTooltip>
+  const trigger = (
+    <ResourceTooltip label={name} detail={detail} onClick={onClick} shape={showName ? 'text' : 'icon'}>
+      {image}
+      {showName && name}
+    </ResourceTooltip>
+  )
+
+  // The amount sits under the button, outside its hit target.
+  return amount == null ? trigger : (
+    <span className="inline-flex min-w-8 flex-col items-center align-middle">{trigger}{amountText}</span>
   )
 }

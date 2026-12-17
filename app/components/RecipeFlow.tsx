@@ -27,7 +27,7 @@ export const RecipeFlow = ({ name, inputs, outputs, formatQuantity = roundedQuan
 
           return (
             <span key={`${side}:${flow.resourceId}`} className="inline-flex items-start gap-1">
-              {operator && <span aria-hidden="true" className="flex h-10 w-4 shrink-0 items-center justify-center text-lg text-muted-foreground">{operator}</span>}
+              {operator && <span aria-hidden="true" className="flex h-8 w-4 shrink-0 items-center justify-center text-lg text-muted-foreground">{operator}</span>}
               <ResourceToken resourceId={flow.resourceId} amount={amount}
                 detail={flow.detail ?? `${side === 'inputs' ? 'Input' : 'Output'} · ${amount}`} />
             </span>
