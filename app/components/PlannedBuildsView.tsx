@@ -1,4 +1,4 @@
-import { Button, Item, Text, Tooltip } from "@carbonid1/design-system";
+import { Button, Collapsible, Item, Text, Tooltip } from "@carbonid1/design-system";
 import {
   Boxes,
   ChevronRight,
@@ -224,32 +224,34 @@ export const PlannedBuildsView: React.FC<Props> = ({
       {moduleGroups.length > 0 && (
         <div className="mt-2 space-y-xs">
           {moduleGroups.map(group => (
-            <details
+            <Collapsible.Root
               key={group.moduleId}
-              className="group/checklist-module min-w-0 rounded-lg bg-surface-inset inset-shadow-surface"
+              className="min-w-0 rounded-lg bg-surface-inset inset-shadow-surface"
               data-checklist-module={group.moduleId}
             >
-              <Item.Root as="summary" interactive size="small" className="cursor-pointer [&::-webkit-details-marker]:hidden">
-                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open/checklist-module:rotate-90" />
+              <Collapsible.Trigger render={<Item.Root as="button" interactive size="small" className="cursor-pointer" />}>
+                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform in-data-panel-open:rotate-90 motion-reduce:transition-none" />
                 <Text as="span" weight="semibold" truncate className="min-w-0 flex-1">{group.moduleName}</Text>
                 <Text as="span" variant="caption" numeric className="shrink-0">
                   {group.items.length} {group.items.length === 1 ? "item" : "items"}
                 </Text>
-              </Item.Root>
-              <div className="space-y-xs px-1 pb-1">
-                {group.items.filter(entry => !entry.later).map(entry => (
-                  <ChecklistRow key={entry.key} entry={entry} onOpenBuilding={onOpenBuilding} />
-                ))}
-                {group.items.some(entry => entry.later) && (
-                  <div className="space-y-xs pt-2">
-                    <Text as="h5" variant="caption" weight="medium" className="mx-2">Later</Text>
-                    {group.items.filter(entry => entry.later).map(entry => (
-                      <ChecklistRow key={entry.key} entry={entry} onOpenBuilding={onOpenBuilding} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </details>
+              </Collapsible.Trigger>
+              <Collapsible.Panel hiddenUntilFound>
+                <div className="space-y-xs p-1">
+                  {group.items.filter(entry => !entry.later).map(entry => (
+                    <ChecklistRow key={entry.key} entry={entry} onOpenBuilding={onOpenBuilding} />
+                  ))}
+                  {group.items.some(entry => entry.later) && (
+                    <div className="space-y-xs pt-2">
+                      <Text as="h5" variant="caption" weight="medium" className="mx-2">Later</Text>
+                      {group.items.filter(entry => entry.later).map(entry => (
+                        <ChecklistRow key={entry.key} entry={entry} onOpenBuilding={onOpenBuilding} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Collapsible.Panel>
+            </Collapsible.Root>
           ))}
         </div>
       )}

@@ -1,4 +1,4 @@
-import { Button, Item, Text, Tooltip } from "@carbonid1/design-system";
+import { Button, Card, Item, Text, Tooltip } from "@carbonid1/design-system";
 import { type ReactNode, type Ref } from "react";
 
 import { type ModuleResourceTransfer } from "../db/module-resource-links";
@@ -302,104 +302,106 @@ export const NetSummary: React.FC<Props> = ({
   );
 
   return (
-    <div className="space-y-md rounded-lg bg-card p-3 shadow-card">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-xs">
-        <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="outline-hidden">
-          <Text as="span" variant="subheading" weight="semibold">{groupByBalance ? "Factory Summary" : "Summary"}</Text>
-        </h3>
-        <Tooltip label={hasPlannedChanges
-          ? "Includes planned buildings and operating changes. Resource flows are calculated per production cycle."
-          : "Calculated from the synced configuration. Resource flows are per production cycle."} maxWidth={320}>
-          <span tabIndex={0} className="rounded text-xs text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-            {hasPlannedChanges ? "Projected" : "Calculated"} · flows / cycle
-          </span>
-        </Tooltip>
-      </div>
+    <Card.Root>
+      <Card.Content className="gap-md">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-xs">
+          <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="outline-hidden">
+            <Text as="span" variant="subheading" weight="semibold">{groupByBalance ? "Factory Summary" : "Summary"}</Text>
+          </h3>
+          <Tooltip label={hasPlannedChanges
+            ? "Includes planned buildings and operating changes. Resource flows are calculated per production cycle."
+            : "Calculated from the synced configuration. Resource flows are per production cycle."} maxWidth={320}>
+            <span tabIndex={0} className="rounded text-xs text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+              {hasPlannedChanges ? "Projected" : "Calculated"} · flows / cycle
+            </span>
+          </Tooltip>
+        </div>
 
-      {hasOperationalSummary && (
-        <dl className="grid grid-cols-2 gap-sm lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
-          {groupByBalance ? (
-            <SummaryMetric label="Electricity" detail={powerProjection ? `${powerProjection.bufferPercent}% reserve` : "Modeled demand"}
-              breakdown={powerBreakdown}>
-              {powerMarginMw == null ? formatPower(consumptionMw) : `${formatPower(Math.abs(powerMarginMw))} ${powerStatus}`}
-              {powerMarginMw != null && powerProjection && syncedElectricity ? (
-                <span className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-md gap-y-xs font-sans text-xs font-normal text-muted-foreground">
-                  <span>Capacity now</span><Text as="span" variant="caption" font="mono" numeric align="end">{formatPower(syncedElectricity.generationCapacityMw)}</Text>
-                  <span>Required</span><Text as="span" variant="caption" font="mono" numeric align="end">{formatPower(powerProjection.capacityTargetMw)}</Text>
-                </span>
-              ) : <Text as="span" variant="caption" font="sans" weight="regular" className="mt-1 block">Measured load unavailable</Text>}
-            </SummaryMetric>
-          ) : moduleElectricityMetric}
-          {(computingGenerationCapacityTflops != null || computingDemand > 0) && (
-            <SummaryMetric label="Computing" detail={computingGenerationCapacityTflops != null ? "Capacity margin" : "Demand"}
-              breakdown={computingGenerationCapacityTflops != null
-                ? `${formatCapacity(computingDemand)} demand / ${formatCapacity(computingGenerationCapacityTflops)} TFLOPS capacity.` : undefined}>
-              {computingGenerationCapacityTflops != null ? formatNet(computingGenerationCapacityTflops - computingDemand) : formatCapacity(computingDemand)} TFLOPS
-            </SummaryMetric>
-          )}
-          {unityBudget && (
-            <SummaryMetric label="Unity" detail={unityBudget.generationPerCycle == null ? "Demand" : "Net"}
-              breakdown={`${formatCapacity(unityBudget.consumptionPerCycle)} demand / ${unityBudget.generationPerCycle == null ? "generation unavailable" : `${formatCapacity(unityBudget.generationPerCycle)} generation`} per production cycle.`}>
-              {unityBudget.generationPerCycle == null
-                ? formatCapacity(unityBudget.consumptionPerCycle)
-                : formatNet(unityBudget.generationPerCycle - unityBudget.consumptionPerCycle)} / cycle
-            </SummaryMetric>
-          )}
-          {workers != null && workers > 0 && (
-            <SummaryMetric label="Workers" detail={populationCapacity != null ? "Demand / population cap" : "Demand"}>
-              {populationCapacity != null
-                ? `${workers.toLocaleString("en-US")} / ${populationCapacity.toLocaleString("en-US")}`
-                : workers.toLocaleString("en-US")}
-            </SummaryMetric>
-          )}
-        </dl>
-      )}
+        {hasOperationalSummary && (
+          <dl className="grid grid-cols-2 gap-sm lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+            {groupByBalance ? (
+              <SummaryMetric label="Electricity" detail={powerProjection ? `${powerProjection.bufferPercent}% reserve` : "Modeled demand"}
+                breakdown={powerBreakdown}>
+                {powerMarginMw == null ? formatPower(consumptionMw) : `${formatPower(Math.abs(powerMarginMw))} ${powerStatus}`}
+                {powerMarginMw != null && powerProjection && syncedElectricity ? (
+                  <span className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-md gap-y-xs font-sans text-xs font-normal text-muted-foreground">
+                    <span>Capacity now</span><Text as="span" variant="caption" font="mono" numeric align="end">{formatPower(syncedElectricity.generationCapacityMw)}</Text>
+                    <span>Required</span><Text as="span" variant="caption" font="mono" numeric align="end">{formatPower(powerProjection.capacityTargetMw)}</Text>
+                  </span>
+                ) : <Text as="span" variant="caption" font="sans" weight="regular" className="mt-1 block">Measured load unavailable</Text>}
+              </SummaryMetric>
+            ) : moduleElectricityMetric}
+            {(computingGenerationCapacityTflops != null || computingDemand > 0) && (
+              <SummaryMetric label="Computing" detail={computingGenerationCapacityTflops != null ? "Capacity margin" : "Demand"}
+                breakdown={computingGenerationCapacityTflops != null
+                  ? `${formatCapacity(computingDemand)} demand / ${formatCapacity(computingGenerationCapacityTflops)} TFLOPS capacity.` : undefined}>
+                {computingGenerationCapacityTflops != null ? formatNet(computingGenerationCapacityTflops - computingDemand) : formatCapacity(computingDemand)} TFLOPS
+              </SummaryMetric>
+            )}
+            {unityBudget && (
+              <SummaryMetric label="Unity" detail={unityBudget.generationPerCycle == null ? "Demand" : "Net"}
+                breakdown={`${formatCapacity(unityBudget.consumptionPerCycle)} demand / ${unityBudget.generationPerCycle == null ? "generation unavailable" : `${formatCapacity(unityBudget.generationPerCycle)} generation`} per production cycle.`}>
+                {unityBudget.generationPerCycle == null
+                  ? formatCapacity(unityBudget.consumptionPerCycle)
+                  : formatNet(unityBudget.generationPerCycle - unityBudget.consumptionPerCycle)} / cycle
+              </SummaryMetric>
+            )}
+            {workers != null && workers > 0 && (
+              <SummaryMetric label="Workers" detail={populationCapacity != null ? "Demand / population cap" : "Demand"}>
+                {populationCapacity != null
+                  ? `${workers.toLocaleString("en-US")} / ${populationCapacity.toLocaleString("en-US")}`
+                  : workers.toLocaleString("en-US")}
+              </SummaryMetric>
+            )}
+          </dl>
+        )}
 
-      {groupByBalance ? (
-        <>
-          {onOpenBuilding && (
-            <>
-              <PlannedBuildsView diagnostics={buildingDiagnostics} machineAllocationIssues={machineAllocationIssues}
-                machineInventory={machineInventory} machineZoneClaims={machineZoneClaims} machineZones={machineZones}
-                modules={plannedModules} onAssignMachineZone={onAssignMachineZone} onOpenBuilding={onOpenBuilding} />
-              <BuildingAttentionView diagnostics={buildingDiagnostics} onOpenBuilding={onOpenBuilding} onKeepReadyChange={onKeepReadyChange} />
-            </>
-          )}
-          <div className="grid items-start gap-sm lg:grid-cols-2">
-            {balanceGroups.map(group => (
-              <div key={group.label} className="space-y-sm">
-                <section className="rounded-lg bg-surface-inset p-3 inset-shadow-surface">
-                  <Text as="h4" variant="label" weight="semibold" className="mb-3">{group.label} / cycle</Text>
-                  {renderBalanceGroup(group)}
-                </section>
-                {group.label === "Deficit" && storageDraws.length > 0 && (
-                  <section aria-label="From storage" className="rounded-lg bg-surface-inset p-3 inset-shadow-surface">
-                    <Text as="h4" variant="label" weight="semibold" className="mb-3">From storage / cycle</Text>
-                    <ul className="space-y-xs">
-                      {storageDraws.map(({ flow, draw, balance, years }) => (
-                        <li key={flow.resourceId} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md py-1">
-                          <div className="flex min-w-0 flex-col items-start gap-xs">
-                            {renderResourceName(flow)}
-                            <Text as="span" variant="caption">
-                              {balance.toLocaleString("en-US", { maximumFractionDigits: 2 })} stored · {formatInGameDuration(years * 12)} remaining
-                            </Text>
-                          </div>
-                          <Text as="span" font="mono" weight="semibold" numeric>{formatCapacity(draw)}</Text>
-                        </li>
-                      ))}
-                    </ul>
+        {groupByBalance ? (
+          <>
+            {onOpenBuilding && (
+              <>
+                <PlannedBuildsView diagnostics={buildingDiagnostics} machineAllocationIssues={machineAllocationIssues}
+                  machineInventory={machineInventory} machineZoneClaims={machineZoneClaims} machineZones={machineZones}
+                  modules={plannedModules} onAssignMachineZone={onAssignMachineZone} onOpenBuilding={onOpenBuilding} />
+                <BuildingAttentionView diagnostics={buildingDiagnostics} onOpenBuilding={onOpenBuilding} onKeepReadyChange={onKeepReadyChange} />
+              </>
+            )}
+            <div className="grid items-start gap-sm lg:grid-cols-2">
+              {balanceGroups.map(group => (
+                <div key={group.label} className="space-y-sm">
+                  <section className="rounded-lg bg-surface-inset p-3 inset-shadow-surface">
+                    <Text as="h4" variant="label" weight="semibold" className="mb-3">{group.label} / cycle</Text>
+                    {renderBalanceGroup(group)}
                   </section>
-                )}
-              </div>
-            ))}
-          </div>
-        </>
-      ) : (
-        <ModuleBalance flows={materialFlows} moduleId={moduleId} transfers={resourceTransfers}
-          requestedImports={requestedImports} requestedExports={requestedExports}
-          transfersIncludedInBalance={transfersIncludedInBalance}
-          notes={Object.fromEntries(unroutedSurpluses.map(({ flow, detail }) => [flow.resourceId, detail]))} />
-      )}
-    </div>
+                  {group.label === "Deficit" && storageDraws.length > 0 && (
+                    <section aria-label="From storage" className="rounded-lg bg-surface-inset p-3 inset-shadow-surface">
+                      <Text as="h4" variant="label" weight="semibold" className="mb-3">From storage / cycle</Text>
+                      <ul className="space-y-xs">
+                        {storageDraws.map(({ flow, draw, balance, years }) => (
+                          <li key={flow.resourceId} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md py-1">
+                            <div className="flex min-w-0 flex-col items-start gap-xs">
+                              {renderResourceName(flow)}
+                              <Text as="span" variant="caption">
+                                {balance.toLocaleString("en-US", { maximumFractionDigits: 2 })} stored · {formatInGameDuration(years * 12)} remaining
+                              </Text>
+                            </div>
+                            <Text as="span" font="mono" weight="semibold" numeric>{formatCapacity(draw)}</Text>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <ModuleBalance flows={materialFlows} moduleId={moduleId} transfers={resourceTransfers}
+            requestedImports={requestedImports} requestedExports={requestedExports}
+            transfersIncludedInBalance={transfersIncludedInBalance}
+            notes={Object.fromEntries(unroutedSurpluses.map(({ flow, detail }) => [flow.resourceId, detail]))} />
+        )}
+      </Card.Content>
+    </Card.Root>
   );
 };

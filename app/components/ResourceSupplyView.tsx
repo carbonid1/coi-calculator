@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, type Column, Select, TableScrollRegion, Text, Tooltip } from '@carbonid1/design-system'
+import { Button, Card, type Column, Select, TableScrollRegion, Text, Tooltip } from '@carbonid1/design-system'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { type Module } from '../db/modules/modules'
@@ -179,57 +179,59 @@ export const ResourceSupplyView = ({
   ]
 
   const content = (
-    <section className="space-y-lg rounded-lg bg-card p-4 shadow-card" aria-label="Resource supply">
-      <div className="flex flex-wrap items-center justify-between gap-md">
-        <div>
-          <h3 ref={headingRef} tabIndex={-1} className="outline-hidden">
-            <Text as="span" variant="subheading" weight="semibold">{getScopeName(target)}</Text>
-          </h3>
-          <Text variant="caption">Calculated / cycle</Text>
-        </div>
-        <ResourcePicker
-          value={resourceId}
-          options={options}
-          onChange={value => {
-            setTrail([{ resourceId: value }])
-          }}
-        />
-      </div>
-      {trail.length > 1 && <nav aria-label="Supply trail" className="flex flex-wrap items-center gap-xs text-sm">
-        {trail.map((step, index) => (
-          <span key={supplyTargetKey(step)} className="inline-flex items-center gap-xs">
-            {index > 0 && <Text as="span" color="muted" aria-hidden="true">→</Text>}
-            <Button variant="ghost" size="small" selected={index === trail.length - 1}
-              aria-current={index === trail.length - 1 ? 'page' : undefined} onClick={() => inspect(step)}>
-              {resources[step.resourceId].name}{step.moduleId ? ` · ${getScopeName(step)}` : ''}
-            </Button>
-          </span>
-        ))}
-      </nav>}
-      <ProductInventorySummary resourceId={resourceId} />
-      <SupplyDiagnosis key={supplyTargetKey(target)} inspector={inspector} target={target}
-        factoryAccess={Boolean(target.moduleId) && rows.some(row => getResourceSupplyAccess(row, resourceId) === 'factory')}
-        contracts={target.moduleId ? [] : contractRows}
-        deliveries={target.moduleId ? rows.flatMap(row => row.incoming) : []}
-        onInspect={inspect} getScopeName={getScopeName} />
-      <div className="space-y-md">
-        <Button variant="ghost" size="small" aria-expanded={showRouting} aria-controls={routingId}
-          onClick={() => setShowRouting(value => !value)}>
-          {showRouting ? 'Hide supply rules' : 'Supply rules & priorities'}
-        </Button>
-        {showRouting && (
-          <div id={routingId}>
-            <TableScrollRegion
-              label={`${resources[resourceId].name} supply by module`}
-              columns={columns}
-              rows={rows}
-              rowKey={row => row.moduleId}
-              empty="No production or consumption."
-            />
+    <Card.Root as="section" aria-label="Resource supply">
+      <Card.Content className="gap-lg">
+        <div className="flex flex-wrap items-center justify-between gap-md">
+          <div>
+            <h3 ref={headingRef} tabIndex={-1} className="outline-hidden">
+              <Text as="span" variant="subheading" weight="semibold">{getScopeName(target)}</Text>
+            </h3>
+            <Text variant="caption">Calculated / cycle</Text>
           </div>
-        )}
-      </div>
-    </section>
+          <ResourcePicker
+            value={resourceId}
+            options={options}
+            onChange={value => {
+              setTrail([{ resourceId: value }])
+            }}
+          />
+        </div>
+        {trail.length > 1 && <nav aria-label="Supply trail" className="flex flex-wrap items-center gap-xs text-sm">
+          {trail.map((step, index) => (
+            <span key={supplyTargetKey(step)} className="inline-flex items-center gap-xs">
+              {index > 0 && <Text as="span" color="muted" aria-hidden="true">→</Text>}
+              <Button variant="ghost" size="small" selected={index === trail.length - 1}
+                aria-current={index === trail.length - 1 ? 'page' : undefined} onClick={() => inspect(step)}>
+                {resources[step.resourceId].name}{step.moduleId ? ` · ${getScopeName(step)}` : ''}
+              </Button>
+            </span>
+          ))}
+        </nav>}
+        <ProductInventorySummary resourceId={resourceId} />
+        <SupplyDiagnosis key={supplyTargetKey(target)} inspector={inspector} target={target}
+          factoryAccess={Boolean(target.moduleId) && rows.some(row => getResourceSupplyAccess(row, resourceId) === 'factory')}
+          contracts={target.moduleId ? [] : contractRows}
+          deliveries={target.moduleId ? rows.flatMap(row => row.incoming) : []}
+          onInspect={inspect} getScopeName={getScopeName} />
+        <div className="space-y-md">
+          <Button variant="ghost" size="small" aria-expanded={showRouting} aria-controls={routingId}
+            onClick={() => setShowRouting(value => !value)}>
+            {showRouting ? 'Hide supply rules' : 'Supply rules & priorities'}
+          </Button>
+          {showRouting && (
+            <div id={routingId}>
+              <TableScrollRegion
+                label={`${resources[resourceId].name} supply by module`}
+                columns={columns}
+                rows={rows}
+                rowKey={row => row.moduleId}
+                empty="No production or consumption."
+              />
+            </div>
+          )}
+        </div>
+      </Card.Content>
+    </Card.Root>
   )
 
   return (

@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@base-ui/react':
-        specifier: ^1.9.0
-        version: 1.9.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+        specifier: ^1.10.0
+        version: 1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       '@carbonid1/design-system':
-        specifier: ^9.0.0
-        version: 9.0.0(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(@shadcn/lint@0.2.5(@typescript-eslint/parser@8.59.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.2))(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(@types/react@19.2.14)(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(postcss@8.5.26)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+        specifier: ^10.3.0
+        version: 10.3.0(@base-ui/react@1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(@shadcn/lint@0.2.5(@typescript-eslint/parser@8.59.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.2))(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(@types/react@19.2.14)(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@24.13.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(postcss@8.5.26)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       lucide-react:
         specifier: ^1.31.0
         version: 1.31.0(react@19.2.5)
@@ -146,9 +146,8 @@ packages:
     resolution: {integrity: sha512-LwdZHpScM4Qz8Xw2iKSzS+cfglZzJGvofQICy7W7v4caru4EaAmyUuO6BGrbyQ2mYV11W0U8j5mBhd14dd3B0A==}
     engines: {node: '>=6.9.0'}
 
-  '@base-ui/react@1.9.0':
-    resolution: {integrity: sha512-S8CSYosASBKtpL8SWUfS78rFElfLijiCgA7oHOK22jCJ95FULsYyKwBNFOgudt0RA+/7yNc7F81bOvQnRgbBiQ==}
-    engines: {node: '>=14.0.0'}
+  '@base-ui/react@1.10.0':
+    resolution: {integrity: sha512-2Q9d8oJc8kLosXENpQrEknEKWq21CRn/Ow9IPR1JeCWryZAse3mnfzLnKIhH4qbePSenfFP8rUuSG8lhCknBBg==}
     peerDependencies:
       '@date-fns/tz': ^1.2.0
       '@types/react': ^17 || ^18 || ^19
@@ -163,8 +162,8 @@ packages:
       date-fns:
         optional: true
 
-  '@base-ui/utils@0.5.0':
-    resolution: {integrity: sha512-dYGGcEttjkYiMoa5nHm8vLaJ2UcuTWxo3BFAwOYXeRg/q7UVVvA6cacEIXEs3FgBfK1CGtW1ptElqs7wsx+t9A==}
+  '@base-ui/utils@0.6.0':
+    resolution: {integrity: sha512-zLmpsv3so/UFg9AwCFWKUHKQFwltkotaozIlfOYgSqlyIwTyaMwHijpcLZicXcuxiz5hxeeIVBA4IGjoRQ/vhQ==}
     peerDependencies:
       '@types/react': ^17 || ^18 || ^19
       react: ^17 || ^18 || ^19
@@ -173,12 +172,13 @@ packages:
       '@types/react':
         optional: true
 
-  '@carbonid1/design-system@9.0.0':
-    resolution: {integrity: sha512-ppICUtiOQY7NoJUqZu++eRW6p/p5je14QH2UryU5lblmXH1/2z0FEGpD985W6sxzy/gDY6d0AQ37agrwFw279Q==}
+  '@carbonid1/design-system@10.3.0':
+    resolution: {integrity: sha512-ViaCsr+1HKfXRdL7KrXFHYSX7ZucmohXw01Po99N/e9VswhJE2sOwfQkzQj0SQgdVE0b2wTg14yAPAKaFBkYwA==}
     peerDependencies:
-      '@base-ui/react': ^1.9.0
+      '@base-ui/react': ^1.10.0
       '@shadcn/lint': ^0.2.5
       eslint: '>=9.30.0'
+      next: '>=13'
       postcss: ^8.0.0
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -186,6 +186,8 @@ packages:
       '@shadcn/lint':
         optional: true
       eslint:
+        optional: true
+      next:
         optional: true
 
   '@carbonid1/eslint-config@0.8.1':
@@ -2055,12 +2057,6 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
-  next-themes@0.4.6:
-    resolution: {integrity: sha512-pZvgD5L0IEvX5/9GWyHMf3m8BKiVQwsCMHfoFosXtXBMnaS0ZnIJ9ST4b4NqLVKDEm8QBxoNNGNaBv2JNF6XNA==}
-    peerDependencies:
-      react: ^16.8 || ^17 || ^18 || ^19 || ^19.0.0-rc
-      react-dom: ^16.8 || ^17 || ^18 || ^19 || ^19.0.0-rc
-
   next@16.4.6:
     resolution: {integrity: sha512-QZJiYhaZLJMo2KpkQGQIwvmd79WVsAWeYIU554a8d7zArS3si/IRy3lBNV/rtYhE70oLwdLYhPAXLPx8HwcwtA==}
     engines: {node: '>=20.9.0'}
@@ -2754,10 +2750,10 @@ snapshots:
       '@babel/helper-string-parser': 7.27.1
       '@babel/helper-validator-identifier': 7.28.5
 
-  '@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)':
+  '@base-ui/react@1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)':
     dependencies:
       '@babel/runtime': 8.1.8
-      '@base-ui/utils': 0.5.0(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+      '@base-ui/utils': 0.6.0(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       '@floating-ui/react-dom': 2.1.9(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       '@floating-ui/utils': 0.2.12
       react: 19.2.5
@@ -2768,7 +2764,7 @@ snapshots:
       '@types/react': 19.2.14
       date-fns: 4.1.0
 
-  '@base-ui/utils@0.5.0(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)':
+  '@base-ui/utils@0.6.0(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)':
     dependencies:
       '@babel/runtime': 8.1.8
       '@floating-ui/utils': 0.2.12
@@ -2779,15 +2775,14 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.2.14
 
-  '@carbonid1/design-system@9.0.0(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(@shadcn/lint@0.2.5(@typescript-eslint/parser@8.59.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.2))(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(@types/react@19.2.14)(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(postcss@8.5.26)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)':
+  '@carbonid1/design-system@10.3.0(@base-ui/react@1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(@shadcn/lint@0.2.5(@typescript-eslint/parser@8.59.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.2))(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(@types/react@19.2.14)(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@24.13.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(postcss@8.5.26)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)':
     dependencies:
-      '@base-ui/react': 1.9.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+      '@base-ui/react': 1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       '@tailwindcss/postcss': 4.3.3
       class-variance-authority: 0.7.1
       cn: 0.4.0
       konva: 10.14.0
       lucide-react: 1.93.0(@types/react@19.2.14)(react@19.2.5)
-      next-themes: 0.4.6(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       postcss: 8.5.26
       react: 19.2.5
       react-dom: 19.2.5(react@19.2.5)
@@ -2796,6 +2791,7 @@ snapshots:
     optionalDependencies:
       '@shadcn/lint': 0.2.5(@typescript-eslint/parser@8.59.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.2))(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))
       eslint: 9.39.4(jiti@2.7.0)(supports-color@7.2.0)
+      next: 16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@24.13.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
     transitivePeerDependencies:
       - '@napi-rs/canvas'
       - '@types/react'
@@ -4579,11 +4575,6 @@ snapshots:
   napi-postinstall@0.3.4: {}
 
   natural-compare@1.4.0: {}
-
-  next-themes@0.4.6(react-dom@19.2.5(react@19.2.5))(react@19.2.5):
-    dependencies:
-      react: 19.2.5
-      react-dom: 19.2.5(react@19.2.5)
 
   next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@24.13.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5):
     dependencies:

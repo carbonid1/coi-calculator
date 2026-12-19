@@ -1,4 +1,4 @@
-import { cn, Item, Switch, Text, Tooltip } from '@carbonid1/design-system'
+import { Card, cn, Collapsible, Item, Switch, Text, Tooltip } from '@carbonid1/design-system'
 import { Check, ChevronRight, CircleAlert, CirclePause, Ship, Unplug } from 'lucide-react'
 
 import { type Contract, type ContractRoute } from '../db/contracts'
@@ -204,8 +204,8 @@ const ActiveContractRow: React.FC<{
   const lineLimited = result.routes.some(route => getContractConnectionLimits(route, contract).some(connection => connection.limited))
 
   return (
-    <details className="group/contract min-w-0 rounded-lg bg-card shadow-card" data-contract-id={contract.gameId} data-full-throttle={contract.fullThrottle === true}>
-      <Item.Root as="summary" interactive className={cn(rowColumns, 'cursor-pointer [&::-webkit-details-marker]:hidden')}>
+    <Collapsible.Root render={<Card.Root />} data-contract-id={contract.gameId} data-full-throttle={contract.fullThrottle === true}>
+      <Collapsible.Trigger render={<Item.Root as="button" interactive className={cn(rowColumns, 'cursor-pointer')} />}>
         <span className="min-w-0">
           <ResourceToken resourceId={exportedResource.id} named layout="stacked" amount={formatQuantity(exported)} />
           <span className="sr-only">exported per month</span>
@@ -220,27 +220,29 @@ const ActiveContractRow: React.FC<{
           <Text as="span" variant="caption" className="block">{workers.toLocaleString()} workers</Text>
         </span>
         <ContractState routes={contract.routes} fullThrottle={contract.fullThrottle} lineLimited={lineLimited} className="col-span-2 col-start-1 row-start-2 sm:col-span-1 sm:col-start-5 sm:row-start-1" />
-        <ChevronRight className="col-start-4 row-start-1 size-4 text-muted-foreground group-open/contract:rotate-90 sm:col-start-6" aria-hidden="true" />
-      </Item.Root>
-      <div className="max-w-4xl space-y-md p-3">
-        <div className="flex flex-wrap items-center gap-x-xl gap-y-sm">
-          <Tooltip label="Calculate continuous shipping at route capacity, including export, fuel and Unity costs." maxWidth={320}>
-            <label className="inline-flex cursor-pointer items-center gap-sm text-xs text-foreground">
-              Full throttle
-              <Switch.Root aria-label="Full throttle" checked={fullThrottle} disabled={!onFullThrottleChange}
-                onCheckedChange={enabled => onFullThrottleChange?.(contract.gameId, enabled)}>
-                <Switch.Thumb />
-              </Switch.Root>
-            </label>
-          </Tooltip>
-          <ContractTerms contract={contract} />
+        <ChevronRight className="col-start-4 row-start-1 size-4 text-muted-foreground transition-transform in-data-panel-open:rotate-90 motion-reduce:transition-none sm:col-start-6" aria-hidden="true" />
+      </Collapsible.Trigger>
+      <Collapsible.Panel hiddenUntilFound>
+        <div className="max-w-4xl space-y-md p-3">
+          <div className="flex flex-wrap items-center gap-x-xl gap-y-sm">
+            <Tooltip label="Calculate continuous shipping at route capacity, including export, fuel and Unity costs." maxWidth={320}>
+              <label className="inline-flex cursor-pointer items-center gap-sm text-xs text-foreground">
+                Full throttle
+                <Switch.Root aria-label="Full throttle" checked={fullThrottle} disabled={!onFullThrottleChange}
+                  onCheckedChange={enabled => onFullThrottleChange?.(contract.gameId, enabled)}>
+                  <Switch.Thumb />
+                </Switch.Root>
+              </label>
+            </Tooltip>
+            <ContractTerms contract={contract} />
+          </div>
+          {result.routes.length > 0 ? result.routes.map(route => (
+            <RouteDetails key={route.route.id} result={route} contract={contract}
+              exportSurplus={contract.exportSurplus ?? false} showExchange={result.routes.length > 1} />
+          )) : <Text variant="caption">No Cargo Depot assigned.</Text>}
         </div>
-        {result.routes.length > 0 ? result.routes.map(route => (
-          <RouteDetails key={route.route.id} result={route} contract={contract}
-            exportSurplus={contract.exportSurplus ?? false} showExchange={result.routes.length > 1} />
-        )) : <Text variant="caption">No Cargo Depot assigned.</Text>}
-      </div>
-    </details>
+      </Collapsible.Panel>
+    </Collapsible.Root>
   )
 }
 

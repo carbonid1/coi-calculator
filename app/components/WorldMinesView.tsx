@@ -1,4 +1,4 @@
-import { cn, Item, Switch, Text, Tooltip } from '@carbonid1/design-system'
+import { Card, cn, Collapsible, Item, Switch, Text, Tooltip } from '@carbonid1/design-system'
 import { Check, ChevronRight, CircleAlert, CirclePause, Ship } from 'lucide-react'
 import { type ReactNode } from 'react'
 
@@ -156,44 +156,47 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
             const state = groupState(mines, routes, active, shipping)
             const PausedIcon = state === 'Paused' || state === 'Mine paused' ? CirclePause : Ship
             const Icon = state === 'Running' ? Check : PausedIcon
+            const idle = !active && !shipping && 'text-muted-foreground'
 
             return (
-              <details key={productId} className={cn('group/world-mine min-w-0 rounded-lg bg-card shadow-card', !active && !shipping && 'text-muted-foreground')} data-world-product={productId} data-full-throttle={fullThrottle}>
-                <Item.Root as="summary" interactive className={cn(columns, 'cursor-pointer items-center [&::-webkit-details-marker]:hidden')}>
-                  <span className="min-w-0">
+              <Collapsible.Root key={productId} render={<Card.Root />} data-world-product={productId} data-full-throttle={fullThrottle}>
+                <Collapsible.Trigger render={<Item.Root as="button" interactive className={cn(columns, 'cursor-pointer items-center')} />}>
+                  <span className={cn('min-w-0', idle)}>
                     {resourceId ? <ResourceToken resourceId={resourceId} named /> : name}
                     {mines.length > 1 && <Text as="span" variant="caption" className="mt-1 block">{mines.length} mines</Text>}
                   </span>
-                  <span className="hidden text-right font-mono text-sm tabular-nums sm:block">{format(resourceId ? result.production[resourceId] ?? 0 : 0)}</span>
-                  <span className="text-right font-mono text-sm tabular-nums">{resourceId ? format(result.supplies[resourceId] ?? 0) : '—'}<Text as="span" variant="caption" font="sans" className="block sm:hidden">/ month</Text></span>
-                  <span className="hidden text-right font-mono text-xs tabular-nums sm:block">{deposit}</span>
-                  <span className="col-start-2 row-start-2 text-right text-xs tabular-nums sm:col-start-auto sm:row-start-auto">{format(unity)}<Text as="span" variant="caption" className="block">{workers} workers{sharedActive && <span className="block">+ shared shipping</span>}</Text></span>
+                  <span className={cn('hidden text-right font-mono text-sm tabular-nums sm:block', idle)}>{format(resourceId ? result.production[resourceId] ?? 0 : 0)}</span>
+                  <span className={cn('text-right font-mono text-sm tabular-nums', idle)}>{resourceId ? format(result.supplies[resourceId] ?? 0) : '—'}<Text as="span" variant="caption" font="sans" className="block sm:hidden">/ month</Text></span>
+                  <span className={cn('hidden text-right font-mono text-xs tabular-nums sm:block', idle)}>{deposit}</span>
+                  <span className={cn('col-start-2 row-start-2 text-right text-xs tabular-nums sm:col-start-auto sm:row-start-auto', idle)}>{format(unity)}<Text as="span" variant="caption" className="block">{workers} workers{sharedActive && <span className="block">+ shared shipping</span>}</Text></span>
                   <span className="col-start-1 row-start-2 flex flex-col text-xs sm:col-start-auto sm:row-start-auto">
                     <span className={cn('inline-flex items-center gap-xs', stateTone(state))}><Icon className="size-4 shrink-0" aria-hidden="true" />{state}</span>
                     {lineLimited && <Text as="span" variant="caption" color="attention">Line limit</Text>}
                     <Text as="span" variant="caption" color={fullThrottle ? 'muted' : 'highlight'}>{fullThrottle ? 'Full throttle' : 'Planned · Demand-balanced'}</Text>
                   </span>
-                  <ChevronRight className="col-start-3 row-start-1 size-4 text-muted-foreground group-open/world-mine:rotate-90 sm:col-start-7" aria-hidden="true" />
-                </Item.Root>
-                <div className="max-w-4xl space-y-md p-3 text-foreground">
-                  <div className="flex flex-wrap items-center gap-x-xl gap-y-sm text-xs">
-                    <Tooltip label="Forecast continuous production and shipping at the current enabled capacity." maxWidth={320}>
-                      <label className="inline-flex cursor-pointer items-center gap-sm">Full throttle<Switch.Root aria-label="Full throttle" checked={fullThrottle} disabled={!onFullThrottleChange} onCheckedChange={enabled => onFullThrottleChange?.(productId, enabled)}><Switch.Thumb /></Switch.Root></label>
-                    </Tooltip>
-                    <Text as="span" variant="caption">{fullThrottle ? 'Synced' : 'Planned · Demand-balanced'}</Text>
+                  <ChevronRight className="col-start-3 row-start-1 size-4 text-muted-foreground transition-transform in-data-panel-open:rotate-90 motion-reduce:transition-none sm:col-start-7" aria-hidden="true" />
+                </Collapsible.Trigger>
+                <Collapsible.Panel hiddenUntilFound>
+                  <div className="max-w-4xl space-y-md p-3">
+                    <div className="flex flex-wrap items-center gap-x-xl gap-y-sm text-xs">
+                      <Tooltip label="Forecast continuous production and shipping at the current enabled capacity." maxWidth={320}>
+                        <label className="inline-flex cursor-pointer items-center gap-sm">Full throttle<Switch.Root aria-label="Full throttle" checked={fullThrottle} disabled={!onFullThrottleChange} onCheckedChange={enabled => onFullThrottleChange?.(productId, enabled)}><Switch.Thumb /></Switch.Root></label>
+                      </Tooltip>
+                      <Text as="span" variant="caption">{fullThrottle ? 'Synced' : 'Planned · Demand-balanced'}</Text>
+                    </div>
+                    <div className="space-y-xs text-xs">
+                      {mines.map(mine => <Item.Root key={mine.entityId} surface="inset" size="small" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-xl gap-y-xs sm:grid-cols-[minmax(0,1fr)_5rem_8rem_9rem]">
+                        <span>{mine.name}<Text as="span" variant="caption" className="ml-2">{mineState(mine)}</Text></span>
+                        <Level mine={mine} />
+                        <Text as="span" variant="caption" numeric>{mine.depositQuantity === null ? '∞ deposit' : `${format(mine.depositQuantity)} left`}</Text>
+                        <Text as="span" variant="caption" numeric align="end">{format(mine.bufferQuantity)} / {format(mine.bufferCapacity)} offshore</Text>
+                      </Item.Root>)}
+                    </div>
+                    {resourceId && routes.map(cargo => <ShippingDetails key={cargo.route.depotEntityId} cargo={cargo} resourceId={resourceId} storages={storages} />)}
+                    {routes.length === 0 && <Text variant="caption">No cargo depot configured for this resource.</Text>}
                   </div>
-                  <div className="space-y-xs text-xs">
-                    {mines.map(mine => <Item.Root key={mine.entityId} surface="inset" size="small" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-xl gap-y-xs sm:grid-cols-[minmax(0,1fr)_5rem_8rem_9rem]">
-                      <span>{mine.name}<Text as="span" variant="caption" className="ml-2">{mineState(mine)}</Text></span>
-                      <Level mine={mine} />
-                      <Text as="span" variant="caption" numeric>{mine.depositQuantity === null ? '∞ deposit' : `${format(mine.depositQuantity)} left`}</Text>
-                      <Text as="span" variant="caption" numeric align="end">{format(mine.bufferQuantity)} / {format(mine.bufferCapacity)} offshore</Text>
-                    </Item.Root>)}
-                  </div>
-                  {resourceId && routes.map(cargo => <ShippingDetails key={cargo.route.depotEntityId} cargo={cargo} resourceId={resourceId} storages={storages} />)}
-                  {routes.length === 0 && <Text variant="caption">No cargo depot configured for this resource.</Text>}
-                </div>
-              </details>
+                </Collapsible.Panel>
+              </Collapsible.Root>
             )
           })}
         </div>

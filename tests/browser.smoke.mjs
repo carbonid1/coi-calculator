@@ -245,10 +245,10 @@ test('recorded factory: browser → Next API → replayed game API → worker �
   const text = () => page.evaluate('document.body.innerText')
   const click = name => page.getByRole('button', { name, exact: true }).click()
   const expandChecklist = async () => {
-    const closedModules = await page.evaluate('Array.from(document.querySelectorAll("[data-checklist-module]:not([open])")).map(node => node.dataset.checklistModule)')
+    const closedModules = await page.evaluate('Array.from(document.querySelectorAll("[data-checklist-module]:not([data-open])")).map(node => node.dataset.checklistModule)')
 
     for (const id of closedModules) {
-      await page.locator(`[data-checklist-module=${JSON.stringify(id)}] > summary`).click()
+      await page.locator(`[data-checklist-module=${JSON.stringify(id)}] > button`).click()
     }
   }
   // A closed combobox keeps filtering by its old query until its list unmounts;
@@ -355,7 +355,7 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     await page.keyboard.press('Escape')
     await page.setViewportSize({ width: 1440, height: 1000 })
     await click('Contracts')
-    const iron = 'details[data-contract-id="Contract_Product_IronOre_For_Product_VehicleParts2"]'
+    const iron = '[data-contract-id="Contract_Product_IronOre_For_Product_VehicleParts2"]'
 
     await page.locator(iron).first().waitFor()
     assert.match(await page.evaluate(`document.querySelector('${iron}').innerText`), /Planned/)
@@ -613,30 +613,31 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     assert.doesNotMatch(await text(), /\bcycles\b/)
     await click('Contracts')
     assert.match(await text(), /Hydrogen|Food pack/)
-    const contractRows = 'details[data-contract-id]'
+    const contractRows = '[data-contract-id]'
 
     assert.doesNotMatch(await text(), /Available contracts/)
     assert.equal(await page.evaluate('document.querySelector("[aria-labelledby=available-contracts-heading]")'), null)
-    assert.equal(await page.evaluate(`document.querySelectorAll('${contractRows}[open]').length`), 0)
+    assert.equal(await page.evaluate(`document.querySelectorAll('${contractRows}[data-open]').length`), 0)
     assert.equal(await page.evaluate(`document.querySelectorAll('${contractRows}').length`), fixture.contracts.established.length)
     assert.match(await text(), /\d+ running/)
-    await page.waitForFunction(`Array.from(document.querySelectorAll('${contractRows} > summary')).every(row => {
+    await page.waitForFunction(`Array.from(document.querySelectorAll('${contractRows} > button')).every(row => {
       const icons = Array.from(row.querySelectorAll('img'))
       return icons.length === 2 && icons.every(icon => icon.complete && icon.naturalWidth > 0)
     })`)
     await screenshot('contracts-overview')
-    await page.locator(`${contractRows} > summary`).first().focus()
+    await page.locator(`${contractRows} > button`).first().focus()
     await page.keyboard.press('Enter')
-    assert.equal(await page.evaluate(`document.querySelector('${contractRows}').open`), true)
+    assert.equal(await page.evaluate(`document.querySelector('${contractRows} > button').getAttribute('aria-expanded')`), 'true')
     assert.match(await page.evaluate(`document.querySelector('${contractRows}').innerText`), /Shipping[\s\S]*Capacity[\s\S]*Max import \/ month/)
     assert.doesNotMatch(await page.evaluate(`document.querySelector('${contractRows}').innerText`), /CargoDepotT|Cargo Ship|1×|Route workers/)
-    await page.locator(`${contractRows} > summary`).first().hover()
+    await page.locator(`${contractRows} > button`).first().hover()
     assert.ok(await page.evaluate(`(() => {
       const row = document.querySelector('${contractRows}')
-      return row.children[1].firstElementChild.getBoundingClientRect().top - row.firstElementChild.getBoundingClientRect().bottom >= 12
+      return row.children[1].firstElementChild.firstElementChild.getBoundingClientRect().top - row.firstElementChild.getBoundingClientRect().bottom >= 12
     })()`), 'Expanded content keeps its inset when the header is hovered or focused')
     await screenshot('contracts-details')
-    await page.keyboard.press('Enter')
+    await page.keyboard.press('Space')
+    assert.equal(await page.evaluate(`document.querySelector('${contractRows} > button').getAttribute('aria-expanded')`), 'false')
     await page.setViewportSize({ width: 375, height: 900 })
     assert.ok(await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'))
     await screenshot('contracts-mobile')
@@ -863,15 +864,15 @@ test('recorded factory: browser → Next API → replayed game API → worker �
   await t.test('persists full-throttle shipping and recalculates its resource pressure', async () => {
     await click('Contracts')
     const nativeContract = fixture.contracts.established.find(contract => contract.importedProduct.productId === 'Product_TitaniumOre')
-    const row = `details[data-contract-id="${nativeContract.gameId}"]`
+    const row = `[data-contract-id="${nativeContract.gameId}"]`
     const toggle = `${row} [role=switch]`
 
-    await page.locator(`${row} > summary`).click()
+    await page.locator(`${row} > button`).click()
     await page.locator(toggle).click()
     await page.waitForFunction(`document.querySelector('${row}').dataset.fullThrottle === 'true'`, null, { timeout: 45_000 })
     const rates = await page.evaluate(`(() => {
       const row = document.querySelector('${row}')
-      const imported = row.querySelector('summary').children[2].querySelector('.font-mono').textContent
+      const imported = row.querySelector(':scope > button').children[2].querySelector('.font-mono').textContent
       const capacity = Array.from(row.querySelectorAll('dl > div')).find(field => field.querySelector('dt').textContent === 'Max import / month').querySelector('dd').textContent
       return [imported, capacity].map(value => Number(value.replaceAll(',', '')))
     })()`)
@@ -885,7 +886,7 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     await click('Contracts')
     await page.waitForFunction(`document.querySelector('${row}').dataset.fullThrottle === 'true'`, null, { timeout: 45_000 })
     await page.waitForFunction(`document.querySelector('${row}').innerText.includes('Line limit')`, null, { timeout: 45_000 })
-    await page.locator(`${row} > summary`).click()
+    await page.locator(`${row} > button`).click()
     assert.equal(await page.evaluate(`document.querySelector('${toggle}').getAttribute('aria-checked')`), 'true')
     const connectionDetails = await page.evaluate(`document.querySelector('${row}').innerText`)
 
@@ -905,15 +906,15 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     await ready()
     await click('Mines')
     const row = '[data-world-product="Product_Sulfur"]'
-    const delivery = `${row} > summary > span:nth-child(3)`
+    const delivery = `${row} > button > span:nth-child(3)`
 
     await page.waitForFunction(`document.querySelector('${delivery}')?.firstChild.textContent === '432'`, null, { timeout: 45_000 })
     assert.equal(await page.evaluate('document.querySelector("[data-world-product]").dataset.worldProduct'), 'Product_Sulfur')
     assert.equal(await page.evaluate('document.querySelectorAll("[data-world-product]").length'), new Set(fixture.world.mines.filter(mine => mine.repaired).map(mine => mine.product.productId)).size)
-    assert.match(await page.evaluate(`document.querySelector('${row} > summary').innerText`), /172 workers/)
-    assert.doesNotMatch(await page.evaluate(`document.querySelector('${row} > summary').innerText`), /8\/8/)
-    assert.match(await page.evaluate('document.querySelector("[data-world-product=Product_CrudeOil] > summary").innerText'), /3,287,900/)
-    await page.locator(`${row} > summary`).focus()
+    assert.match(await page.evaluate(`document.querySelector('${row} > button').innerText`), /172 workers/)
+    assert.doesNotMatch(await page.evaluate(`document.querySelector('${row} > button').innerText`), /8\/8/)
+    assert.match(await page.evaluate('document.querySelector("[data-world-product=Product_CrudeOil] > button").innerText'), /3,287,900/)
+    await page.locator(`${row} > button`).focus()
     await page.keyboard.press('Enter')
     assert.ok(await page.evaluate(`Array.from(document.querySelectorAll('${row} .text-success-foreground')).some(element => element.textContent === '8/8')`))
     const local = fixture.storages.filter(storage => storage.product.productId === 'Product_Sulfur').slice(0, 2)
@@ -928,7 +929,7 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     await ready()
     await click('Mines')
     await page.waitForFunction(`document.querySelector('${row}')?.dataset.fullThrottle === 'false'`, null, { timeout: 45_000 })
-    await page.locator(`${row} > summary`).click()
+    await page.locator(`${row} > button`).click()
     assert.equal(await page.evaluate(`document.querySelector('${row} [role=switch]').getAttribute('aria-checked')`), 'false')
     await page.setViewportSize({ width: 375, height: 900 })
     assert.equal(await page.evaluate('document.documentElement.scrollWidth > window.innerWidth'), false)
@@ -940,9 +941,9 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     assert.equal(await page.evaluate(`document.querySelector('[aria-label="Factory preset"]').textContent`), 'Baseline')
     await click('Contracts')
     const titanium = fixture.contracts.established.find(contract => contract.importedProduct.productId === 'Product_TitaniumOre')
-    const contract = `details[data-contract-id="${titanium.gameId}"]`
+    const contract = `[data-contract-id="${titanium.gameId}"]`
 
-    await page.locator(`${contract} > summary`).click()
+    await page.locator(`${contract} > button`).click()
     await page.locator(`${contract} [role=switch]`).click()
     await page.waitForFunction(`document.querySelector('${contract}').dataset.fullThrottle === 'true'`, null, { timeout: 45_000 })
     await click('Mines')
