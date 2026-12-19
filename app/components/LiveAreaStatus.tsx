@@ -1,3 +1,4 @@
+import { Text } from '@carbonid1/design-system'
 import { CircleAlert, MapPinned } from 'lucide-react'
 
 import { type LiveAreaModuleState } from '../db/modules/modules'
@@ -13,10 +14,10 @@ export const LiveAreaStatus: React.FC<Props> = ({ state }) => {
       <section className="flex items-start gap-md rounded-lg border border-dashed border-border bg-transparent p-4">
         <MapPinned aria-hidden="true" className="mt-0.5 size-5 text-muted-foreground" />
         <div>
-          <h2 className="font-medium text-foreground">Live area connected</h2>
-          <p className="text-sm text-muted-foreground">
+          <Text as="h2" variant="subheading">Live area connected</Text>
+          <Text color="muted">
             Add or remove construction ghosts inside this game area to preview its module flows.
-          </p>
+          </Text>
         </div>
       </section>
     )
@@ -30,9 +31,9 @@ export const LiveAreaStatus: React.FC<Props> = ({ state }) => {
           paused={state.pausedBuildings}
           ghosts={state.constructionGhosts}
         />
-        <span className="text-xs text-muted-foreground">
+        <Text as="span" variant="caption">
           {state.constructedBuildings} constructed · snapshot synced
-        </span>
+        </Text>
       </div>
 
       {state.issues.length > 0 && (

@@ -1,4 +1,4 @@
-import { Button, Item, Tooltip } from '@carbonid1/design-system'
+import { Button, Item, Text, Tooltip } from '@carbonid1/design-system'
 import { ChevronDown, CircleMinus, CirclePause, CirclePlus, Hammer, Play } from 'lucide-react'
 import { useId, useState } from 'react'
 
@@ -177,31 +177,31 @@ export const BuildingAttentionView: React.FC<Props> = ({
                           className={
                             notice
                               ? 'size-4 shrink-0 text-attention-foreground'
-                              : 'size-4 shrink-0 text-destructive'
+                              : 'size-4 shrink-0 text-destructive-foreground'
                           }
                         />
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-foreground">
+                          <Text as="span" variant="label" truncate title="" className="block">
                             {diagnostic.buildingName}
-                          </span>
-                          <span className="block truncate text-xs text-muted-foreground">
+                          </Text>
+                          <Text as="span" variant="caption" truncate title="" className="block">
                             {getDiagnosticDetail(diagnostic)}
-                          </span>
+                          </Text>
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
-                        <span
-                          className={
-                            notice
-                              ? 'block text-xs font-medium text-attention-foreground'
-                              : 'block text-xs font-medium text-destructive'
-                          }
+                        <Text
+                          as="span"
+                          variant="caption"
+                          weight="medium"
+                          color={notice ? 'attention' : 'destructive'}
+                          className="block"
                         >
                           {getAttentionLabel(diagnostic)}
-                        </span>
-                        <span className="block font-mono text-xs text-muted-foreground">
+                        </Text>
+                        <Text as="span" variant="caption" font="mono" className="block">
                           {getAttentionStatus(diagnostic)}
-                        </span>
+                        </Text>
                       </span>
                     </Item.Root>
                   </Tooltip>
@@ -216,9 +216,9 @@ export const BuildingAttentionView: React.FC<Props> = ({
   return (
     <section className="space-y-sm rounded-lg bg-surface-inset p-3 inset-shadow-surface">
       {requiredChanges.length > 0 && <>
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+        <Text as="h4" variant="overline" color="default" weight="semibold">
           Building attention
-        </h4>
+        </Text>
         {renderDiagnostics(requiredChanges)}
       </>}
       {pauseSuggestions.length > 0 && <>

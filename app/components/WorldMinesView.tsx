@@ -1,4 +1,4 @@
-import { cn, Item, Switch, Tooltip } from '@carbonid1/design-system'
+import { cn, Item, Switch, Text, Tooltip } from '@carbonid1/design-system'
 import { Check, ChevronRight, CircleAlert, CirclePause, Ship } from 'lucide-react'
 import { type ReactNode } from 'react'
 
@@ -66,12 +66,12 @@ const ShippingDetails = ({ cargo, resourceId, storages }: { cargo: WorldCargoRes
   return (
     <section className="space-y-sm rounded-lg bg-surface-inset p-3 inset-shadow-surface">
       <div className="flex flex-wrap items-baseline justify-between gap-sm">
-        <h4 className="text-sm font-medium">{cargo.route.depotCustomTitle || cargo.route.depotPrototypeName}{shared && <span className="text-xs text-muted-foreground"> · Shared shipping</span>}</h4>
-        <span className="text-xs text-muted-foreground">{shipStates[cargo.status] ?? cargo.status}</span>
+        <Text as="h4" variant="label">{cargo.route.depotCustomTitle || cargo.route.depotPrototypeName}{shared && <Text as="span" variant="caption"> · Shared shipping</Text>}</Text>
+        <Text as="span" variant="caption">{shipStates[cargo.status] ?? cargo.status}</Text>
       </div>
       <div className="grid gap-x-xl gap-y-md sm:grid-cols-2">
         <div>
-          <h5 className="mb-1 text-xs font-medium text-muted-foreground">Shipping</h5>
+          <Text as="h5" variant="caption" weight="medium" className="mb-1">Shipping</Text>
           <dl>
             <Field label={cargo.fuelResourceId ? <span className="inline-flex items-center gap-xs"><ResourceToken resourceId={cargo.fuelResourceId} named /> / month</span> : 'Ship fuel / month'}>
               {cargo.fuelPerCycle === null ? 'Not measured' : format(cargo.fuelPerCycle)}
@@ -82,7 +82,7 @@ const ShippingDetails = ({ cargo, resourceId, storages }: { cargo: WorldCargoRes
           </dl>
         </div>
         <div>
-          <h5 className="mb-1 text-xs font-medium text-muted-foreground">Capacity</h5>
+          <Text as="h5" variant="caption" weight="medium" className="mb-1">Capacity</Text>
           <dl>
             <Field label="Max import / month">{cargo.cycleDuration === null ? 'Not measured' : format((cargo.pickupLoads[resourceId] ?? 0) / cargo.cycleDuration)}</Field>
             <Field label="Output line / month">{connection?.capacityPerCycle == null ? 'Not measured' : format(connection.capacityPerCycle)}</Field>
@@ -93,7 +93,7 @@ const ShippingDetails = ({ cargo, resourceId, storages }: { cargo: WorldCargoRes
           </dl>
         </div>
       </div>
-      {limited && <p className="flex gap-xs text-xs text-attention-foreground"><CircleAlert className="size-4 shrink-0" aria-hidden="true" />Output line: {format(connection?.capacityPerCycle ?? 0)} capacity &lt; {format(cargo.delivered[resourceId] ?? 0)} planned / month.</p>}
+      {limited && <div className="flex gap-xs"><CircleAlert className="size-4 shrink-0 text-attention-foreground" aria-hidden="true" /><Text variant="caption" color="attention">Output line: {format(connection?.capacityPerCycle ?? 0)} capacity &lt; {format(cargo.delivered[resourceId] ?? 0)} planned / month.</Text></div>}
     </section>
   )
 }
@@ -133,10 +133,10 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
   return (
     <section className="space-y-md" aria-labelledby="world-mines-heading">
       <div className="flex flex-wrap items-baseline gap-x-lg gap-y-xs">
-        <h3 id="world-mines-heading" className="text-sm font-semibold">World mines · {world.mines.filter(mine => mine.repaired).length}</h3>
-        <span className="text-xs text-muted-foreground">{running} running · {world.mines.filter(mine => mine.repaired && !mine.running).length} paused</span>
+        <Text as="h3" id="world-mines-heading" variant="label" weight="semibold">World mines · {world.mines.filter(mine => mine.repaired).length}</Text>
+        <Text as="span" variant="caption">{running} running · {world.mines.filter(mine => mine.repaired && !mine.running).length} paused</Text>
       </div>
-      {rows.length === 0 ? <p className="text-sm text-muted-foreground">No built world mines.</p> : <div>
+      {rows.length === 0 ? <Text color="muted">No built world mines.</Text> : <div>
         <div className={cn(columns, 'hidden items-center px-3 pb-2 text-xs text-muted-foreground sm:grid')} aria-hidden="true">
           <span>Mine</span><span className="text-right">Production<br />/ month</span><span className="text-right">Delivery<br />/ month</span><span className="text-right">Deposit left</span><span className="text-right">Unity / month<br />Workers</span><span>State</span><span />
         </div>
@@ -162,16 +162,16 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
                 <Item.Root as="summary" interactive className={cn(columns, 'cursor-pointer items-center [&::-webkit-details-marker]:hidden')}>
                   <span className="min-w-0">
                     {resourceId ? <ResourceToken resourceId={resourceId} named /> : name}
-                    {mines.length > 1 && <span className="mt-1 block text-xs text-muted-foreground">{mines.length} mines</span>}
+                    {mines.length > 1 && <Text as="span" variant="caption" className="mt-1 block">{mines.length} mines</Text>}
                   </span>
                   <span className="hidden text-right font-mono text-sm tabular-nums sm:block">{format(resourceId ? result.production[resourceId] ?? 0 : 0)}</span>
-                  <span className="text-right font-mono text-sm tabular-nums">{resourceId ? format(result.supplies[resourceId] ?? 0) : '—'}<span className="block font-sans text-xs text-muted-foreground sm:hidden">/ month</span></span>
+                  <span className="text-right font-mono text-sm tabular-nums">{resourceId ? format(result.supplies[resourceId] ?? 0) : '—'}<Text as="span" variant="caption" font="sans" className="block sm:hidden">/ month</Text></span>
                   <span className="hidden text-right font-mono text-xs tabular-nums sm:block">{deposit}</span>
-                  <span className="col-start-2 row-start-2 text-right text-xs tabular-nums sm:col-start-auto sm:row-start-auto">{format(unity)}<span className="block text-muted-foreground">{workers} workers{sharedActive && <span className="block">+ shared shipping</span>}</span></span>
+                  <span className="col-start-2 row-start-2 text-right text-xs tabular-nums sm:col-start-auto sm:row-start-auto">{format(unity)}<Text as="span" variant="caption" className="block">{workers} workers{sharedActive && <span className="block">+ shared shipping</span>}</Text></span>
                   <span className="col-start-1 row-start-2 flex flex-col text-xs sm:col-start-auto sm:row-start-auto">
                     <span className={cn('inline-flex items-center gap-xs', stateTone(state))}><Icon className="size-4 shrink-0" aria-hidden="true" />{state}</span>
-                    {lineLimited && <span className="text-attention-foreground">Line limit</span>}
-                    <span className={fullThrottle ? 'text-muted-foreground' : 'text-highlight-foreground'}>{fullThrottle ? 'Full throttle' : 'Planned · Demand-balanced'}</span>
+                    {lineLimited && <Text as="span" variant="caption" color="attention">Line limit</Text>}
+                    <Text as="span" variant="caption" color={fullThrottle ? 'muted' : 'highlight'}>{fullThrottle ? 'Full throttle' : 'Planned · Demand-balanced'}</Text>
                   </span>
                   <ChevronRight className="col-start-3 row-start-1 size-4 text-muted-foreground group-open/world-mine:rotate-90 sm:col-start-7" aria-hidden="true" />
                 </Item.Root>
@@ -180,18 +180,18 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
                     <Tooltip label="Forecast continuous production and shipping at the current enabled capacity." maxWidth={320}>
                       <label className="inline-flex cursor-pointer items-center gap-sm">Full throttle<Switch.Root aria-label="Full throttle" checked={fullThrottle} disabled={!onFullThrottleChange} onCheckedChange={enabled => onFullThrottleChange?.(productId, enabled)}><Switch.Thumb /></Switch.Root></label>
                     </Tooltip>
-                    <span className="text-muted-foreground">{fullThrottle ? 'Synced' : 'Planned · Demand-balanced'}</span>
+                    <Text as="span" variant="caption">{fullThrottle ? 'Synced' : 'Planned · Demand-balanced'}</Text>
                   </div>
                   <div className="space-y-xs text-xs">
                     {mines.map(mine => <Item.Root key={mine.entityId} surface="inset" size="small" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-xl gap-y-xs sm:grid-cols-[minmax(0,1fr)_5rem_8rem_9rem]">
-                      <span>{mine.name}<span className="ml-2 text-muted-foreground">{mineState(mine)}</span></span>
+                      <span>{mine.name}<Text as="span" variant="caption" className="ml-2">{mineState(mine)}</Text></span>
                       <Level mine={mine} />
-                      <span className="tabular-nums text-muted-foreground">{mine.depositQuantity === null ? '∞ deposit' : `${format(mine.depositQuantity)} left`}</span>
-                      <span className="text-right tabular-nums text-muted-foreground">{format(mine.bufferQuantity)} / {format(mine.bufferCapacity)} offshore</span>
+                      <Text as="span" variant="caption" numeric>{mine.depositQuantity === null ? '∞ deposit' : `${format(mine.depositQuantity)} left`}</Text>
+                      <Text as="span" variant="caption" numeric align="end">{format(mine.bufferQuantity)} / {format(mine.bufferCapacity)} offshore</Text>
                     </Item.Root>)}
                   </div>
                   {resourceId && routes.map(cargo => <ShippingDetails key={cargo.route.depotEntityId} cargo={cargo} resourceId={resourceId} storages={storages} />)}
-                  {routes.length === 0 && <p className="text-xs text-muted-foreground">No cargo depot configured for this resource.</p>}
+                  {routes.length === 0 && <Text variant="caption">No cargo depot configured for this resource.</Text>}
                 </div>
               </details>
             )

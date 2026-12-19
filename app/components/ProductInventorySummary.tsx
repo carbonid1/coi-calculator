@@ -1,5 +1,6 @@
 'use client'
 
+import { Text } from '@carbonid1/design-system'
 import { type ResourceId } from '../db/resources'
 import { getDataSourceSurfaceClassName } from './DataSourceState'
 import { useProductState } from './ResourceProducts'
@@ -9,7 +10,7 @@ export const ProductInventorySummary = ({ resourceId }: { resourceId: ResourceId
   const productId = resources[resourceId].productId
   const stock = current && productId ? products?.inventory[productId] : undefined
 
-  if (!stock) return <p className="text-xs text-muted-foreground">Island inventory unavailable</p>
+  if (!stock) return <Text variant="caption">Island inventory unavailable</Text>
   const values = [
     ['Total quantity', stock.quantity],
     ['Stored', stock.stored],
@@ -18,7 +19,7 @@ export const ProductInventorySummary = ({ resourceId }: { resourceId: ResourceId
 
   return (
     <section aria-label="Island inventory" className={getDataSourceSurfaceClassName('synced', 'rounded-lg border p-3')}>
-      <p className="mb-2 text-xs text-muted-foreground">Island inventory</p>
+      <Text variant="caption" className="mb-2">Island inventory</Text>
       <dl className="grid gap-md sm:grid-cols-3">
         {values.map(([name, quantity]) => (
           <div key={name}>

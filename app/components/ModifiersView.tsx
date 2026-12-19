@@ -1,4 +1,4 @@
-import { Card, Item, Tooltip } from "@carbonid1/design-system";
+import { Card, Item, Text, Tooltip } from "@carbonid1/design-system";
 import { Sparkles } from "lucide-react";
 
 import { type ValueSource } from "../data-source";
@@ -93,10 +93,10 @@ export const formatComputingOverview = (
 
 export const PopulationCapacityOverview = ({ capacity }: { capacity: number }) => (
   <div>
-    <p className="text-sm text-muted-foreground">Population capacity</p>
-    <p className="font-mono font-semibold text-foreground">
+    <Text color="muted">Population capacity</Text>
+    <Text variant="bodyLg" font="mono" weight="semibold">
       {capacity.toLocaleString("en-US")}
-    </p>
+    </Text>
   </div>
 );
 
@@ -128,10 +128,10 @@ export const SpaceStationPlanOverview = ({
   logistics: RocketIiRecurringLogistics;
 }) => (
   <div className="sm:col-span-2 lg:col-span-3">
-    <p className="text-sm text-muted-foreground">Space Station</p>
-    <p className="font-mono font-semibold text-foreground">
+    <Text color="muted">Space Station</Text>
+    <Text variant="bodyLg" font="mono" weight="semibold">
       {formatSpaceStationOverview(station, logistics)}
-    </p>
+    </Text>
   </div>
 );
 
@@ -149,11 +149,11 @@ export const MaintenanceDemandOverview = ({
   projection: MaintenanceProjection;
 }) => (
   <section className="space-y-md">
-    <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+    <Text as="h3" variant="overline">
       <Tooltip label="Synced consumption plus estimated upkeep for buildings planned to be built or unpaused, at full operation.">
         <span tabIndex={0}>Maintenance demand / month</span>
       </Tooltip>
-    </h3>
+    </Text>
     <Card.Root>
       <Card.Content>
         <div className="grid gap-md sm:grid-cols-3">
@@ -167,7 +167,7 @@ export const MaintenanceDemandOverview = ({
 
               return (
                 <Item.Root key={id} surface="inset" size="small" className="flex-col items-stretch">
-                  <p className="text-sm text-muted-foreground">{label}</p>
+                  <Text color="muted">{label}</Text>
                   <dl className="grid grid-cols-[1fr_auto] gap-x-md gap-y-xs text-xs">
                     <dt className="text-muted-foreground">Synced</dt>
                     <dd className="font-mono tabular-nums">{format(average.averagePerCycle)}</dd>
@@ -181,7 +181,7 @@ export const MaintenanceDemandOverview = ({
             })}
         </div>
         {projection.planned === null && (
-          <p className="mt-3 text-xs text-muted-foreground">Sync the updated Bridge to estimate planned maintenance.</p>
+          <Text variant="caption" className="mt-3">Sync the updated Bridge to estimate planned maintenance.</Text>
         )}
       </Card.Content>
     </Card.Root>
@@ -214,13 +214,13 @@ export const EdictCard = ({
           <Card.Description>{active.effect}</Card.Description>
           <Card.Action>
             <span className="flex flex-col items-end gap-xs text-right">
-              <span className="font-mono text-sm font-semibold tabular-nums text-foreground">
+              <Text as="span" font="mono" weight="semibold" numeric>
                 {value} / {maxLevel}
-              </span>
+              </Text>
               {unityPerCycle !== 0 && (
-                <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                <Text as="span" variant="caption" font="mono" numeric>
                   Unity {unityPerCycle > 0 ? "+" : ""}{unityPerCycle} / cycle
-                </span>
+                </Text>
               )}
             </span>
           </Card.Action>
@@ -298,17 +298,17 @@ export const ModifiersView: React.FC<Props> = ({
   return (
     <div className="space-y-xl">
       <section className="space-y-md">
-        <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Factory overview</h3>
+        <Text as="h3" variant="overline">Factory overview</Text>
         <Card.Root>
           <Card.Content className="grid gap-lg sm:grid-cols-2 lg:grid-cols-3">
-            <div><p className="text-sm text-muted-foreground">Electricity generation capacity</p><p className="font-mono font-semibold text-foreground">{formatPower(electricityGenerationCapacityMw)}</p></div>
-            <div><p className="text-sm text-muted-foreground">Average sunlight ({planningWeather.horizonYears}Y)</p><p className="font-mono font-semibold text-foreground">{parseFloat(averageSunIntensityPercent.toFixed(2))}%</p></div>
-            <div><p className="text-sm text-muted-foreground">Recycling efficiency</p><p className="font-mono font-semibold text-foreground">{parseFloat(recyclingEfficiencyPercent.toFixed(2))}%</p></div>
+            <div><Text color="muted">Electricity generation capacity</Text><Text variant="bodyLg" font="mono" weight="semibold">{formatPower(electricityGenerationCapacityMw)}</Text></div>
+            <div><Text color="muted">Average sunlight ({planningWeather.horizonYears}Y)</Text><Text variant="bodyLg" font="mono" weight="semibold">{parseFloat(averageSunIntensityPercent.toFixed(2))}%</Text></div>
+            <div><Text color="muted">Recycling efficiency</Text><Text variant="bodyLg" font="mono" weight="semibold">{parseFloat(recyclingEfficiencyPercent.toFixed(2))}%</Text></div>
             {populationCapacity != null && (
               <PopulationCapacityOverview capacity={populationCapacity} />
             )}
             {computingConfig && (
-              <div className="sm:col-span-2 lg:col-span-2"><p className="text-sm text-muted-foreground">Computing capacity</p><p className="font-mono font-semibold text-foreground">{formatComputingOverview(planningDefinitions.computing, computingConfig, computingCapacityTflops)}</p></div>
+              <div className="sm:col-span-2 lg:col-span-2"><Text color="muted">Computing capacity</Text><Text variant="bodyLg" font="mono" weight="semibold">{formatComputingOverview(planningDefinitions.computing, computingConfig, computingCapacityTflops)}</Text></div>
             )}
             {spaceStation && (
               <SpaceStationPlanOverview
@@ -323,7 +323,7 @@ export const ModifiersView: React.FC<Props> = ({
       {maintenanceHistory && <MaintenanceDemandOverview history={maintenanceHistory} projection={maintenanceProjection} />}
 
       <section className="space-y-md">
-        <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Unity budget</h3>
+        <Text as="h3" variant="overline">Unity budget</Text>
         <Card.Root>
           <Card.Content>
             <div className="grid gap-lg sm:grid-cols-2 lg:grid-cols-4">
@@ -334,20 +334,20 @@ export const ModifiersView: React.FC<Props> = ({
                 ["Storage capacity", unityBudget.storageCapacity],
               ] satisfies [string, number | null][]).map(([label, amount]) => (
                 <Item.Root key={label} surface="inset" size="small" className="flex-col items-stretch gap-xs">
-                  <p className="flex items-center gap-sm text-xs text-muted-foreground">
-                    <Sparkles aria-hidden="true" className="size-3.5" />
-                    {label}
-                  </p>
-                  <p className="font-mono text-xl font-semibold tabular-nums text-foreground">
+                  <div className="flex items-center gap-sm">
+                    <Sparkles aria-hidden="true" className="size-3.5 text-muted-foreground" />
+                    <Text variant="caption">{label}</Text>
+                  </div>
+                  <Text variant="title" font="mono" numeric>
                     {formatUnity(amount)}
-                  </p>
+                  </Text>
                 </Item.Root>
               ))}
             </div>
 
             <div className="grid gap-lg lg:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Generation</p>
+                <Text variant="overline" className="mb-2">Generation</Text>
                 <dl>
                   {unityBudget.generation.map((item) => (
                     <div key={item.id} className="flex items-baseline justify-between gap-lg py-1.5 text-sm">
@@ -358,14 +358,14 @@ export const ModifiersView: React.FC<Props> = ({
                 </dl>
               </div>
               <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Recurring demand</p>
+                <Text variant="overline" className="mb-2">Recurring demand</Text>
                 <dl>
                   {unityBudget.consumption.length > 0 ? unityBudget.consumption.map((item) => (
                     <div key={item.id} className="flex items-baseline justify-between gap-lg py-1.5 text-sm">
                       <dt className="text-muted-foreground">{item.name}</dt>
                       <dd className="font-mono font-semibold tabular-nums text-foreground">-{formatUnity(item.amount)}</dd>
                     </div>
-                  )) : <p className="text-sm text-muted-foreground">None</p>}
+                  )) : <Text color="muted">None</Text>}
                 </dl>
               </div>
             </div>
@@ -375,9 +375,9 @@ export const ModifiersView: React.FC<Props> = ({
 
       {(["population", "industrial"] as const).map((category) => (
         <section key={category} className="space-y-md">
-          <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+          <Text as="h3" variant="overline">
             {category === "population" ? "Population edicts" : "Industrial edicts"}
-          </h3>
+          </Text>
           <div className="grid gap-lg md:grid-cols-2 xl:grid-cols-3">
             {edictCatalog.filter((edict) => edict.category === category).map((edict) => (
               <EdictCard
@@ -392,7 +392,7 @@ export const ModifiersView: React.FC<Props> = ({
       ))}
 
       <section className="space-y-md">
-        <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Calculated bonuses</h3>
+        <Text as="h3" variant="overline">Calculated bonuses</Text>
         <Card.Root>
           <Card.Content className="grid gap-x-xl gap-y-lg sm:grid-cols-2 lg:grid-cols-3">
             {[
@@ -421,8 +421,8 @@ export const ModifiersView: React.FC<Props> = ({
               ["Maintenance demand", `-${maintenanceDemand.totalReductionPercent}% (informational)`],
             ].map(([label, value]) => (
               <div key={label} className="space-y-xs">
-                <p className="text-sm font-medium text-foreground">{label}</p>
-                <p className="font-mono text-lg font-semibold text-foreground">{value}</p>
+                <Text variant="label">{label}</Text>
+                <Text variant="heading" font="mono">{value}</Text>
               </div>
             ))}
           </Card.Content>

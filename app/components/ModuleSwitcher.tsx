@@ -1,6 +1,6 @@
 "use client";
 
-import { Autocomplete, Button, Tooltip } from "@carbonid1/design-system";
+import { Autocomplete, Button, Text, Tooltip } from "@carbonid1/design-system";
 import { ArrowLeft, ArrowLeftRight, ChartPie, Factory, FlaskConical, Handshake, Info, Layers3 } from "lucide-react";
 
 import { type Module } from "../db/modules/modules";
@@ -69,8 +69,8 @@ export const ModuleSwitcher = ({
             </Tooltip>
           )}
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold text-foreground">{title}</h2>
-            {resultStale && <p role="status" data-previous-result className="text-xs text-muted-foreground">Previous result</p>}
+            <Text as="h2" variant="heading" truncate>{title}</Text>
+            {resultStale && <Text variant="caption" role="status" data-previous-result>Previous result</Text>}
           </div>
         </div>
         {areaOptions.length > 0 && active !== requirementsId && (
@@ -96,7 +96,7 @@ export const ModuleSwitcher = ({
                           <Icon aria-hidden="true" className="size-4 shrink-0" />
                           {selectedModule.name}
                           {selectedModule.includedInFactoryTotals === false && !selectedModule.liveArea && (
-                            <span className="text-xs text-muted-foreground">Plan only</span>
+                            <Text as="span" variant="caption">Plan only</Text>
                           )}
                         </span>
                       </Autocomplete.Item>;

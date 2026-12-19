@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, SegmentedControl, Tooltip } from "@carbonid1/design-system";
+import { Card, SegmentedControl, Text, Tooltip } from "@carbonid1/design-system";
 
 import { type ResearchMode } from "../db/config";
 import {
@@ -113,13 +113,13 @@ const ResearchProgressCard = ({
             {research.effectPerLevel}
           </Card.Description>
           <Card.Action>
-            <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
+            <Text font="mono" weight="semibold" numeric>
               {normalizedLevel} / {targetLevel}
-            </p>
+            </Text>
             {complete && (
-              <p className="text-right text-[0.6875rem] text-muted-foreground">
+              <Text variant="caption" align="end">
                 {mode === "before-space" ? "Pre-space complete" : "Maxed"}
-              </p>
+              </Text>
             )}
           </Card.Action>
         </Card.Header>
@@ -130,10 +130,10 @@ const ResearchProgressCard = ({
 
 const EfficiencyMetric = ({ label, value }: { label: string; value: string }) => (
   <div className="space-y-xs">
-    <p className="text-xs text-muted-foreground">{label}</p>
-    <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
+    <Text variant="caption">{label}</Text>
+    <Text font="mono" weight="semibold" numeric>
       {value}
-    </p>
+    </Text>
   </div>
 );
 
@@ -142,10 +142,10 @@ export const ResearchSettings: React.FC<ResearchSettingsProps> = ({ efficiency }
     <Card.Content>
       <div className="space-y-md rounded-lg bg-surface-inset px-3 py-2 inset-shadow-surface">
         <div className="flex items-baseline justify-between gap-md">
-          <p className="text-sm text-muted-foreground">Combined research output</p>
-          <p className="font-mono font-semibold tabular-nums text-foreground">
+          <Text color="muted">Combined research output</Text>
+          <Text variant="bodyLg" font="mono" weight="semibold" numeric>
             {efficiency.totalOutputPercent.toLocaleString()}%
-          </p>
+          </Text>
         </div>
         <div className="grid grid-cols-2 gap-md sm:grid-cols-4">
           <EfficiencyMetric
@@ -184,12 +184,12 @@ export const InfiniteResearchSettings: React.FC<InfiniteResearchSettingsProps> =
     <section className="space-y-md">
       <div className="flex flex-col gap-md sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+          <Text as="h2" variant="overline">
             Infinite research
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          </Text>
+          <Text color="muted" className="mt-1">
             {completedCount} of {infiniteResearchCatalog.length} targets reached · Synced from game
-          </p>
+          </Text>
         </div>
 
         <SegmentedControl.Root

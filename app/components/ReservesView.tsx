@@ -1,4 +1,4 @@
-import { Card, Item } from "@carbonid1/design-system";
+import { Card, Item, Text } from "@carbonid1/design-system";
 
 import {
   type ReserveBalances,
@@ -22,19 +22,19 @@ const formatQuantity = (value: number) => value.toLocaleString("en-US", {
 const statusPresentation = {
   unavailable: {
     label: "Unavailable",
-    valueClassName: "text-muted-foreground",
+    color: "muted",
   },
   empty: {
     label: "",
-    valueClassName: "text-destructive",
+    color: "destructive",
   },
   idle: {
     label: "Idle",
-    valueClassName: "text-muted-foreground",
+    color: "muted",
   },
   draining: {
     label: "Drawing reserves",
-    valueClassName: "text-foreground",
+    color: "default",
   },
 } as const;
 
@@ -75,9 +75,9 @@ const ReserveCard: React.FC<{
         <Card.Header>
           <Card.Title>{name}</Card.Title>
           <Card.Action>
-            <span className={`text-xs font-medium ${status.valueClassName}`}>
+            <Text as="span" variant="caption" weight="medium" color={status.color}>
               {statusLabel}
-            </span>
+            </Text>
           </Card.Action>
         </Card.Header>
         <dl className="grid gap-sm sm:grid-cols-2">
@@ -88,9 +88,9 @@ const ReserveCard: React.FC<{
               size="small"
               className={`flex-col items-stretch gap-xs ${metric.label === "Reserve runway" ? "sm:col-span-2" : ""}`}
             >
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <Text as="dt" variant="overline">
                 {metric.label}
-              </dt>
+              </Text>
               <dd className="font-mono font-semibold tabular-nums text-foreground">
                 {metric.value}
               </dd>
@@ -110,7 +110,7 @@ export const ReservesView: React.FC<Props> = ({
 }) => (
   <div className="space-y-md">
     {burstCyclesRemaining !== null && burstCyclesRemaining !== undefined && (
-      <p className="text-sm text-muted-foreground">Current delivery burst: {formatInGameDuration(burstCyclesRemaining)} remaining.</p>
+      <Text color="muted">Current delivery burst: {formatInGameDuration(burstCyclesRemaining)} remaining.</Text>
     )}
     <div className="grid gap-md lg:grid-cols-2">
     {reserveResourceCatalog.map(({ key, name }) => (

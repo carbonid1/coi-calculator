@@ -1,4 +1,4 @@
-import { Button, Item, Tooltip } from "@carbonid1/design-system";
+import { Button, Item, Text, Tooltip } from "@carbonid1/design-system";
 import { type ReactNode, type Ref } from "react";
 
 import { type ModuleResourceTransfer } from "../db/module-resource-links";
@@ -96,7 +96,7 @@ const SummaryMetric = ({ label, detail, breakdown, children }: {
   <Item.Root data-summary-metric={label} surface="inset" size="small" className="flex-col items-stretch gap-xs">
     <dt className="flex min-h-9 flex-wrap items-baseline gap-x-sm text-sm font-medium text-foreground sm:min-h-0">
       {label}
-      {detail && <span className="text-xs font-normal text-muted-foreground">{detail}</span>}
+      {detail && <Text as="span" variant="caption" weight="regular">{detail}</Text>}
     </dt>
     <dd className="font-mono text-sm font-semibold tabular-nums text-foreground sm:text-base">
       {breakdown ? <Tooltip.Root>
@@ -157,12 +157,10 @@ export const NetSummary: React.FC<Props> = ({
     {
       label: "Deficit",
       flows: regularFlows.filter(isReportedFactoryDeficit),
-      valueClassName: "text-foreground",
     },
     {
       label: "Surplus",
       flows: regularFlows.filter((flow) => flow.net > BALANCE_THRESHOLD),
-      valueClassName: "text-foreground",
     },
   ].map((group) => ({
     ...group,
@@ -225,7 +223,7 @@ export const NetSummary: React.FC<Props> = ({
   ) : <span>{flow.name}</span>;
   const renderBalanceGroup = (group: (typeof balanceGroups)[number]) => {
     if (group.flows.length === 0) {
-      return <p className="text-sm text-muted-foreground">None</p>;
+      return <Text color="muted">None</Text>;
     }
     const sections: { label?: string; entries: { flow: ResourceFlow; detail?: string | null }[] }[] = group.label === "Deficit"
       ? [
@@ -242,17 +240,17 @@ export const NetSummary: React.FC<Props> = ({
       <div className="space-y-md">
         {sections.filter(section => section.entries.length > 0).map(section => (
           <div key={section.label ?? "other"}>
-            {section.label && <h5 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{section.label}</h5>}
+            {section.label && <Text as="h5" variant="overline" className="mb-1">{section.label}</Text>}
             <ul className="space-y-xs">
               {section.entries.map(({ flow, detail }) => (
                 <li key={flow.resourceId} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md py-1">
                   <div className="flex min-w-0 flex-col items-start gap-xs text-sm font-medium leading-5 text-foreground">
                     {group.label === "Deficit" ? renderResourceName(flow) : <span>{flow.name}</span>}
-                    {detail && <span className="text-xs font-normal leading-4 text-muted-foreground">{detail}</span>}
+                    {detail && <Text as="span" variant="caption" weight="regular">{detail}</Text>}
                   </div>
-                  <span className={`font-mono text-sm font-semibold leading-5 tabular-nums ${group.valueClassName}`}>
+                  <Text as="span" font="mono" weight="semibold" numeric>
                     {formatNet(flow.net)}
-                  </span>
+                  </Text>
                 </li>
               ))}
             </ul>
@@ -306,8 +304,8 @@ export const NetSummary: React.FC<Props> = ({
   return (
     <div className="space-y-md rounded-lg bg-card p-3 shadow-card">
       <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-xs">
-        <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="font-semibold text-foreground outline-hidden">
-          {groupByBalance ? "Factory Summary" : "Summary"}
+        <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="outline-hidden">
+          <Text as="span" variant="subheading" weight="semibold">{groupByBalance ? "Factory Summary" : "Summary"}</Text>
         </h3>
         <Tooltip label={hasPlannedChanges
           ? "Includes planned buildings and operating changes. Resource flows are calculated per production cycle."
@@ -326,10 +324,10 @@ export const NetSummary: React.FC<Props> = ({
               {powerMarginMw == null ? formatPower(consumptionMw) : `${formatPower(Math.abs(powerMarginMw))} ${powerStatus}`}
               {powerMarginMw != null && powerProjection && syncedElectricity ? (
                 <span className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-md gap-y-xs font-sans text-xs font-normal text-muted-foreground">
-                  <span>Capacity now</span><span className="text-right font-mono tabular-nums">{formatPower(syncedElectricity.generationCapacityMw)}</span>
-                  <span>Required</span><span className="text-right font-mono tabular-nums">{formatPower(powerProjection.capacityTargetMw)}</span>
+                  <span>Capacity now</span><Text as="span" variant="caption" font="mono" numeric align="end">{formatPower(syncedElectricity.generationCapacityMw)}</Text>
+                  <span>Required</span><Text as="span" variant="caption" font="mono" numeric align="end">{formatPower(powerProjection.capacityTargetMw)}</Text>
                 </span>
-              ) : <span className="mt-1 block font-sans text-xs font-normal text-muted-foreground">Measured load unavailable</span>}
+              ) : <Text as="span" variant="caption" font="sans" weight="regular" className="mt-1 block">Measured load unavailable</Text>}
             </SummaryMetric>
           ) : moduleElectricityMetric}
           {(computingGenerationCapacityTflops != null || computingDemand > 0) && (
@@ -371,22 +369,22 @@ export const NetSummary: React.FC<Props> = ({
             {balanceGroups.map(group => (
               <div key={group.label} className="space-y-sm">
                 <section className="rounded-lg bg-surface-inset p-3 inset-shadow-surface">
-                  <h4 className="mb-3 text-sm font-semibold text-foreground">{group.label} / cycle</h4>
+                  <Text as="h4" variant="label" weight="semibold" className="mb-3">{group.label} / cycle</Text>
                   {renderBalanceGroup(group)}
                 </section>
                 {group.label === "Deficit" && storageDraws.length > 0 && (
                   <section aria-label="From storage" className="rounded-lg bg-surface-inset p-3 inset-shadow-surface">
-                    <h4 className="mb-3 text-sm font-semibold text-foreground">From storage / cycle</h4>
+                    <Text as="h4" variant="label" weight="semibold" className="mb-3">From storage / cycle</Text>
                     <ul className="space-y-xs">
                       {storageDraws.map(({ flow, draw, balance, years }) => (
                         <li key={flow.resourceId} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md py-1">
                           <div className="flex min-w-0 flex-col items-start gap-xs">
                             {renderResourceName(flow)}
-                            <span className="text-xs leading-4 text-muted-foreground">
+                            <Text as="span" variant="caption">
                               {balance.toLocaleString("en-US", { maximumFractionDigits: 2 })} stored · {formatInGameDuration(years * 12)} remaining
-                            </span>
+                            </Text>
                           </div>
-                          <span className="font-mono text-sm font-semibold leading-5 tabular-nums text-foreground">{formatCapacity(draw)}</span>
+                          <Text as="span" font="mono" weight="semibold" numeric>{formatCapacity(draw)}</Text>
                         </li>
                       ))}
                     </ul>

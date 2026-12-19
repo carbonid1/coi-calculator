@@ -1,4 +1,4 @@
-import { ContextMenu } from '@carbonid1/design-system'
+import { ContextMenu, Text } from '@carbonid1/design-system'
 import { type ReactElement, useState } from 'react'
 
 import { type BuildingDiagnostic } from '../helpers/building-diagnostics/building-diagnostics'
@@ -59,5 +59,5 @@ export const KeepReadyMenu = ({ children, diagnostic, onChange }: Props) => {
 
 export const KeepReadyNote = ({ enabled }: { enabled?: boolean }) =>
   enabled ? (
-    <p className="my-1 text-xs text-muted-foreground">Keep ready · No pause suggestions</p>
+    <Text variant="caption" className="my-1">Keep ready · No pause suggestions</Text>
   ) : null

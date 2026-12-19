@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, cn, Tooltip } from '@carbonid1/design-system'
+import { Button, cn, Text, Tooltip } from '@carbonid1/design-system'
 import { type ReactNode, useId, useState } from 'react'
 
 import { type ResourceId } from '../db/resources'
@@ -77,7 +77,8 @@ export const ResourceToken = ({ resourceId, label, named = false, interactive = 
       decoding="async" onError={() => setFailedSource(source)} />
   )
   const amountText = amount != null && (
-    <span className={cn('font-mono text-sm font-normal tabular-nums whitespace-nowrap text-foreground', stacked && cn(textColumn, 'row-start-1 font-semibold'))}>{amount}</span>
+    <Text as="span" font="mono" weight={stacked ? 'semibold' : 'regular'} numeric
+      className={cn('whitespace-nowrap', stacked && cn(textColumn, 'row-start-1'))}>{amount}</Text>
   )
 
   if (!interactive || (!showImage && !detail && !onClick && amount == null)) {

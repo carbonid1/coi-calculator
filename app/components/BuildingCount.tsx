@@ -1,4 +1,4 @@
-import { Tooltip } from "@carbonid1/design-system";
+import { Text, Tooltip } from "@carbonid1/design-system";
 
 import {
   type AnimalPopulationDiagnostic,
@@ -73,9 +73,9 @@ export const BuildingCount: React.FC<Props> = ({
         maxWidth={280}
       >
         <span className="inline-flex gap-xs text-sm font-medium text-foreground">
-          <span className="text-muted-foreground">
+          <Text as="span" variant="label" color="muted">
             {animalPopulation ? "Chickens" : "Load"}
-          </span>
+          </Text>
           <span className="font-mono">
             {animalPopulation
               ? `${formatCount(animalPopulation.current)} / ${formatCount(animalPopulation.capacity)}`
@@ -92,12 +92,13 @@ export const BuildingCount: React.FC<Props> = ({
         />
       </div>
       {attention && (
-        <p className={attention === "can-pause" || attention === "remove-animals"
-          ? "text-xs font-medium text-attention-foreground"
-          : "text-xs font-medium text-destructive"}
+        <Text
+          variant="caption"
+          weight="medium"
+          color={attention === "can-pause" || attention === "remove-animals" ? "attention" : "destructive"}
         >
           {attentionLabel(attention, attentionCount, level, animalPopulation)}
-        </p>
+        </Text>
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Tooltip } from "@carbonid1/design-system";
+import { Button, Text, Tooltip } from "@carbonid1/design-system";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 
@@ -78,8 +78,8 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
         <div className="mt-2 grid gap-md sm:grid-cols-2">
           {groups.map(({ label, inbound, rows }) => (
             <section key={label} aria-label={`Module ${label.toLowerCase()}`} className="min-w-0 rounded-lg bg-surface-inset p-2 inset-shadow-surface">
-              <h4 className="px-1 text-xs font-medium text-muted-foreground">{label} / cycle</h4>
-              {rows.length === 0 && <p className="px-1 py-1 text-xs text-muted-foreground">—</p>}
+              <Text as="h4" variant="caption" weight="medium" className="mx-1">{label} / cycle</Text>
+              {rows.length === 0 && <Text variant="caption" className="m-1">—</Text>}
               {rows.map(({ resourceId, quantity, requested, net, routes }) => {
                 const balanceLabel = inbound ? "Input demand" : "Output available for export";
                 const delivery = inbound ? "" : ` Projected delivery: ${format(Math.max(0, (requested ?? 0) - Math.max(0, -net)))} / cycle.`;
@@ -90,7 +90,7 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
                 return (
                 <div key={resourceId} data-resource-id={resourceId} className="flex min-w-0 items-baseline justify-between gap-md px-1 py-1 text-sm">
                   <span className="min-w-0">
-                    <span className="text-foreground">{resources[resourceId].name}</span>
+                    <Text as="span">{resources[resourceId].name}</Text>
                     {routes.map(route => {
                       const Icon = inbound ? ArrowLeft : ArrowRight;
                       const name = inbound ? route.sourceModuleName : route.targetModuleName;

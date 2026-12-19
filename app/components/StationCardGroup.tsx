@@ -1,4 +1,4 @@
-import { cn } from '@carbonid1/design-system'
+import { cn, Text } from '@carbonid1/design-system'
 
 import { type StationCardRole } from '../db/modules/area-static-infrastructure'
 import { type BuildingDiagnostic } from '../helpers/building-diagnostics/building-diagnostics'
@@ -42,12 +42,9 @@ export const StationCardGroup: React.FC<Props> = ({
 
   return (
     <section className="space-y-xs" aria-labelledby={headingId}>
-      <h2
-        id={headingId}
-        className="text-sm font-medium uppercase tracking-wide text-muted-foreground"
-      >
+      <Text as="h2" id={headingId} variant="overline">
         {labels[role]}
-      </h2>
+      </Text>
       <div
         className={cn(
           'w-fit scroll-mt-4 rounded-lg px-2 py-1 outline-none transition-shadow',

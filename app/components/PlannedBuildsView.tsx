@@ -1,4 +1,4 @@
-import { Button, Item, Tooltip } from "@carbonid1/design-system";
+import { Button, Item, Text, Tooltip } from "@carbonid1/design-system";
 import {
   Boxes,
   ChevronRight,
@@ -125,7 +125,7 @@ const ChecklistRow = ({ entry, onOpenBuilding }: {
       }>
         <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-highlight-foreground" />
         <span className="min-w-0">
-          <span className="block text-sm font-medium text-foreground">{entry.buildingName}</span>
+          <Text as="span" variant="label" className="block">{entry.buildingName}</Text>
           {(entry.diagnostic.outputResourceIds?.length ?? 0) > 0 && (
             <span data-checklist-outputs aria-hidden="true" className="mt-0.5 flex flex-wrap items-center gap-xs">
               {entry.diagnostic.outputResourceIds?.map(resourceId => (
@@ -135,9 +135,9 @@ const ChecklistRow = ({ entry, onOpenBuilding }: {
           )}
         </span>
         <span className="col-start-2 min-w-0 sm:col-start-auto">
-          <span className="block text-xs font-medium text-highlight-foreground">{entry.action}</span>
-          {entry.state && <span className="block text-xs text-muted-foreground tabular-nums">{entry.state}</span>}
-          {entry.note && <span className="block text-xs text-muted-foreground">{entry.note}</span>}
+          <Text as="span" variant="caption" weight="medium" color="highlight" className="block">{entry.action}</Text>
+          {entry.state && <Text as="span" variant="caption" numeric className="block">{entry.state}</Text>}
+          {entry.note && <Text as="span" variant="caption" className="block">{entry.note}</Text>}
         </span>
       </Tooltip.Trigger>
       <Tooltip.Portal>
@@ -212,13 +212,13 @@ export const PlannedBuildsView: React.FC<Props> = ({
   return (
     <section aria-label="Plan checklist" className={getDataSourceSurfaceClassName("planned", "rounded-lg border p-3")}>
       <div className="flex flex-wrap items-center justify-between gap-x-md gap-y-xs">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+        <Text as="h4" variant="overline" color="default" weight="semibold">
           Plan checklist
-        </h4>
+        </Text>
         {moduleGroups.length > 0 && (
-          <span className="text-xs text-muted-foreground tabular-nums">
+          <Text as="span" variant="caption" numeric>
             {entries.length} {entries.length === 1 ? "item" : "items"} · {moduleGroups.length} {moduleGroups.length === 1 ? "module" : "modules"}
-          </span>
+          </Text>
         )}
       </div>
       {moduleGroups.length > 0 && (
@@ -231,10 +231,10 @@ export const PlannedBuildsView: React.FC<Props> = ({
             >
               <Item.Root as="summary" interactive size="small" className="cursor-pointer [&::-webkit-details-marker]:hidden">
                 <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open/checklist-module:rotate-90" />
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{group.moduleName}</span>
-                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                <Text as="span" weight="semibold" truncate className="min-w-0 flex-1">{group.moduleName}</Text>
+                <Text as="span" variant="caption" numeric className="shrink-0">
                   {group.items.length} {group.items.length === 1 ? "item" : "items"}
-                </span>
+                </Text>
               </Item.Root>
               <div className="space-y-xs px-1 pb-1">
                 {group.items.filter(entry => !entry.later).map(entry => (
@@ -242,7 +242,7 @@ export const PlannedBuildsView: React.FC<Props> = ({
                 ))}
                 {group.items.some(entry => entry.later) && (
                   <div className="space-y-xs pt-2">
-                    <h5 className="px-2 text-xs font-medium text-muted-foreground">Later</h5>
+                    <Text as="h5" variant="caption" weight="medium" className="mx-2">Later</Text>
                     {group.items.filter(entry => entry.later).map(entry => (
                       <ChecklistRow key={entry.key} entry={entry} onOpenBuilding={onOpenBuilding} />
                     ))}
@@ -255,9 +255,9 @@ export const PlannedBuildsView: React.FC<Props> = ({
       )}
       {hasMachineOwnershipActions && machineInventory.length > 0 && (
         <div className="mt-3">
-          <h5 className="text-xs font-medium text-muted-foreground">
+          <Text as="h5" variant="caption" weight="medium">
             Unresolved machine inventory
-          </h5>
+          </Text>
           <div className="mt-1 grid gap-xs">
             {machineInventory.map(machine => (
               <div
@@ -270,23 +270,23 @@ export const PlannedBuildsView: React.FC<Props> = ({
                     className="size-4 shrink-0 text-success"
                   />
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium text-foreground">
+                    <Text as="span" variant="label" className="block">
                       {machine.machineName}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
+                    </Text>
+                    <Text as="span" variant="caption" className="block">
                       {machine.assigned} assigned · {machine.unresolved} unresolved
-                    </span>
+                    </Text>
                   </span>
                 </span>
-                <span className="shrink-0 text-right font-mono text-xs text-muted-foreground">
-                  <span className="block font-medium text-foreground">
+                <Text as="span" variant="caption" font="mono" align="end" className="shrink-0">
+                  <Text as="span" variant="caption" weight="medium" color="default" className="block">
                     {machine.built} built
-                  </span>
+                  </Text>
                   <BuildingStateCounts
                     active={machine.running}
                     paused={machine.paused}
                   />
-                </span>
+                </Text>
               </div>
             ))}
           </div>
@@ -294,12 +294,12 @@ export const PlannedBuildsView: React.FC<Props> = ({
       )}
       {actionableMachineZones.length > 0 && onAssignMachineZone && (
         <div className="mt-3">
-          <h5 className="text-xs font-medium text-muted-foreground">
+          <Text as="h5" variant="caption" weight="medium">
             Vehicle zones to assign
-          </h5>
-          <p className="mt-1 text-xs text-muted-foreground">
+          </Text>
+          <Text variant="caption" className="mt-1">
             Assign each ambiguous zone once. Current and future machines inside it will follow.
-          </p>
+          </Text>
           <div className="mt-1 grid gap-xs">
             {actionableMachineZones.map(zone => {
               const zoneLabel = zone.name?.trim() || `Vehicle zone ${zone.id}`;
@@ -316,12 +316,12 @@ export const PlannedBuildsView: React.FC<Props> = ({
                       className="size-4 shrink-0 text-highlight-foreground"
                     />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-foreground">
+                      <Text as="span" variant="label" truncate className="block">
                         {zoneLabel}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">
+                      </Text>
+                      <Text as="span" variant="caption" className="block">
                         {zoneIdentifier} · {zone.built} {zone.machineName}{zone.built === 1 ? "" : "s"}
-                      </span>
+                      </Text>
                       <BuildingStateCounts
                         active={zone.running}
                         paused={zone.paused}
@@ -362,9 +362,9 @@ export const PlannedBuildsView: React.FC<Props> = ({
       )}
       {machineAllocationIssues.length > 0 && (
         <div className="mt-3">
-          <h5 className="text-xs font-medium text-muted-foreground">
+          <Text as="h5" variant="caption" weight="medium">
             Unresolved machine ownership
-          </h5>
+          </Text>
           <div className="mt-1 grid gap-xs">
             {machineAllocationIssues.map(issue => (
               <div
@@ -376,12 +376,12 @@ export const PlannedBuildsView: React.FC<Props> = ({
                   className="mt-0.5 size-4 shrink-0 text-highlight-foreground"
                 />
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium text-foreground">
+                  <Text as="span" variant="label" className="block">
                     {issue.count} × {issue.machineName}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
+                  </Text>
+                  <Text as="span" variant="caption" className="block">
                     {issue.message}
-                  </span>
+                  </Text>
                 </span>
               </div>
             ))}

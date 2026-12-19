@@ -1,3 +1,4 @@
+import { Text } from '@carbonid1/design-system'
 import { type ValueSource } from "../data-source";
 import { isUnboundedDemandSourceMode } from "../db/recipes";
 import { type BuildingDiagnostic } from "../helpers/building-diagnostics/building-diagnostics";
@@ -65,13 +66,13 @@ export const SinkCard: React.FC<Props> = ({
     >
       <div className="mb-2 flex items-start justify-between gap-md">
         <div>
-          <h3 className="font-semibold text-foreground">
+          <Text as="h3" variant="subheading" weight="semibold">
             <RecipeTitle title={result.recipe.building} descriptions={[recipeDisplayName]} />
-          </h3>
+          </Text>
           {(recipePresentation.configuration || (inactive && recipeDisplayName !== result.recipe.building)) && (
-            <p className="text-sm text-muted-foreground">
+            <Text color="muted">
               <RecipeLabel recipe={recipePresentation} />
-            </p>
+            </Text>
           )}
         </div>
         <BuildingCount

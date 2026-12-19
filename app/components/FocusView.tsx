@@ -1,4 +1,4 @@
-import { Card, Item } from '@carbonid1/design-system'
+import { Card, Item, Text } from '@carbonid1/design-system'
 import { TriangleAlert } from 'lucide-react'
 
 import {
@@ -21,10 +21,10 @@ const formatSignedPercent = (value: number) => (
 )
 const Metric = ({ label, value }: { label: string; value: string }) => (
   <Item.Root surface="inset" size="small" className="flex-col items-stretch gap-xs">
-    <p className="text-xs text-muted-foreground">{label}</p>
-    <p className="font-mono text-base font-semibold tabular-nums text-foreground">
+    <Text variant="caption">{label}</Text>
+    <Text variant="bodyLg" font="mono" weight="semibold" numeric>
       {value}
-    </p>
+    </Text>
   </Item.Root>
 )
 
@@ -38,20 +38,22 @@ export const FocusView: React.FC<Props> = ({ calculation, allocations, definitio
       </div>
 
       {!calculation.isAffordable && (
-        <p className="flex items-start gap-sm rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          Allocation exceeds capacity by
-          {` ${formatNumber(calculation.focusPointsRequired - calculation.focusPointsCapacity)} points`}.
-        </p>
+        <div className="flex items-start gap-sm rounded-lg bg-destructive/10 px-3 py-2">
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive-foreground" />
+          <Text color="destructive">
+            Allocation exceeds capacity by
+            {` ${formatNumber(calculation.focusPointsRequired - calculation.focusPointsCapacity)} points`}.
+          </Text>
+        </div>
       )}
     </section>
 
     <section className="space-y-md">
-      <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+      <Text as="h2" variant="overline">
         Allocation
-      </h2>
+      </Text>
       {Object.values(allocations).some(allocation => !allocation.synced) && (
-        <p className="text-sm text-muted-foreground">Focus allocations have not synced yet.</p>
+        <Text color="muted">Focus allocations have not synced yet.</Text>
       )}
       <div className="grid gap-md md:grid-cols-2 xl:grid-cols-3">
         {getFocusDefinitions(definitions).map((focus) => {
@@ -68,36 +70,36 @@ export const FocusView: React.FC<Props> = ({ calculation, allocations, definitio
                     {formatSignedPercent(focus.percentPerStep)} {focus.effectLabel} per step
                   </Card.Description>
                   <Card.Action>
-                    <span className="font-mono text-sm font-semibold tabular-nums text-foreground">
+                    <Text as="span" font="mono" weight="semibold" numeric>
                       {step ?? '—'} / {focus.maxStep}
-                    </span>
+                    </Text>
                   </Card.Action>
                 </Card.Header>
                 <div className="flex items-end justify-between gap-md">
                   <div>
-                    <p className="text-xs text-muted-foreground">
+                    <Text variant="caption">
                       Effect
-                    </p>
-                    <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
+                    </Text>
+                    <Text font="mono" weight="semibold" numeric>
                       {step === null ? '—' : effect}
-                    </p>
+                    </Text>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Focus cost</p>
-                    <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
+                    <Text variant="caption">Focus cost</Text>
+                    <Text font="mono" weight="semibold" numeric>
                       {step === null ? '—' : formatNumber(calculateFocusPointsCost(focus, step))}
-                    </p>
+                    </Text>
                   </div>
                 </div>
                 {synced && synced.activeStep !== synced.targetStep && (
-                  <p className="text-xs text-muted-foreground">
+                  <Text variant="caption">
                     Active {synced.activeStep} / {synced.targetStep}
-                  </p>
+                  </Text>
                 )}
                 {!focus.modeledInCalculator && active && (
-                  <p className="text-xs text-muted-foreground">
+                  <Text variant="caption">
                     Not included in calculator totals.
-                  </p>
+                  </Text>
                 )}
                 {source && <div><DataSourceBadge source={source} /></div>}
               </Card.Content>

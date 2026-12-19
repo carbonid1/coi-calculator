@@ -1,4 +1,4 @@
-import { cn, Item, Switch, Tooltip } from '@carbonid1/design-system'
+import { cn, Item, Switch, Text, Tooltip } from '@carbonid1/design-system'
 import { Check, ChevronRight, CircleAlert, CirclePause, Ship, Unplug } from 'lucide-react'
 
 import { type Contract, type ContractRoute } from '../db/contracts'
@@ -75,9 +75,9 @@ const ContractState: React.FC<{ routes: readonly ContractRoute[]; fullThrottle?:
         <Icon className="size-4 shrink-0" aria-hidden="true" />
         {state}
       </span>
-      {planned && <span className="text-highlight-foreground">Planned</span>}
-      {lineLimited ? <span className="text-attention-foreground">Line limit</span>
-        : fullThrottle && <span className="text-muted-foreground">Full throttle</span>}
+      {planned && <Text as="span" variant="caption" color="highlight">Planned</Text>}
+      {lineLimited ? <Text as="span" variant="caption" color="attention">Line limit</Text>
+        : fullThrottle && <Text as="span" variant="caption">Full throttle</Text>}
     </span>
   )
 }
@@ -87,13 +87,13 @@ const ContractTerms: React.FC<{ contract: Contract }> = ({ contract }) => {
   const importedResource = resources[contract.exchange.imported.resourceId]
 
   return (
-    <p className="text-xs text-muted-foreground">
+    <Text variant="caption">
       {formatQuantity(contract.unity.perProductionCycle)} Unity/month
       {' + '}
       {formatQuantity(contract.unity.per100Imported)}/100 {importedResource.name}
       {' · '}
       Rep {contract.minimumReputation}
-    </p>
+    </Text>
   )
 }
 
@@ -123,28 +123,28 @@ const RouteDetails: React.FC<{
     <section className="space-y-sm rounded-lg bg-surface-inset p-3 inset-shadow-surface">
       <div className="flex flex-wrap items-start justify-between gap-sm">
         <div className="min-w-0">
-          <h4 className="text-sm font-medium text-foreground">{route.depotName}</h4>
-          {zoneNames.length > 0 && <p className="text-xs text-muted-foreground">{zoneNames.join(', ')}</p>}
+          <Text as="h4" variant="label">{route.depotName}</Text>
+          {zoneNames.length > 0 && <Text variant="caption">{zoneNames.join(', ')}</Text>}
         </div>
-        <span className="text-xs text-muted-foreground">
-          <span className={route.source === 'planned' ? 'text-highlight-foreground' : undefined}>
+        <Text as="span" variant="caption">
+          <Text as="span" variant="caption" color={route.source === 'planned' ? 'highlight' : 'muted'}>
             {route.source === 'planned' ? 'Planned' : 'Synced'}
-          </span>
+          </Text>
           {!contract.fullThrottle && <>{' · '}{routeMode}</>}
-        </span>
+        </Text>
       </div>
       {showExchange && (
         <div className="flex flex-wrap items-center justify-between gap-sm">
-          <p className="text-xs tabular-nums text-foreground">
+          <Text variant="caption" color="default" numeric>
             {formatQuantity(result.exported)} <ResourceToken resourceId={contract.exchange.exported.resourceId} named />
             {' → '}{formatQuantity(result.imported)} <ResourceToken resourceId={contract.exchange.imported.resourceId} named /> / month
-          </p>
+          </Text>
           <ContractState routes={[route]} />
         </div>
       )}
       <div className="grid gap-x-xl gap-y-md sm:grid-cols-2">
         <div>
-          <h5 className="mb-1 text-xs font-medium text-muted-foreground">Shipping</h5>
+          <Text as="h5" variant="caption" weight="medium" className="mb-1">Shipping</Text>
           <dl>
             <DataRow label={<span className="inline-flex items-center gap-xs"><ResourceToken resourceId={fuelResource.id} named /> / cycle</span>}
               value={result.fuelUnavailable ? 'Not measured' : formatQuantity(result.fuelPerProductionCycle)} />
@@ -158,7 +158,7 @@ const RouteDetails: React.FC<{
           </dl>
         </div>
         <div>
-          <h5 className="mb-1 text-xs font-medium text-muted-foreground">Capacity</h5>
+          <Text as="h5" variant="caption" weight="medium" className="mb-1">Capacity</Text>
           <dl>
             <DataRow label="Max import / month" value={result.maxImportedPerProductionCycle === null
               ? 'Not measured' : formatQuantity(result.maxImportedPerProductionCycle)} />
@@ -178,11 +178,13 @@ const RouteDetails: React.FC<{
         </div>
       </div>
       {connections.filter(connection => connection.limited).map(connection => (
-        <p key={`${connection.resourceId}:${connection.direction}`} className="flex items-start gap-xs text-xs text-attention-foreground">
-          <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
-          {resources[connection.resourceId].name} {connection.direction === 'import' ? 'output' : 'input'} line:
-          {' '}{formatQuantity(connection.capacity ?? 0)} capacity &lt; {formatQuantity(connection.planned)} planned / month.
-        </p>
+        <div key={`${connection.resourceId}:${connection.direction}`} className="flex items-start gap-xs">
+          <CircleAlert className="size-4 shrink-0 text-attention-foreground" aria-hidden="true" />
+          <Text variant="caption" color="attention">
+            {resources[connection.resourceId].name} {connection.direction === 'import' ? 'output' : 'input'} line:
+            {' '}{formatQuantity(connection.capacity ?? 0)} capacity &lt; {formatQuantity(connection.planned)} planned / month.
+          </Text>
+        </div>
       ))}
     </section>
   )
@@ -208,14 +210,14 @@ const ActiveContractRow: React.FC<{
           <ResourceToken resourceId={exportedResource.id} named layout="stacked" amount={formatQuantity(exported)} />
           <span className="sr-only">exported per month</span>
         </span>
-        <span className="text-muted-foreground" aria-hidden="true">→</span>
+        <Text as="span" variant="bodyLg" color="muted" aria-hidden="true">→</Text>
         <span className="min-w-0">
           <ResourceToken resourceId={importedResource.id} named layout="stacked" amount={formatQuantity(imported)} />
           <span className="sr-only">imported per month</span>
         </span>
         <span className="col-span-2 col-start-3 row-start-2 text-right text-xs tabular-nums sm:col-span-1 sm:col-start-4 sm:row-start-1">
           <span>{formatQuantity(unity)}<span className="sm:sr-only"> Unity<span className="sr-only"> per month</span></span></span>
-          <span className="block text-muted-foreground">{workers.toLocaleString()} workers</span>
+          <Text as="span" variant="caption" className="block">{workers.toLocaleString()} workers</Text>
         </span>
         <ContractState routes={contract.routes} fullThrottle={contract.fullThrottle} lineLimited={lineLimited} className="col-span-2 col-start-1 row-start-2 sm:col-span-1 sm:col-start-5 sm:row-start-1" />
         <ChevronRight className="col-start-4 row-start-1 size-4 text-muted-foreground group-open/contract:rotate-90 sm:col-start-6" aria-hidden="true" />
@@ -236,7 +238,7 @@ const ActiveContractRow: React.FC<{
         {result.routes.length > 0 ? result.routes.map(route => (
           <RouteDetails key={route.route.id} result={route} contract={contract}
             exportSurplus={contract.exportSurplus ?? false} showExchange={result.routes.length > 1} />
-        )) : <p className="text-xs text-muted-foreground">No Cargo Depot assigned.</p>}
+        )) : <Text variant="caption">No Cargo Depot assigned.</Text>}
       </div>
     </details>
   )
@@ -262,22 +264,22 @@ export const ContractsView: React.FC<Props> = ({ issues, results, fullThrottlePr
     <div className="space-y-lg">
       {issues.length > 0 && (
         <section className="space-y-sm" aria-labelledby="contract-issues-heading">
-          <h3 id="contract-issues-heading" className="text-sm font-semibold text-foreground">
+          <Text as="h3" id="contract-issues-heading" variant="label" weight="semibold">
             Needs attention · {issues.length}
-          </h3>
+          </Text>
           <div className="space-y-xs rounded-lg bg-surface-inset p-3 inset-shadow-surface">
             {issues.map((issue, index) => (
-              <p key={`${issue.gameId}-${index}`} className="text-sm text-muted-foreground">{issue.message}</p>
+              <Text key={`${issue.gameId}-${index}`} color="muted">{issue.message}</Text>
             ))}
           </div>
         </section>
       )}
       <section className="space-y-md" aria-labelledby="active-contracts-heading">
         <div className="flex flex-wrap items-baseline gap-x-lg gap-y-xs">
-          <h3 id="active-contracts-heading" className="text-sm font-semibold text-foreground">
+          <Text as="h3" id="active-contracts-heading" variant="label" weight="semibold">
             {hasPlannedRoutes ? 'Contracts' : 'Established'} · {results.length}
-          </h3>
-          {stateSummary && <p className="text-xs text-muted-foreground">{stateSummary}</p>}
+          </Text>
+          {stateSummary && <Text variant="caption">{stateSummary}</Text>}
         </div>
         {results.length > 0 ? (
           <div>

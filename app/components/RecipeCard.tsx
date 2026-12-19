@@ -1,3 +1,4 @@
+import { Text } from '@carbonid1/design-system'
 import { type ValueSource } from "../data-source";
 import { getRecipeBuildingData } from "../db/buildings";
 import { type Recipe } from "../db/recipes";
@@ -82,42 +83,42 @@ export const RecipeCard: React.FC<Props> = ({ recipe, dataSource, activeBuilding
         : "flex items-start justify-between gap-md"}
       >
         <div>
-          <h3 className="font-semibold text-foreground">
+          <Text as="h3" variant="subheading" weight="semibold">
             <RecipeTitle title={recipe.building} descriptions={[
               recipeDisplayName,
               ...(sustainableInput != null ? [`Sustainable limit · ${parseFloat(sustainableInput.toFixed(2))} / cycle`] : []),
             ]} />
-          </h3>
+          </Text>
           {displaysConfiguration && (recipePresentation.configuration || (!displaysFlows && recipeDisplayName !== recipe.building)) && (
-            <p className="text-sm text-muted-foreground">
+            <Text color="muted">
               <RecipeLabel recipe={recipePresentation} />
-            </p>
+            </Text>
           )}
           {recipe.farmFertilizer && (
-            <p className="text-xs text-muted-foreground">
+            <Text variant="caption">
               Fertility target{" "}
-              <span className="font-mono font-medium text-foreground">
+              <Text as="span" variant="caption" font="mono" weight="medium" color="default">
                 {recipe.farmFertilizer.targetFertilityPercent}%
-              </span>
+              </Text>
               {recipe.farmFertilizer.targetFertilityPercent
                 === recipe.farmFertilizer.maximumFertilityPercent
                 ? " (maximum)"
                 : ""}
-            </p>
+            </Text>
           )}
           {displaysConfiguration
             && speedLevel !== 1
             && !recipe.computingScalesWithSpeed
             && !recipe.animalPopulationCapacity
             && (
-            <p className="text-xs font-medium text-attention-foreground">
+            <Text variant="caption" weight="medium" color="attention">
               Throughput ×{speedLevel}
-            </p>
+            </Text>
           )}
           {recipe.computingScalesWithSpeed && computingTflops > 0 && (
-            <p className="text-xs text-muted-foreground">
+            <Text variant="caption">
               {Math.round(speedLevel * 100).toLocaleString("en-US")} population cap · Computing {parseFloat(computingTflops.toFixed(2))} TFLOPS
-            </p>
+            </Text>
           )}
         </div>
         <BuildingCount
@@ -147,10 +148,10 @@ export const RecipeCard: React.FC<Props> = ({ recipe, dataSource, activeBuilding
 
       <KeepReadyNote enabled={diagnostic?.keepReady} />
       {autoBalanceOffBuildings != null && (
-        <p className="mb-2 text-xs text-muted-foreground">
-          Auto-balance · On <span className="font-mono tabular-nums text-foreground">{Math.max(0, activeBuildings - autoBalanceOffBuildings)}</span>
-          {' · '}Off <span className="font-mono tabular-nums text-foreground">{autoBalanceOffBuildings}</span>
-        </p>
+        <Text variant="caption" className="mb-2">
+          Auto-balance · On <Text as="span" variant="caption" font="mono" numeric color="default">{Math.max(0, activeBuildings - autoBalanceOffBuildings)}</Text>
+          {' · '}Off <Text as="span" variant="caption" font="mono" numeric color="default">{autoBalanceOffBuildings}</Text>
+        </Text>
       )}
       {displaysFlows && (
         <RecipeFlow name={recipeDisplayName}

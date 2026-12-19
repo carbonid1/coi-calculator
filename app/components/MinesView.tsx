@@ -1,3 +1,4 @@
+import { Text } from '@carbonid1/design-system'
 import { type SourceKind } from "../db/recipes";
 import { type PassiveResult } from "../helpers/calculate/calculate";
 import { BuildingCardTarget } from "./BuildingCardTarget";
@@ -47,9 +48,9 @@ export const MinesView: React.FC<Props> = ({
 
         return (
           <section key={section.kind} className="space-y-sm">
-            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+            <Text as="h2" variant="overline">
               {section.label}
-            </h2>
+            </Text>
 
             <div className="grid grid-cols-1 gap-sm md:grid-cols-2 xl:grid-cols-3">
               {mines.map((result) => {
@@ -75,9 +76,9 @@ export const MinesView: React.FC<Props> = ({
                       inactive={quantity <= 0.001}
                     >
                       <div className="flex items-center justify-between gap-lg text-sm">
-                        <h3 className="font-semibold text-foreground">
+                        <Text as="h3" variant="label" weight="semibold">
                           {title}
-                        </h3>
+                        </Text>
                         {isGroundwater ? (
                           <BuildingCount
                             load={result.activeBuildings * result.supplyRatio}
@@ -85,20 +86,20 @@ export const MinesView: React.FC<Props> = ({
                             built={result.builtBuildings}
                           />
                         ) : (
-                          <span className="font-mono font-semibold text-success">
+                          <Text as="span" font="mono" weight="semibold" color="success">
                             {formatQuantity(quantity)}
-                          </span>
+                          </Text>
                         )}
                       </div>
                       {isGroundwater && (
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <Text variant="caption" className="mt-1">
                           {formatQuantity(quantity)} / {formatQuantity(capacity)} Water
-                        </p>
+                        </Text>
                       )}
                       {isVirtualProvision && (
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <Text variant="caption" className="mt-1">
                           Covers factory deficit only
-                        </p>
+                        </Text>
                       )}
                     </ProductionCard>
                   </BuildingCardTarget>
@@ -111,9 +112,9 @@ export const MinesView: React.FC<Props> = ({
 
       {sinkResults.length > 0 && (
         <section className="space-y-sm">
-          <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+          <Text as="h2" variant="overline">
             Disposal
-          </h2>
+          </Text>
 
           <div className="grid grid-cols-1 gap-sm md:grid-cols-2 xl:grid-cols-3">
             {sinkResults.map((result) => {
@@ -137,12 +138,12 @@ export const MinesView: React.FC<Props> = ({
                     inactive={quantity <= 0.001}
                   >
                     <div className="flex items-center justify-between gap-lg text-sm">
-                      <h3 className="font-semibold text-foreground">
+                      <Text as="h3" variant="label" weight="semibold">
                         {input ? resources[input.resourceId].name : result.recipe.building}
-                      </h3>
-                      <span className="font-mono font-semibold text-foreground">
+                      </Text>
+                      <Text as="span" font="mono" weight="semibold">
                         {formatQuantity(quantity)}
-                      </span>
+                      </Text>
                     </div>
                   </ProductionCard>
                 </BuildingCardTarget>

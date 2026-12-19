@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Select, TableScrollRegion, Tooltip, type Column } from '@carbonid1/design-system'
+import { Button, type Column, Select, TableScrollRegion, Text, Tooltip } from '@carbonid1/design-system'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { type Module } from '../db/modules/modules'
@@ -182,8 +182,10 @@ export const ResourceSupplyView = ({
     <section className="space-y-lg rounded-lg bg-card p-4 shadow-card" aria-label="Resource supply">
       <div className="flex flex-wrap items-center justify-between gap-md">
         <div>
-          <h3 ref={headingRef} tabIndex={-1} className="font-semibold text-foreground outline-hidden">{getScopeName(target)}</h3>
-          <p className="text-xs text-muted-foreground">Calculated / cycle</p>
+          <h3 ref={headingRef} tabIndex={-1} className="outline-hidden">
+            <Text as="span" variant="subheading" weight="semibold">{getScopeName(target)}</Text>
+          </h3>
+          <Text variant="caption">Calculated / cycle</Text>
         </div>
         <ResourcePicker
           value={resourceId}
@@ -196,7 +198,7 @@ export const ResourceSupplyView = ({
       {trail.length > 1 && <nav aria-label="Supply trail" className="flex flex-wrap items-center gap-xs text-sm">
         {trail.map((step, index) => (
           <span key={supplyTargetKey(step)} className="inline-flex items-center gap-xs">
-            {index > 0 && <span aria-hidden="true" className="text-muted-foreground">→</span>}
+            {index > 0 && <Text as="span" color="muted" aria-hidden="true">→</Text>}
             <Button variant="ghost" size="small" selected={index === trail.length - 1}
               aria-current={index === trail.length - 1 ? 'page' : undefined} onClick={() => inspect(step)}>
               {resources[step.resourceId].name}{step.moduleId ? ` · ${getScopeName(step)}` : ''}

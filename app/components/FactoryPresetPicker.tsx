@@ -1,6 +1,6 @@
 'use client'
 
-import { Select } from '@carbonid1/design-system'
+import { Select, Text } from '@carbonid1/design-system'
 
 import { factoryPresets, getFactoryPreset, type FactoryPresetId } from '../db/factory-presets'
 
@@ -23,8 +23,8 @@ export const FactoryPresetPicker = ({ selected, modified, disabled, onChange, ca
       disabled={disabled} size="small" className="w-40 sm:w-52" menuAlign="end"
       placeholder={selected === 'current' ? 'Modified setup' : `${getFactoryPreset(selected).name} · modified`}
       onChange={id => onChange(getFactoryPreset(id).id)} />
-    <span role="status" data-plan-calculation={calculationStatus} className="w-28 text-xs text-muted-foreground">
+    <Text as="span" variant="caption" role="status" data-plan-calculation={calculationStatus} className="w-28">
       {calculationLabels[calculationStatus]}
-    </span>
+    </Text>
   </div>
 )

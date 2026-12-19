@@ -1,4 +1,4 @@
-import { cn } from '@carbonid1/design-system'
+import { cn, Text } from '@carbonid1/design-system'
 
 import { type ValueSource } from '../data-source'
 import { type BuildingDiagnostic } from '../helpers/building-diagnostics/building-diagnostics'
@@ -74,11 +74,11 @@ export const SharedRecipeCard: React.FC<Props> = ({
       inactive={effective === 0 && !diagnostic?.keepReady && diagnostic?.attention !== 'can-pause'}
     >
       <div className="mb-2 flex items-start justify-between gap-md">
-        <h3 className="font-semibold text-foreground">
+        <Text as="h3" variant="subheading" weight="semibold">
           <RecipeTitle title={firstLine.recipe.displayGroup?.label ??
             firstLine.recipe.sharedCapacity?.label ??
             firstLine.recipe.building} descriptions={lines.map(line => getRecipeDisplayName(line.recipe))} />
-        </h3>
+        </Text>
         <BuildingCount
           load={effective}
           active={activeBuildings}
@@ -115,10 +115,9 @@ export const SharedRecipeCard: React.FC<Props> = ({
                   : 'bg-surface-inset inset-shadow-surface',
               )}
             >
-              <h4 className={cn('text-sm font-medium text-foreground [overflow-wrap:anywhere]',
-                presentation.configuration ? 'mb-2' : 'sr-only')}>
+              <Text as="h4" variant="label" className={cn('wrap-anywhere', presentation.configuration ? 'mb-2' : 'sr-only')}>
                 {presentation.configuration ?? presentation.name}
-              </h4>
+              </Text>
 
               <RecipeFlow name={presentation.name}
                 inputs={line.recipe.inputs.map(input => ({
@@ -130,9 +129,9 @@ export const SharedRecipeCard: React.FC<Props> = ({
                   quantity: getRecipeOutputQuantity(line.recipe, output, outputModifiers) * ioMultiplier,
                 }))}
               />
-              {showsPowerMultiplier && <p className="mt-1 text-right text-xs text-muted-foreground">
+              {showsPowerMultiplier && <Text variant="caption" align="end" className="mt-1">
                 {formatQuantity(powerMultiplier)}× power
-              </p>}
+              </Text>}
             </section>
           )
         })}

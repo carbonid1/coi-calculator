@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Toaster, toast } from '@carbonid1/design-system'
+import { Button, Text, toast, Toaster } from '@carbonid1/design-system'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 
@@ -268,8 +268,8 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
   const header = (
     <div className="flex flex-col gap-sm sm:flex-row sm:items-baseline sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Captain of Industry</h1>
-        <p className="text-sm text-muted-foreground">Production Chain Calculator</p>
+        <Text as="h1" variant="display" weight="bold">Captain of Industry</Text>
+        <Text color="muted">Production Chain Calculator</Text>
       </div>
       <div className="flex flex-wrap items-center gap-sm">
         <FactoryPresetPicker selected={factoryPreset.presetId} modified={factoryPreset.isModified} disabled={!factoryPreset.canSave}
@@ -696,7 +696,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
       />
 
       {activeModule?.description && activeModule.id !== MINES_MODULE_ID && (
-        <p className="text-sm text-muted-foreground">{activeModule.description}</p>
+        <Text color="muted">{activeModule.description}</Text>
       )}
 
       {activeModule?.liveArea && <LiveAreaStatus state={activeModule.liveArea} />}
@@ -749,7 +749,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
       )}
 
       {isFactoryTotal && (!worldMines.fuelComplete || factoryResult.contractResults.some(result => result.routes.some(route => route.fuelUnavailable))) && (
-        <p className="text-sm text-muted-foreground" role="status">Shipping fuel demand is incomplete. Check the cargo routes.</p>
+        <Text color="muted" role="status">Shipping fuel demand is incomplete. Check the cargo routes.</Text>
       )}
       {isFactoryTotal && factoryResult && (
         <NetSummary
@@ -907,7 +907,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
                   stretchChild={false}
                   targetKey={groupTargetKey}
                 >
-                  <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">{label}</h2>
+                  <Text as="h2" variant="overline">{label}</Text>
                   <div className="grid grid-cols-1 gap-sm md:grid-cols-2 xl:grid-cols-3">
                     {groupProductionCardLines(items).map(({ key, targetKey, lines }) => {
                       const line = lines[0]
@@ -1015,12 +1015,9 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
 
           {supplementalAreaLines.length > 0 && (
             <section className="space-y-sm" aria-labelledby="area-buildings-heading">
-              <h2
-                id="area-buildings-heading"
-                className="text-sm font-medium uppercase tracking-wide text-muted-foreground"
-              >
+              <Text as="h2" id="area-buildings-heading" variant="overline">
                 Area buildings
-              </h2>
+              </Text>
               <div className="grid grid-cols-1 gap-sm md:grid-cols-2 xl:grid-cols-3">
                 {supplementalAreaLines.map(line => {
                   const targetKey = line.capacityPoolId ?? `${line.moduleId}:${line.recipe.id}`

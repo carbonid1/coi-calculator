@@ -1,4 +1,4 @@
-import { Button, Card, cn, TableScrollRegion, Tooltip } from '@carbonid1/design-system';
+import { Button, Card, cn, TableScrollRegion, Text, Tooltip } from '@carbonid1/design-system';
 import { CloudRain, Droplets, Sun } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 
@@ -29,9 +29,9 @@ const SourceDetails = ({ source, number, snapshot }: { source: WaterSource; numb
 
   return (
     <div className={cn('space-y-md', hasDemand && 'rounded-lg bg-surface-inset p-3 inset-shadow-surface')} aria-label="Aquifer details">
-      <h3 className="text-sm font-semibold">Aquifer {number}
-        {source.areas.length > 0 && <span className="font-normal text-muted-foreground"> · {source.areas.join(' · ')}</span>}
-      </h3>
+      <Text as="h3" variant="label" weight="semibold">Aquifer {number}
+        {source.areas.length > 0 && <Text as="span" color="muted" weight="regular"> · {source.areas.join(' · ')}</Text>}
+      </Text>
       {forecast && (
         <dl className="grid gap-md text-sm sm:grid-cols-3" aria-live="polite">
           <div><dt className="text-xs text-muted-foreground"><Tooltip maxWidth={320} label={`Steady draw ${format(source.projectedWithdrawalPerCycle)} / cycle · pump capacity ${format(source.projectedPumps * snapshot.groundwater.pumpCapacityPerCycle)} · sustainable output ${format(source.sustainableOutputPerCycle)} Water / cycle. ${source.dailyWithdrawal ? 'Current farm rotations for 1Y; steady draw afterward. ' : ''}${source.buffer ? `${format(source.buffer.quantity)} Water in connected tanks and pipes. Pipe throughput excluded.` : 'Pipe delivery and tank buffers excluded.'}`}>
@@ -45,7 +45,7 @@ const SourceDetails = ({ source, number, snapshot }: { source: WaterSource; numb
             <dd className="font-mono">{format(forecast.firstYearShortfallQuantity)} Water</dd></div>
         </dl>
       )}
-      {source.projectedWithdrawalPerCycle > 0 && !forecast && <p className="text-sm text-muted-foreground">Forecast unavailable · weather override</p>}
+      {source.projectedWithdrawalPerCycle > 0 && !forecast && <Text color="muted">Forecast unavailable · weather override</Text>}
     </div>
   );
 };
@@ -64,7 +64,7 @@ export const WaterPlanningView = (props: Props) => {
   const [selection, setSelection] = useState<{ gameId: string; id: string } | null>(null);
 
   if (!current) return <Card.Root aria-label="Water planning"><Card.Content>
-    <p className="text-sm text-muted-foreground">Current water data unavailable.</p>
+    <Text color="muted">Current water data unavailable.</Text>
   </Card.Content></Card.Root>;
   return <CurrentWaterPlanningView {...props}
     selectedId={selection?.gameId === props.snapshot.gameId ? selection.id : null}
@@ -171,10 +171,10 @@ const CurrentWaterPlanningView = ({ snapshot, sourceResults, waterFlow, rainwate
               <span tabIndex={0} className="flex items-center gap-xs"><Sun className="h-3 w-3" aria-label="Sunlight" />{format(climate.nextYearAverageSunIntensityPercent)}% · 1Y</span>
             </Tooltip>
           </div>
-          {snapshot.weather.hasOverride && <p className="text-xs text-muted-foreground">Forecast excludes weather override.</p>}
+          {snapshot.weather.hasOverride && <Text variant="caption">Forecast excludes weather override.</Text>}
         </div>
         <div className="flex flex-wrap justify-between gap-sm text-xs text-muted-foreground">
-          <h3 className="font-semibold text-foreground">Aquifers · {sources.length} · {unused.length} unused</h3>
+          <Text as="h3" variant="caption" color="default" weight="semibold">Aquifers · {sources.length} · {unused.length} unused</Text>
           <Tooltip maxWidth={320} label="Aquifers without built pumps. Physical source ceiling with enough pumps; excluded from factory supply until assigned and connected.">
             <span tabIndex={0}>Untapped {format(unused.reduce((sum, row) => sum + row.sustainableCeilingPerCycle, 0))} / cycle</span>
           </Tooltip>
@@ -211,15 +211,15 @@ const CurrentWaterPlanningView = ({ snapshot, sourceResults, waterFlow, rainwate
                   <span className="font-mono">{sources.indexOf(row) + 1} · {row.source.position.x}, {row.source.position.y}</span>
                 </Button> },
                 { accessorKey: 'activePumps', header: <Tooltip maxWidth={320} label="Active pumps / pumps needed to reach the aquifer's sustainable ceiling."><span tabIndex={0}>Pumps</span></Tooltip>, align: 'end', render: row => <Tooltip label={`${row.activePumps} active · ${row.builtPumps} built · ${row.pumpsForCeiling} for sustainable ceiling`}>
-                  <span tabIndex={0} className="font-mono">{row.activePumps}/{row.pumpsForCeiling}</span>
+                  <Text as="span" tabIndex={0} font="mono">{row.activePumps}/{row.pumpsForCeiling}</Text>
                 </Tooltip> },
-                { accessorKey: 'source', header: 'Reserve', align: 'end', render: row => <span className="whitespace-nowrap font-mono">{format(row.source.quantity)} / {format(row.source.capacity)}</span> },
-                { accessorKey: 'sustainableCeilingPerCycle', header: <Tooltip maxWidth={320} label="Long-run physical source ceiling with enough pumps. Includes low-reserve difficulty assistance."><span tabIndex={0}>Ceiling / cycle</span></Tooltip>, align: 'end', render: row => <span className="font-mono">{format(row.sustainableCeilingPerCycle)}</span> },
-                { accessorKey: 'projectedWithdrawalPerCycle', header: <Tooltip maxWidth={320} label="Projected groundwater withdrawal, apportioned across each area's aquifers. Delivery follows existing calculator area assignments."><span tabIndex={0}>Draw / cycle</span></Tooltip>, align: 'end', render: row => <span className="font-mono">{format(row.projectedWithdrawalPerCycle)}</span> },
+                { accessorKey: 'source', header: 'Reserve', align: 'end', render: row => <Text as="span" font="mono" className="whitespace-nowrap">{format(row.source.quantity)} / {format(row.source.capacity)}</Text> },
+                { accessorKey: 'sustainableCeilingPerCycle', header: <Tooltip maxWidth={320} label="Long-run physical source ceiling with enough pumps. Includes low-reserve difficulty assistance."><span tabIndex={0}>Ceiling / cycle</span></Tooltip>, align: 'end', render: row => <Text as="span" font="mono">{format(row.sustainableCeilingPerCycle)}</Text> },
+                { accessorKey: 'projectedWithdrawalPerCycle', header: <Tooltip maxWidth={320} label="Projected groundwater withdrawal, apportioned across each area's aquifers. Delivery follows existing calculator area assignments."><span tabIndex={0}>Draw / cycle</span></Tooltip>, align: 'end', render: row => <Text as="span" font="mono">{format(row.projectedWithdrawalPerCycle)}</Text> },
               ]} />
           </div>
           {selected && <SourceDetails source={selected} number={sources.indexOf(selected) + 1} snapshot={snapshot} />}
-        </> : <p className="text-sm text-muted-foreground">No groundwater sources on this map.</p>}
+        </> : <Text color="muted">No groundwater sources on this map.</Text>}
       </Card.Content>
     </Card.Root>
   );

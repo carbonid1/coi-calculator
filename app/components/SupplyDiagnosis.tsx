@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Tooltip } from '@carbonid1/design-system'
+import { Button, Text, Tooltip } from '@carbonid1/design-system'
 import { useId, useState } from 'react'
 
 import { type ModuleResourceTransfer } from '../db/module-resource-links'
@@ -52,11 +52,11 @@ const TraceReason = ({ trace, inspector }: { trace: SupplyTrace; inspector: Supp
   if (trace.additionalQuantity != null && last) {
     return (
       <Tooltip label={`Blocked increase: +${quantity(trace.additionalQuantity)} ${resources[last.resourceId].name} / cycle`}>
-        <span tabIndex={0} className="text-muted-foreground">· {traceReason(trace, inspector)}</span>
+        <Text as="span" variant="caption" tabIndex={0}>· {traceReason(trace, inspector)}</Text>
       </Tooltip>
     )
   }
-  return <span className="text-muted-foreground">· {traceReason(trace, inspector)}</span>
+  return <Text as="span" variant="caption">· {traceReason(trace, inspector)}</Text>
 }
 
 interface InspectionProps {
@@ -112,10 +112,10 @@ const SupplyRecipe = ({ producer, inspector, showPriorities, ...inspection }: In
   return (
     <div className="space-y-xs py-2">
       <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md">
-        <h4 aria-label={producer.recipeName} className="flex min-w-0 items-center text-sm font-medium text-foreground">
+        <Text as="h4" variant="label" aria-label={producer.recipeName} className="flex min-w-0 items-center">
           <SupplyRecipeLabel recipe={producer.recipe} inputTargets={producer.inputs.map(input => input.target)} onInspect={inspection.onInspect} />
-        </h4>
-        <span className="text-right font-mono text-sm tabular-nums whitespace-nowrap text-foreground">{quantity(producer.produced)}</span>
+        </Text>
+        <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(producer.produced)}</Text>
       </div>
       {showPriorities && <RecipePriorities notes={producer.priorities.filter(note => note.label !== producerStatus(producer, resources))} />}
       {traces.length > 0 ? (
@@ -124,7 +124,7 @@ const SupplyRecipe = ({ producer, inspector, showPriorities, ...inspection }: In
             <li key={trace.path.map(supplyTargetKey).join('/')} className="flex flex-wrap items-center gap-x-sm text-xs">
               {trace.path.map((next, index) => (
                 <span key={`${supplyTargetKey(next)}:${index}`} className="inline-flex items-center gap-sm">
-                  {index > 0 && <span aria-hidden="true" className="text-muted-foreground">→</span>}
+                  {index > 0 && <Text as="span" variant="caption" aria-hidden="true">→</Text>}
                   <ResourceLink target={next} {...inspection} />
                 </span>
               ))}
@@ -132,7 +132,7 @@ const SupplyRecipe = ({ producer, inspector, showPriorities, ...inspection }: In
             </li>
           ))}
         </ul>
-      ) : status && <p className="text-xs text-muted-foreground">{status}</p>}
+      ) : status && <Text variant="caption">{status}</Text>}
     </div>
   )
 }
@@ -148,13 +148,13 @@ const ContractFlow = ({ contract, amount, label }: { contract: ContractSupplyRow
   return (
     <li className="px-3 py-2">
       <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md text-sm">
-        <span className="flex min-w-0 items-center text-foreground">
+        <Text as="span" className="flex min-w-0 items-center">
           <RecipeLabel recipe={{ name: contract.contractName,
             inputs: contract.exports.map(value => value.resourceId),
             outputs: contract.imports.map(value => value.resourceId),
             amounts: { inputs: contract.exports, outputs: contract.imports } }} />
-        </span>
-        <span className="text-right font-mono tabular-nums whitespace-nowrap text-foreground">{quantity(amount)}</span>
+        </Text>
+        <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(amount)}</Text>
       </div>
       <div className="flex flex-wrap items-baseline gap-x-md text-xs text-muted-foreground">
         <span>{label}</span>
@@ -165,9 +165,9 @@ const ContractFlow = ({ contract, amount, label }: { contract: ContractSupplyRow
         </Button>
       </div>
       {contract.importLimits.length > 0 && (
-        <p className="text-xs text-muted-foreground">
+        <Text variant="caption">
           {formatDiagnosticMessages(contract.importLimits.map(limit => ({ kind: 'contract-limit', limit })))}
-        </p>
+        </Text>
       )}
       {expanded && (
         <dl id={detailsId} className="space-y-xs pt-2 text-xs">
@@ -204,7 +204,7 @@ const SupplyModule = ({ group, inspector, showPriorities, ...inspection }: Inspe
           aria-label={`Inspect ${resources[group.target.resourceId].name} in ${group.name}`} onClick={() => inspection.onInspect(group.target)}>
           {group.name}
         </Button>
-        <span className="text-right font-mono tabular-nums whitespace-nowrap text-foreground">{quantity(group.quantity)}</span>
+        <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(group.quantity)}</Text>
       </div>
       {pools.map(pool => {
         const lead = pool[0]
@@ -212,7 +212,7 @@ const SupplyModule = ({ group, inspector, showPriorities, ...inspection }: Inspe
         if (!lead) return null
         return (
           <div key={lead.capacityPoolKey} className="space-y-xs pt-1">
-            <p className="text-xs text-muted-foreground">{lead.building}</p>
+            <Text variant="caption">{lead.building}</Text>
             {pool.map(producer => <SupplyRecipe key={producer.key} producer={producer} inspector={inspector} showPriorities={showPriorities} {...inspection} />)}
           </div>
         )
@@ -225,7 +225,7 @@ const SupplyModule = ({ group, inspector, showPriorities, ...inspection }: Inspe
       )}
       {group.supplies.map(supply => (
         <div key={supply.name} className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md py-2 text-sm text-foreground">
-          <span>{supply.name}</span><span className="text-right font-mono tabular-nums whitespace-nowrap">{quantity(supply.quantity)}</span>
+          <span>{supply.name}</span><Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(supply.quantity)}</Text>
         </div>
       ))}
     </article>
@@ -246,16 +246,16 @@ const ModuleDemand = ({ target, uses, showPriorities, ...inspection }: Inspectio
           aria-label={`Inspect ${resources[target.resourceId].name} in ${moduleName}`} onClick={() => inspection.onInspect(target)}>
           {moduleName}
         </Button>
-        <span className="text-right font-mono tabular-nums whitespace-nowrap text-foreground">{quantity(uses.reduce((sum, use) => sum + use.quantity, 0))}</span>
+        <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(uses.reduce((sum, use) => sum + use.quantity, 0))}</Text>
       </div>
       <ul className="space-y-xs">
         {visible.map(use => (
           <li key={use.key} className="space-y-xs py-2 text-sm">
             <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md">
-              <span className="flex min-w-0 items-center text-foreground">{use.recipe
+              <Text as="span" className="flex min-w-0 items-center">{use.recipe
                 ? <SupplyRecipeLabel recipe={use.recipe} inputTargets={use.inputTargets ?? []} onInspect={inspection.onInspect} />
-                : use.name}</span>
-              <span className="text-right font-mono tabular-nums whitespace-nowrap text-foreground">{quantity(use.quantity)}</span>
+                : use.name}</Text>
+              <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(use.quantity)}</Text>
             </div>
             {showPriorities && use.priorities && <RecipePriorities notes={use.priorities} />}
           </li>
@@ -356,9 +356,9 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
         ))}
       </dl>
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <p className="text-xs text-muted-foreground">
+        <Text variant="caption">
           Largest amounts first{showPriorities && ' · Calculator priorities; lower numbers are preferred'}
-        </p>
+        </Text>
         <Button variant="ghost" size="small" selected={showPriorities} aria-pressed={showPriorities}
           onClick={() => setShowPriorities(value => !value)}>
           {showPriorities ? 'Hide recipe priorities' : 'Show recipe priorities'}
@@ -366,7 +366,7 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
       </div>
       <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="min-w-0 space-y-md" aria-label="Supply sources">
-          <h3 className="text-sm font-medium text-foreground">Supply sources</h3>
+          <Text as="h3" variant="label">Supply sources</Text>
           {[...supplyModules.values()].toSorted((left, right) => right.quantity - left.quantity).map(group => (
             <SupplyModule key={group.target.moduleId} group={group} inspector={inspector} showPriorities={showPriorities} {...inspection} />
           ))}
@@ -377,26 +377,26 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
                 <li key={delivery.id} className="px-3 py-2 text-sm">
                   <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md">
                     <ResourceLink target={{ resourceId: delivery.resourceId, moduleId: delivery.sourceModuleId }} {...inspection} />
-                    <span className="text-right font-mono tabular-nums whitespace-nowrap text-foreground">{quantity(delivery.quantity)}</span>
+                    <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(delivery.quantity)}</Text>
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <Text variant="caption">
                     Delivery{delivery.requestedQuantity - delivery.quantity > 0.001 && ` · ${quantity(delivery.requestedQuantity - delivery.quantity)} short`}
-                  </p>
+                  </Text>
                 </li>
               ))}
             </ul>
           )}
           {otherSupply > 0.001 && (
             <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md px-3 py-2 text-sm text-foreground">
-              <span>Other supply</span><span className="text-right font-mono tabular-nums whitespace-nowrap">{quantity(otherSupply)}</span>
+              <span>Other supply</span><Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(otherSupply)}</Text>
             </div>
           )}
           {supplyModules.size === 0 && imports.length === 0 && deliveries.length === 0 && otherSupply <= 0.001 && (
-            <p className="text-sm text-muted-foreground">{factoryAccess ? 'No local producer.' : 'No producer or delivered supply.'}</p>
+            <Text color="muted">{factoryAccess ? 'No local producer.' : 'No producer or delivered supply.'}</Text>
           )}
         </section>
         <section className="min-w-0 space-y-md" aria-label="Resource demand">
-          <h3 className="text-sm font-medium text-foreground">Used by</h3>
+          <Text as="h3" variant="label">Used by</Text>
           {demandModules.map(([moduleId, moduleUses]) => (
             <ModuleDemand key={moduleId} target={{ resourceId: target.resourceId, moduleId }} uses={moduleUses} showPriorities={showPriorities} {...inspection} />
           ))}
@@ -407,15 +407,15 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
               return contract ? <ContractFlow key={use.key} contract={contract} amount={use.quantity} label={use.moduleName ?? 'Contract export'} /> : (
                 <li key={use.key} className="px-3 py-2 text-sm">
                   <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md">
-                    <span className="min-w-0 text-foreground">{use.name}</span>
-                    <span className="text-right font-mono tabular-nums whitespace-nowrap text-foreground">{quantity(use.quantity)}</span>
+                    <Text as="span" className="min-w-0">{use.name}</Text>
+                    <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(use.quantity)}</Text>
                   </div>
-                  {use.moduleName && <p className="mt-1 text-xs text-muted-foreground">{use.moduleName}</p>}
+                  {use.moduleName && <Text variant="caption" className="mt-1">{use.moduleName}</Text>}
                 </li>
               )
             })}
           </ul>
-          {uses.length === 0 && <p className="text-sm text-muted-foreground">No demand.</p>}
+          {uses.length === 0 && <Text color="muted">No demand.</Text>}
           {otherUses.length > 8 && (
             <Button variant="ghost" size="small" onClick={() => setShowAllUses(value => !value)} aria-expanded={showAllUses}>
               {showAllUses ? 'Show fewer uses' : `Show all ${otherUses.length} other uses`}

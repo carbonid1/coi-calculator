@@ -1,4 +1,4 @@
-import { Card, TableScrollRegion, Tooltip } from '@carbonid1/design-system'
+import { Card, TableScrollRegion, Text, Tooltip } from '@carbonid1/design-system'
 import { CloudRain, Droplets, Globe } from 'lucide-react'
 import { useMemo } from 'react'
 
@@ -71,7 +71,7 @@ export const ResourceRequirementsView = ({
             },
           ]}
         />
-        <h3 className="text-sm font-medium">Freshwater sources</h3>
+        <Text as="h3" variant="label">Freshwater sources</Text>
         <TableScrollRegion
           label="Freshwater sources"
           rows={rows}
