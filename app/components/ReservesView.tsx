@@ -1,4 +1,4 @@
-import { Card } from "@carbonid1/design-system";
+import { Card, Item } from "@carbonid1/design-system";
 
 import {
   type ReserveBalances,
@@ -82,17 +82,19 @@ const ReserveCard: React.FC<{
         </Card.Header>
         <dl className="grid gap-sm sm:grid-cols-2">
           {metrics.map((metric) => (
-            <div
+            <Item.Root
               key={metric.label}
-              className={`rounded-lg bg-surface-inset px-3 py-2 inset-shadow-surface ${metric.label === "Reserve runway" ? "sm:col-span-2" : ""}`}
+              surface="inset"
+              size="small"
+              className={`flex-col items-stretch gap-xs ${metric.label === "Reserve runway" ? "sm:col-span-2" : ""}`}
             >
               <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {metric.label}
               </dt>
-              <dd className="mt-0.5 font-mono font-semibold tabular-nums text-foreground">
+              <dd className="font-mono font-semibold tabular-nums text-foreground">
                 {metric.value}
               </dd>
-            </div>
+            </Item.Root>
           ))}
         </dl>
       </Card.Content>

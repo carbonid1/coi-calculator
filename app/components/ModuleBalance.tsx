@@ -88,7 +88,7 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
                   : `Planned ${inbound ? "import" : "export"}: ${format(requested)} / cycle.${delivery} Net balance: ${format(net)} / cycle.`;
 
                 return (
-                <div key={resourceId} data-resource-id={resourceId} className="flex min-w-0 items-baseline justify-between gap-md rounded-lg px-1 py-1 text-sm hover:bg-accent">
+                <div key={resourceId} data-resource-id={resourceId} className="flex min-w-0 items-baseline justify-between gap-md px-1 py-1 text-sm">
                   <span className="min-w-0">
                     <span className="text-foreground">{resources[resourceId].name}</span>
                     {routes.map(route => {

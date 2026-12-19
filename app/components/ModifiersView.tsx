@@ -1,4 +1,4 @@
-import { Card, Tooltip } from "@carbonid1/design-system";
+import { Card, Item, Tooltip } from "@carbonid1/design-system";
 import { Sparkles } from "lucide-react";
 
 import { type ValueSource } from "../data-source";
@@ -166,9 +166,9 @@ export const MaintenanceDemandOverview = ({
               const format = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
               return (
-                <div key={id} className="rounded-lg bg-surface-inset px-3 py-2 inset-shadow-surface">
+                <Item.Root key={id} surface="inset" size="small" className="flex-col items-stretch">
                   <p className="text-sm text-muted-foreground">{label}</p>
-                  <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-md gap-y-xs text-xs">
+                  <dl className="grid grid-cols-[1fr_auto] gap-x-md gap-y-xs text-xs">
                     <dt className="text-muted-foreground">Synced</dt>
                     <dd className="font-mono tabular-nums">{format(average.averagePerCycle)}</dd>
                     <dt className="text-muted-foreground">Planned increase</dt>
@@ -176,7 +176,7 @@ export const MaintenanceDemandOverview = ({
                     <dt>Projected</dt>
                     <dd className="font-mono font-semibold tabular-nums">{total == null ? '—' : format(total)}</dd>
                   </dl>
-                </div>
+                </Item.Root>
               );
             })}
         </div>
@@ -333,15 +333,15 @@ export const ModifiersView: React.FC<Props> = ({
                 ["Net", unityBudget.netPerCycle],
                 ["Storage capacity", unityBudget.storageCapacity],
               ] satisfies [string, number | null][]).map(([label, amount]) => (
-                <div key={label} className="rounded-lg bg-surface-inset p-3 inset-shadow-surface">
+                <Item.Root key={label} surface="inset" size="small" className="flex-col items-stretch gap-xs">
                   <p className="flex items-center gap-sm text-xs text-muted-foreground">
                     <Sparkles aria-hidden="true" className="size-3.5" />
                     {label}
                   </p>
-                  <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
+                  <p className="font-mono text-xl font-semibold tabular-nums text-foreground">
                     {formatUnity(amount)}
                   </p>
-                </div>
+                </Item.Root>
               ))}
             </div>
 
@@ -350,7 +350,7 @@ export const ModifiersView: React.FC<Props> = ({
                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Generation</p>
                 <dl>
                   {unityBudget.generation.map((item) => (
-                    <div key={item.id} className="-mx-2 flex items-baseline justify-between gap-lg rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-accent">
+                    <div key={item.id} className="flex items-baseline justify-between gap-lg py-1.5 text-sm">
                       <dt className="text-muted-foreground">{item.name}</dt>
                       <dd className="font-mono font-semibold tabular-nums text-foreground">+{formatUnity(item.amount)}</dd>
                     </div>
@@ -361,7 +361,7 @@ export const ModifiersView: React.FC<Props> = ({
                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Recurring demand</p>
                 <dl>
                   {unityBudget.consumption.length > 0 ? unityBudget.consumption.map((item) => (
-                    <div key={item.id} className="-mx-2 flex items-baseline justify-between gap-lg rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-accent">
+                    <div key={item.id} className="flex items-baseline justify-between gap-lg py-1.5 text-sm">
                       <dt className="text-muted-foreground">{item.name}</dt>
                       <dd className="font-mono font-semibold tabular-nums text-foreground">-{formatUnity(item.amount)}</dd>
                     </div>

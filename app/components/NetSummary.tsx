@@ -1,4 +1,4 @@
-import { Button, Tooltip } from "@carbonid1/design-system";
+import { Button, Item, Tooltip } from "@carbonid1/design-system";
 import { type ReactNode, type Ref } from "react";
 
 import { type ModuleResourceTransfer } from "../db/module-resource-links";
@@ -93,12 +93,12 @@ const SummaryMetric = ({ label, detail, breakdown, children }: {
   breakdown?: ReactNode;
   children: ReactNode;
 }) => (
-  <div data-summary-metric={label} className="min-w-0 rounded-lg bg-surface-inset p-2.5 inset-shadow-surface">
+  <Item.Root data-summary-metric={label} surface="inset" size="small" className="flex-col items-stretch gap-xs">
     <dt className="flex min-h-9 flex-wrap items-baseline gap-x-sm text-sm font-medium text-foreground sm:min-h-0">
       {label}
       {detail && <span className="text-xs font-normal text-muted-foreground">{detail}</span>}
     </dt>
-    <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-foreground sm:text-base">
+    <dd className="font-mono text-sm font-semibold tabular-nums text-foreground sm:text-base">
       {breakdown ? <Tooltip.Root>
         <Tooltip.Trigger render={<span tabIndex={0} className="block w-full cursor-help rounded outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />}>
           {children}
@@ -110,7 +110,7 @@ const SummaryMetric = ({ label, detail, breakdown, children }: {
         </Tooltip.Portal>
       </Tooltip.Root> : children}
     </dd>
-  </div>
+  </Item.Root>
 );
 
 export const NetSummary: React.FC<Props> = ({
@@ -245,7 +245,7 @@ export const NetSummary: React.FC<Props> = ({
             {section.label && <h5 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{section.label}</h5>}
             <ul className="space-y-xs">
               {section.entries.map(({ flow, detail }) => (
-                <li key={flow.resourceId} className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md rounded-lg px-2 py-1 hover:bg-accent">
+                <li key={flow.resourceId} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md py-1">
                   <div className="flex min-w-0 flex-col items-start gap-xs text-sm font-medium leading-5 text-foreground">
                     {group.label === "Deficit" ? renderResourceName(flow) : <span>{flow.name}</span>}
                     {detail && <span className="text-xs font-normal leading-4 text-muted-foreground">{detail}</span>}
@@ -379,7 +379,7 @@ export const NetSummary: React.FC<Props> = ({
                     <h4 className="mb-3 text-sm font-semibold text-foreground">From storage / cycle</h4>
                     <ul className="space-y-xs">
                       {storageDraws.map(({ flow, draw, balance, years }) => (
-                        <li key={flow.resourceId} className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md rounded-lg px-2 py-1 hover:bg-accent">
+                        <li key={flow.resourceId} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-md py-1">
                           <div className="flex min-w-0 flex-col items-start gap-xs">
                             {renderResourceName(flow)}
                             <span className="text-xs leading-4 text-muted-foreground">

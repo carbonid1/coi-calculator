@@ -110,7 +110,7 @@ const SupplyRecipe = ({ producer, inspector, showPriorities, ...inspection }: In
   const status = producer.status !== 'inputs' && producer.status !== 'unexplained' ? producerStatus(producer, resources) : undefined
 
   return (
-    <div className="space-y-xs rounded-lg py-2 hover:bg-accent">
+    <div className="space-y-xs py-2">
       <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md">
         <h4 aria-label={producer.recipeName} className="flex min-w-0 items-center text-sm font-medium text-foreground">
           <SupplyRecipeLabel recipe={producer.recipe} inputTargets={producer.inputs.map(input => input.target)} onInspect={inspection.onInspect} />
@@ -146,7 +146,7 @@ const ContractFlow = ({ contract, amount, label }: { contract: ContractSupplyRow
   ]
 
   return (
-    <li className="rounded-lg px-3 py-2 hover:bg-accent">
+    <li className="px-3 py-2">
       <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md text-sm">
         <span className="flex min-w-0 items-center text-foreground">
           <RecipeLabel recipe={{ name: contract.contractName,
@@ -250,7 +250,7 @@ const ModuleDemand = ({ target, uses, showPriorities, ...inspection }: Inspectio
       </div>
       <ul className="space-y-xs">
         {visible.map(use => (
-          <li key={use.key} className="space-y-xs rounded-lg py-2 text-sm hover:bg-accent">
+          <li key={use.key} className="space-y-xs py-2 text-sm">
             <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md">
               <span className="flex min-w-0 items-center text-foreground">{use.recipe
                 ? <SupplyRecipeLabel recipe={use.recipe} inputTargets={use.inputTargets ?? []} onInspect={inspection.onInspect} />
@@ -374,7 +374,7 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
             <ul className="space-y-xs">
               {imports.map(({ contract, amount }) => <ContractFlow key={contract.contractId} contract={contract} amount={amount} label="Contract import" />)}
               {deliveries.map(delivery => (
-                <li key={delivery.id} className="rounded-lg px-3 py-2 text-sm hover:bg-accent">
+                <li key={delivery.id} className="px-3 py-2 text-sm">
                   <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md">
                     <ResourceLink target={{ resourceId: delivery.resourceId, moduleId: delivery.sourceModuleId }} {...inspection} />
                     <span className="text-right font-mono tabular-nums whitespace-nowrap text-foreground">{quantity(delivery.quantity)}</span>
@@ -405,7 +405,7 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
               const contract = use.contractId ? contracts.find(contract => contract.contractId === use.contractId) : undefined
 
               return contract ? <ContractFlow key={use.key} contract={contract} amount={use.quantity} label={use.moduleName ?? 'Contract export'} /> : (
-                <li key={use.key} className="rounded-lg px-3 py-2 text-sm hover:bg-accent">
+                <li key={use.key} className="px-3 py-2 text-sm">
                   <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md">
                     <span className="min-w-0 text-foreground">{use.name}</span>
                     <span className="text-right font-mono tabular-nums whitespace-nowrap text-foreground">{quantity(use.quantity)}</span>

@@ -1,4 +1,4 @@
-import { Card } from '@carbonid1/design-system'
+import { Card, Item } from '@carbonid1/design-system'
 import { TriangleAlert } from 'lucide-react'
 
 import {
@@ -20,12 +20,12 @@ const formatSignedPercent = (value: number) => (
   `${value > 0 ? '+' : ''}${formatNumber(value)}%`
 )
 const Metric = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-lg bg-surface-inset px-3 py-2 inset-shadow-surface">
+  <Item.Root surface="inset" size="small" className="flex-col items-stretch gap-xs">
     <p className="text-xs text-muted-foreground">{label}</p>
-    <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-foreground">
+    <p className="font-mono text-base font-semibold tabular-nums text-foreground">
       {value}
     </p>
-  </div>
+  </Item.Root>
 )
 
 export const FocusView: React.FC<Props> = ({ calculation, allocations, definitions }) => (

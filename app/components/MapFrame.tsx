@@ -1,4 +1,4 @@
-import { cn } from '@carbonid1/design-system';
+import { cn, Skeleton } from '@carbonid1/design-system';
 import { ArrowUp } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
 
@@ -30,12 +30,12 @@ export const MapFrame = ({ label, bounds, className, interactive = false, terrai
     <div className="flex items-center justify-end gap-xs text-xs text-muted-foreground" aria-label="North">
       <ArrowUp className="h-4 w-4" aria-hidden="true" /><span>N</span>
     </div>
-    <svg viewBox={`${bounds.minX} ${-bounds.maxY} ${bounds.maxX - bounds.minX} ${bounds.maxY - bounds.minY}`}
-      className={cn('h-64 w-full', loading && 'invisible')} role={interactive ? 'group' : 'img'} aria-label={label}>
+    {loading ? <Skeleton className="h-64 w-full" /> : <svg viewBox={`${bounds.minX} ${-bounds.maxY} ${bounds.maxX - bounds.minX} ${bounds.maxY - bounds.minY}`}
+      className="h-64 w-full" role={interactive ? 'group' : 'img'} aria-label={label}>
       {outline && <path data-island-outline="" d={outline} fill="currentColor" fillOpacity={0.1} fillRule="evenodd"
         stroke="currentColor" strokeOpacity={0.3} strokeWidth={1} vectorEffect="non-scaling-stroke"
         className="pointer-events-none text-muted-foreground" aria-hidden="true" />}
       {children(project)}
-    </svg>
+    </svg>}
   </figure>;
 };

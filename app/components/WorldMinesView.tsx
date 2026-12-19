@@ -182,13 +182,13 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
                     </Tooltip>
                     <span className="text-muted-foreground">{fullThrottle ? 'Synced' : 'Planned · Demand-balanced'}</span>
                   </div>
-                  <div className="space-y-xs">
-                    {mines.map(mine => <div key={mine.entityId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-xl gap-y-xs rounded-lg bg-surface-inset px-3 py-2 text-xs sm:grid-cols-[minmax(0,1fr)_5rem_8rem_9rem]">
+                  <div className="space-y-xs text-xs">
+                    {mines.map(mine => <Item.Root key={mine.entityId} surface="inset" size="small" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-xl gap-y-xs sm:grid-cols-[minmax(0,1fr)_5rem_8rem_9rem]">
                       <span>{mine.name}<span className="ml-2 text-muted-foreground">{mineState(mine)}</span></span>
                       <Level mine={mine} />
                       <span className="tabular-nums text-muted-foreground">{mine.depositQuantity === null ? '∞ deposit' : `${format(mine.depositQuantity)} left`}</span>
                       <span className="text-right tabular-nums text-muted-foreground">{format(mine.bufferQuantity)} / {format(mine.bufferCapacity)} offshore</span>
-                    </div>)}
+                    </Item.Root>)}
                   </div>
                   {resourceId && routes.map(cargo => <ShippingDetails key={cargo.route.depotEntityId} cargo={cargo} resourceId={resourceId} storages={storages} />)}
                   {routes.length === 0 && <p className="text-xs text-muted-foreground">No cargo depot configured for this resource.</p>}
