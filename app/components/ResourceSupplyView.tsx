@@ -143,7 +143,7 @@ export const ResourceSupplyView = ({
                   { value: 'factory', label: 'Factory priorities' },
                   { value: 'local-first', label: 'Process here first' },
                 ]}
-                onChange={value => {
+                onValueChange={value => {
                   if (isResourceProcessingPriority(value)) onProcessingPriorityChange(zoneId, resourceId, value)
                 }}
               />
