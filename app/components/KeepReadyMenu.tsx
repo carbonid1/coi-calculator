@@ -23,7 +23,7 @@ export const KeepReadyMenu = ({ children, diagnostic, onChange }: Props) => {
       <ContextMenu.Trigger
         render={trigger}
         tabIndex={0}
-        className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="focus-ring"
         onKeyDown={event => {
           if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return
 

@@ -167,7 +167,7 @@ const RouteDetails: React.FC<{
                 label={`${resources[connection.resourceId].name} ${connection.direction === 'import' ? 'output' : 'input'} / month`}
                 value={
                   <Tooltip label={connectionTooltip(connection.unmeasuredReason)} maxWidth={320}>
-                    <span tabIndex={0} className="rounded outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                    <span tabIndex={0} className="rounded focus-ring">
                       {connection.capacity === null ? 'Not measured' : formatQuantity(connection.capacity)}
                     </span>
                   </Tooltip>
@@ -205,7 +205,7 @@ const ActiveContractRow: React.FC<{
 
   return (
     <Collapsible.Root render={<Card.Root />} data-contract-id={contract.gameId} data-full-throttle={contract.fullThrottle === true}>
-      <Collapsible.Trigger render={<Item.Root as="button" interactive className={cn(rowColumns, 'cursor-pointer')} />}>
+      <Collapsible.Trigger render={<Item.Root as="button" interactive className={rowColumns} />}>
         <span className="min-w-0">
           <ResourceToken resourceId={exportedResource.id} named layout="stacked" amount={formatQuantity(exported)} />
           <span className="sr-only">exported per month</span>
@@ -220,7 +220,7 @@ const ActiveContractRow: React.FC<{
           <Text as="span" variant="caption" className="block">{workers.toLocaleString()} workers</Text>
         </span>
         <ContractState routes={contract.routes} fullThrottle={contract.fullThrottle} lineLimited={lineLimited} className="col-span-2 col-start-1 row-start-2 sm:col-span-1 sm:col-start-5 sm:row-start-1" />
-        <ChevronRight className="col-start-4 row-start-1 size-4 text-muted-foreground transition-transform in-data-panel-open:rotate-90 motion-reduce:transition-none sm:col-start-6" aria-hidden="true" />
+        <ChevronRight className="col-start-4 row-start-1 size-4 text-muted-foreground transition-transform in-data-panel-open:rotate-90 sm:col-start-6" aria-hidden="true" />
       </Collapsible.Trigger>
       <Collapsible.Panel hiddenUntilFound>
         <div className="max-w-4xl space-y-md p-3">

@@ -99,7 +99,7 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
                       const distinctQuantity = routes.length > 1 || Math.abs(quantity - route.quantity) > 0.001;
 
                       return <Tooltip key={route.id} label={detail} maxWidth={320}>
-                        <span tabIndex={0} className="ml-1.5 inline-flex max-w-full items-center gap-xs rounded text-xs text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                        <span tabIndex={0} className="ml-1.5 inline-flex max-w-full items-center gap-xs rounded text-xs text-muted-foreground focus-ring">
                           <Icon aria-hidden="true" className="size-3 shrink-0" />
                           <span className="truncate">{name}</span>
                           {distinctQuantity && <span className="font-mono tabular-nums">{format(route.quantity)}</span>}
@@ -108,7 +108,7 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
                     })}
                   </span>
                   <Tooltip label={`${detail}${notes[resourceId] ? ` ${notes[resourceId]}` : ""}`} maxWidth={320}>
-                    <span tabIndex={0} data-source={requested != null ? "planned" : undefined} className={`shrink-0 rounded font-mono tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${requested != null ? "text-highlight-foreground" : "text-foreground"}`}>
+                    <span tabIndex={0} data-source={requested != null ? "planned" : undefined} className={`shrink-0 rounded font-mono tabular-nums focus-ring ${requested != null ? "text-highlight-foreground" : "text-foreground"}`}>
                       {format(quantity)}
                     </span>
                   </Tooltip>

@@ -111,7 +111,7 @@ export const ResourceRequirementsView = ({
             <span
               data-water-accounting
               tabIndex={0}
-              className="rounded outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded focus-ring"
             >
               What counts
             </span>

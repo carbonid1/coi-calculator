@@ -9,7 +9,7 @@ export const RecipeTitle = ({ title, descriptions }: { title: string; descriptio
   return detail ? (
     <Tooltip.Root>
       <Tooltip.Trigger delay={400} render={<span tabIndex={0}
-        className="-mx-1.5 -my-0.5 inline-block cursor-text select-text rounded px-1.5 py-0.5 text-base font-semibold leading-normal outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />}>
+        className="-mx-1.5 -my-0.5 inline-block cursor-text select-text rounded px-1.5 py-0.5 text-base font-semibold leading-normal focus-ring" />}>
         {title}
       </Tooltip.Trigger>
       <Tooltip.Portal>

@@ -227,7 +227,7 @@ export const BuildingAttentionView: React.FC<Props> = ({
           aria-expanded={showPauseSuggestions} aria-controls={pauseSuggestionsId}
           onClick={() => setShowPauseSuggestions(shown => !shown)}>
           {showPauseSuggestions ? 'Hide' : 'Show'} pause suggestions ({pauseSuggestions.length})
-          <ChevronDown aria-hidden="true" className={`size-4 shrink-0 transition-transform motion-reduce:transition-none ${showPauseSuggestions ? 'rotate-180' : ''}`} />
+          <ChevronDown aria-hidden="true" className={`size-4 shrink-0 transition-transform ${showPauseSuggestions ? 'rotate-180' : ''}`} />
         </Button>
         <div id={pauseSuggestionsId} hidden={!showPauseSuggestions}>
           {renderDiagnostics(pauseSuggestions)}

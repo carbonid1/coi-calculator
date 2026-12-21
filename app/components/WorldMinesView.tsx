@@ -40,7 +40,7 @@ const Field = ({ label, children }: { label: ReactNode; children: ReactNode }) =
 )
 const Level = ({ mine }: { mine: SyncedWorldMine }) => (
   <Tooltip label={`${mine.name} · level ${mine.level} / ${mine.maxLevel} · ${mine.productionStep} production shifts`}>
-    <span tabIndex={0} className={cn('rounded text-xs tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+    <span tabIndex={0} className={cn('rounded text-xs tabular-nums focus-ring',
       mine.level === mine.maxLevel ? 'text-success-foreground' : 'text-muted-foreground')}>
       {mine.level}/{mine.maxLevel}
     </span>
@@ -160,7 +160,7 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
 
             return (
               <Collapsible.Root key={productId} render={<Card.Root />} data-world-product={productId} data-full-throttle={fullThrottle}>
-                <Collapsible.Trigger render={<Item.Root as="button" interactive className={cn(columns, 'cursor-pointer items-center')} />}>
+                <Collapsible.Trigger render={<Item.Root as="button" interactive className={cn(columns, 'items-center')} />}>
                   <span className={cn('min-w-0', idle)}>
                     {resourceId ? <ResourceToken resourceId={resourceId} named /> : name}
                     {mines.length > 1 && <Text as="span" variant="caption" className="mt-1 block">{mines.length} mines</Text>}
@@ -174,7 +174,7 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
                     {lineLimited && <Text as="span" variant="caption" color="attention">Line limit</Text>}
                     <Text as="span" variant="caption" color={fullThrottle ? 'muted' : 'highlight'}>{fullThrottle ? 'Full throttle' : 'Planned · Demand-balanced'}</Text>
                   </span>
-                  <ChevronRight className="col-start-3 row-start-1 size-4 text-muted-foreground transition-transform in-data-panel-open:rotate-90 motion-reduce:transition-none sm:col-start-7" aria-hidden="true" />
+                  <ChevronRight className="col-start-3 row-start-1 size-4 text-muted-foreground transition-transform in-data-panel-open:rotate-90 sm:col-start-7" aria-hidden="true" />
                 </Collapsible.Trigger>
                 <Collapsible.Panel hiddenUntilFound>
                   <div className="max-w-4xl space-y-md p-3">

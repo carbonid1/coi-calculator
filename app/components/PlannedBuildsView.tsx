@@ -229,8 +229,8 @@ export const PlannedBuildsView: React.FC<Props> = ({
               className="min-w-0 rounded-lg bg-surface-inset inset-shadow-surface"
               data-checklist-module={group.moduleId}
             >
-              <Collapsible.Trigger render={<Item.Root as="button" interactive size="small" className="cursor-pointer" />}>
-                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform in-data-panel-open:rotate-90 motion-reduce:transition-none" />
+              <Collapsible.Trigger render={<Item.Root as="button" interactive size="small" />}>
+                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform in-data-panel-open:rotate-90" />
                 <Text as="span" weight="semibold" truncate className="min-w-0 flex-1">{group.moduleName}</Text>
                 <Text as="span" variant="caption" numeric className="shrink-0">
                   {group.items.length} {group.items.length === 1 ? "item" : "items"}

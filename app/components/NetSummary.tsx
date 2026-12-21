@@ -100,7 +100,7 @@ const SummaryMetric = ({ label, detail, breakdown, children }: {
     </dt>
     <dd className="font-mono text-sm font-semibold tabular-nums text-foreground sm:text-base">
       {breakdown ? <Tooltip.Root>
-        <Tooltip.Trigger render={<span tabIndex={0} className="block w-full cursor-help rounded outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />}>
+        <Tooltip.Trigger render={<span tabIndex={0} className="block w-full cursor-help rounded focus-ring" />}>
           {children}
         </Tooltip.Trigger>
         <Tooltip.Portal>
@@ -311,7 +311,7 @@ export const NetSummary: React.FC<Props> = ({
           <Tooltip label={hasPlannedChanges
             ? "Includes planned buildings and operating changes. Resource flows are calculated per production cycle."
             : "Calculated from the synced configuration. Resource flows are per production cycle."} maxWidth={320}>
-            <span tabIndex={0} className="rounded text-xs text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+            <span tabIndex={0} className="rounded text-xs text-muted-foreground focus-ring">
               {hasPlannedChanges ? "Projected" : "Calculated"} · flows / cycle
             </span>
           </Tooltip>
