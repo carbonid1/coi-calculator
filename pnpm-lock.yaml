@@ -12,8 +12,8 @@ importers:
         specifier: ^1.10.0
         version: 1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       '@carbonid1/design-system':
-        specifier: ^12.2.0
-        version: 12.2.0(@base-ui/react@1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(@shadcn/lint@0.2.5(@typescript-eslint/parser@8.59.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.2))(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(@types/react@19.2.14)(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@24.13.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(postcss@8.5.26)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+        specifier: ^12.2.1
+        version: 12.2.1(@base-ui/react@1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(@shadcn/lint@0.2.5(@typescript-eslint/parser@8.59.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.2))(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(@types/react@19.2.14)(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@24.13.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(postcss@8.5.26)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       lucide-react:
         specifier: ^1.31.0
         version: 1.31.0(react@19.2.5)
@@ -172,8 +172,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@carbonid1/design-system@12.2.0':
-    resolution: {integrity: sha512-UPJXhRTm05qI/BEeBMCmgf0NAyqBJHC7t/jnAmv3p2IcG3iMlhy5rIuOyS2JFzFur46fIjOOrR5kQfiBZpokzg==}
+  '@carbonid1/design-system@12.2.1':
+    resolution: {integrity: sha512-5G/Z+NoCuMlBN7iql2SW2it5FpvEtAVlPfXcRG9qFxY1PeZlntzlrxuxhLEYOsaJbNeCcwvL+4ePTRLeWCKMww==}
     peerDependencies:
       '@base-ui/react': ^1.10.0
       '@shadcn/lint': ^0.2.5
@@ -2775,7 +2775,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.2.14
 
-  '@carbonid1/design-system@12.2.0(@base-ui/react@1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(@shadcn/lint@0.2.5(@typescript-eslint/parser@8.59.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.2))(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(@types/react@19.2.14)(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@24.13.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(postcss@8.5.26)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)':
+  '@carbonid1/design-system@12.2.1(@base-ui/react@1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(@shadcn/lint@0.2.5(@typescript-eslint/parser@8.59.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.2))(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(@types/react@19.2.14)(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@24.13.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(postcss@8.5.26)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)':
     dependencies:
       '@base-ui/react': 1.10.0(@date-fns/tz@1.4.1)(@types/react@19.2.14)(date-fns@4.1.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       '@tailwindcss/postcss': 4.3.3
