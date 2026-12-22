@@ -38,7 +38,7 @@ export const FocusView: React.FC<Props> = ({ calculation, allocations, definitio
       </div>
 
       {!calculation.isAffordable && (
-        <div className="flex items-start gap-sm rounded-lg bg-destructive/10 px-3 py-2">
+        <div className="flex items-start gap-sm rounded-lg bg-destructive-muted px-3 py-2">
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive-foreground" />
           <Text color="destructive">
             Allocation exceeds capacity by

@@ -168,13 +168,13 @@ export const MaintenanceDemandOverview = ({
               return (
                 <Item.Root key={id} surface="inset" size="small" className="flex-col items-stretch">
                   <Text color="muted">{label}</Text>
-                  <dl className="grid grid-cols-[1fr_auto] gap-x-md gap-y-xs text-xs">
-                    <dt className="text-muted-foreground">Synced</dt>
-                    <dd className="font-mono tabular-nums">{format(average.averagePerCycle)}</dd>
-                    <dt className="text-muted-foreground">Planned increase</dt>
-                    <dd className="font-mono tabular-nums">{increase == null ? '—' : `+${format(increase)}`}</dd>
-                    <dt>Projected</dt>
-                    <dd className="font-mono font-semibold tabular-nums">{total == null ? '—' : format(total)}</dd>
+                  <dl className="grid grid-cols-[1fr_auto] gap-x-md gap-y-xs">
+                    <Text as="dt" variant="caption">Synced</Text>
+                    <Text as="dd" variant="caption" color="default" font="mono" numeric>{format(average.averagePerCycle)}</Text>
+                    <Text as="dt" variant="caption">Planned increase</Text>
+                    <Text as="dd" variant="caption" color="default" font="mono" numeric>{increase == null ? '—' : `+${format(increase)}`}</Text>
+                    <Text as="dt" variant="caption" color="default">Projected</Text>
+                    <Text as="dd" variant="caption" color="default" font="mono" weight="semibold" numeric>{total == null ? '—' : format(total)}</Text>
                   </dl>
                 </Item.Root>
               );
@@ -350,9 +350,9 @@ export const ModifiersView: React.FC<Props> = ({
                 <Text variant="overline" className="mb-2">Generation</Text>
                 <dl>
                   {unityBudget.generation.map((item) => (
-                    <div key={item.id} className="flex items-baseline justify-between gap-lg py-1.5 text-sm">
-                      <dt className="text-muted-foreground">{item.name}</dt>
-                      <dd className="font-mono font-semibold tabular-nums text-foreground">+{formatUnity(item.amount)}</dd>
+                    <div key={item.id} className="flex items-baseline justify-between gap-lg py-1.5">
+                      <Text as="dt" color="muted">{item.name}</Text>
+                      <Text as="dd" font="mono" weight="semibold" numeric>+{formatUnity(item.amount)}</Text>
                     </div>
                   ))}
                 </dl>
@@ -361,9 +361,9 @@ export const ModifiersView: React.FC<Props> = ({
                 <Text variant="overline" className="mb-2">Recurring demand</Text>
                 <dl>
                   {unityBudget.consumption.length > 0 ? unityBudget.consumption.map((item) => (
-                    <div key={item.id} className="flex items-baseline justify-between gap-lg py-1.5 text-sm">
-                      <dt className="text-muted-foreground">{item.name}</dt>
-                      <dd className="font-mono font-semibold tabular-nums text-foreground">-{formatUnity(item.amount)}</dd>
+                    <div key={item.id} className="flex items-baseline justify-between gap-lg py-1.5">
+                      <Text as="dt" color="muted">{item.name}</Text>
+                      <Text as="dd" font="mono" weight="semibold" numeric>-{formatUnity(item.amount)}</Text>
                     </div>
                   )) : <Text color="muted">None</Text>}
                 </dl>

@@ -91,9 +91,9 @@ const ReserveCard: React.FC<{
               <Text as="dt" variant="overline">
                 {metric.label}
               </Text>
-              <dd className="font-mono font-semibold tabular-nums text-foreground">
+              <Text as="dd" variant="bodyLg" font="mono" weight="semibold" numeric>
                 {metric.value}
-              </dd>
+              </Text>
             </Item.Root>
           ))}
         </dl>

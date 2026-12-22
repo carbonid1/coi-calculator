@@ -34,15 +34,14 @@ const stateTone = (state: string) => {
 const columns = 'grid grid-cols-[minmax(0,1fr)_5rem_1rem] gap-x-md gap-y-xs sm:grid-cols-[minmax(0,1.3fr)_6rem_6rem_7rem_6rem_8rem_1rem]'
 const Field = ({ label, children }: { label: ReactNode; children: ReactNode }) => (
   <div className="grid min-h-7 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-lg">
-    <dt className="min-w-0 text-xs text-muted-foreground">{label}</dt>
-    <dd className="min-w-0 text-right font-mono text-xs tabular-nums">{children}</dd>
+    <Text as="dt" variant="caption" className="min-w-0">{label}</Text>
+    <Text as="dd" variant="caption" color="default" font="mono" numeric align="end" className="min-w-0">{children}</Text>
   </div>
 )
 const Level = ({ mine }: { mine: SyncedWorldMine }) => (
   <Tooltip label={`${mine.name} · level ${mine.level} / ${mine.maxLevel} · ${mine.productionStep} production shifts`}>
-    <span tabIndex={0} className={cn('rounded text-xs tabular-nums focus-ring',
-      mine.level === mine.maxLevel ? 'text-success-foreground' : 'text-muted-foreground')}>
-      {mine.level}/{mine.maxLevel}
+    <span tabIndex={0} className="rounded focus-ring">
+      <Text as="span" variant="caption" numeric color={mine.level === mine.maxLevel ? 'success' : 'muted'}>{mine.level}/{mine.maxLevel}</Text>
     </span>
   </Tooltip>
 )
@@ -156,21 +155,21 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
             const state = groupState(mines, routes, active, shipping)
             const PausedIcon = state === 'Paused' || state === 'Mine paused' ? CirclePause : Ship
             const Icon = state === 'Running' ? Check : PausedIcon
-            const idle = !active && !shipping && 'text-muted-foreground'
+            const idle = !active && !shipping
 
             return (
               <Collapsible.Root key={productId} render={<Card.Root />} data-world-product={productId} data-full-throttle={fullThrottle}>
                 <Collapsible.Trigger render={<Item.Root as="button" interactive className={cn(columns, 'items-center')} />}>
-                  <span className={cn('min-w-0', idle)}>
+                  <span className={cn('min-w-0', idle && 'text-muted-foreground')}>
                     {resourceId ? <ResourceToken resourceId={resourceId} named /> : name}
                     {mines.length > 1 && <Text as="span" variant="caption" className="mt-1 block">{mines.length} mines</Text>}
                   </span>
-                  <span className={cn('hidden text-right font-mono text-sm tabular-nums sm:block', idle)}>{format(resourceId ? result.production[resourceId] ?? 0 : 0)}</span>
-                  <span className={cn('text-right font-mono text-sm tabular-nums', idle)}>{resourceId ? format(result.supplies[resourceId] ?? 0) : '—'}<Text as="span" variant="caption" font="sans" className="block sm:hidden">/ month</Text></span>
-                  <span className={cn('hidden text-right font-mono text-xs tabular-nums sm:block', idle)}>{deposit}</span>
-                  <span className={cn('col-start-2 row-start-2 text-right text-xs tabular-nums sm:col-start-auto sm:row-start-auto', idle)}>{format(unity)}<Text as="span" variant="caption" className="block">{workers} workers{sharedActive && <span className="block">+ shared shipping</span>}</Text></span>
-                  <span className="col-start-1 row-start-2 flex flex-col text-xs sm:col-start-auto sm:row-start-auto">
-                    <span className={cn('inline-flex items-center gap-xs', stateTone(state))}><Icon className="size-4 shrink-0" aria-hidden="true" />{state}</span>
+                  <Text as="span" font="mono" numeric align="end" color={idle ? 'muted' : undefined} className="hidden sm:block">{format(resourceId ? result.production[resourceId] ?? 0 : 0)}</Text>
+                  <Text as="span" font="mono" numeric align="end" color={idle ? 'muted' : undefined}>{resourceId ? format(result.supplies[resourceId] ?? 0) : '—'}<Text as="span" variant="caption" font="sans" className="block sm:hidden">/ month</Text></Text>
+                  <Text as="span" variant="caption" color={idle ? 'muted' : 'default'} font="mono" numeric align="end" className="hidden sm:block">{deposit}</Text>
+                  <Text as="span" variant="caption" color={idle ? 'muted' : 'default'} numeric align="end" className="col-start-2 row-start-2 sm:col-start-auto sm:row-start-auto">{format(unity)}<Text as="span" variant="caption" className="block">{workers} workers{sharedActive && <span className="block">+ shared shipping</span>}</Text></Text>
+                  <span className="col-start-1 row-start-2 flex flex-col sm:col-start-auto sm:row-start-auto">
+                    <span className={cn('inline-flex items-center gap-xs text-xs', stateTone(state))}><Icon className="size-4 shrink-0" aria-hidden="true" />{state}</span>
                     {lineLimited && <Text as="span" variant="caption" color="attention">Line limit</Text>}
                     <Text as="span" variant="caption" color={fullThrottle ? 'muted' : 'highlight'}>{fullThrottle ? 'Full throttle' : 'Planned · Demand-balanced'}</Text>
                   </span>
@@ -178,15 +177,15 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
                 </Collapsible.Trigger>
                 <Collapsible.Panel hiddenUntilFound>
                   <div className="max-w-4xl space-y-md p-3">
-                    <div className="flex flex-wrap items-center gap-x-xl gap-y-sm text-xs">
+                    <div className="flex flex-wrap items-center gap-x-xl gap-y-sm">
                       <Tooltip label="Forecast continuous production and shipping at the current enabled capacity." maxWidth={320}>
-                        <label className="inline-flex cursor-pointer items-center gap-sm">Full throttle<Switch.Root aria-label="Full throttle" checked={fullThrottle} disabled={!onFullThrottleChange} onCheckedChange={enabled => onFullThrottleChange?.(productId, enabled)}><Switch.Thumb /></Switch.Root></label>
+                        <label className="inline-flex cursor-pointer items-center gap-sm"><Text as="span" variant="caption" color="default">Full throttle</Text><Switch.Root aria-label="Full throttle" checked={fullThrottle} disabled={!onFullThrottleChange} onCheckedChange={enabled => onFullThrottleChange?.(productId, enabled)}><Switch.Thumb /></Switch.Root></label>
                       </Tooltip>
                       <Text as="span" variant="caption">{fullThrottle ? 'Synced' : 'Planned · Demand-balanced'}</Text>
                     </div>
-                    <div className="space-y-xs text-xs">
+                    <div className="space-y-xs">
                       {mines.map(mine => <Item.Root key={mine.entityId} surface="inset" size="small" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-xl gap-y-xs sm:grid-cols-[minmax(0,1fr)_5rem_8rem_9rem]">
-                        <span>{mine.name}<Text as="span" variant="caption" className="ml-2">{mineState(mine)}</Text></span>
+                        <Text as="span" variant="caption" color="default">{mine.name}<Text as="span" variant="caption" className="ml-2">{mineState(mine)}</Text></Text>
                         <Level mine={mine} />
                         <Text as="span" variant="caption" numeric>{mine.depositQuantity === null ? '∞ deposit' : `${format(mine.depositQuantity)} left`}</Text>
                         <Text as="span" variant="caption" numeric align="end">{format(mine.bufferQuantity)} / {format(mine.bufferCapacity)} offshore</Text>

@@ -94,9 +94,9 @@ const SummaryMetric = ({ label, detail, breakdown, children }: {
   children: ReactNode;
 }) => (
   <Item.Root data-summary-metric={label} surface="inset" size="small" className="flex-col items-stretch gap-xs">
-    <dt className="flex min-h-9 flex-wrap items-baseline gap-x-sm text-sm font-medium text-foreground sm:min-h-0">
-      {label}
-      {detail && <Text as="span" variant="caption" weight="regular">{detail}</Text>}
+    <dt className="flex min-h-9 flex-wrap items-baseline gap-x-sm sm:min-h-0">
+      <Text as="span" variant="label">{label}</Text>
+      {detail && <Text as="span" variant="caption">{detail}</Text>}
     </dt>
     <dd className="font-mono text-sm font-semibold tabular-nums text-foreground sm:text-base">
       {breakdown ? <Tooltip.Root>
@@ -311,8 +311,8 @@ export const NetSummary: React.FC<Props> = ({
           <Tooltip label={hasPlannedChanges
             ? "Includes planned buildings and operating changes. Resource flows are calculated per production cycle."
             : "Calculated from the synced configuration. Resource flows are per production cycle."} maxWidth={320}>
-            <span tabIndex={0} className="rounded text-xs text-muted-foreground focus-ring">
-              {hasPlannedChanges ? "Projected" : "Calculated"} · flows / cycle
+            <span tabIndex={0} className="rounded focus-ring">
+              <Text as="span" variant="caption">{hasPlannedChanges ? "Projected" : "Calculated"} · flows / cycle</Text>
             </span>
           </Tooltip>
         </div>
@@ -324,9 +324,9 @@ export const NetSummary: React.FC<Props> = ({
                 breakdown={powerBreakdown}>
                 {powerMarginMw == null ? formatPower(consumptionMw) : `${formatPower(Math.abs(powerMarginMw))} ${powerStatus}`}
                 {powerMarginMw != null && powerProjection && syncedElectricity ? (
-                  <span className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-md gap-y-xs font-sans text-xs font-normal text-muted-foreground">
-                    <span>Capacity now</span><Text as="span" variant="caption" font="mono" numeric align="end">{formatPower(syncedElectricity.generationCapacityMw)}</Text>
-                    <span>Required</span><Text as="span" variant="caption" font="mono" numeric align="end">{formatPower(powerProjection.capacityTargetMw)}</Text>
+                  <span className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-md gap-y-xs">
+                    <Text as="span" variant="caption" font="sans" weight="regular">Capacity now</Text><Text as="span" variant="caption" font="mono" weight="regular" numeric align="end">{formatPower(syncedElectricity.generationCapacityMw)}</Text>
+                    <Text as="span" variant="caption" font="sans" weight="regular">Required</Text><Text as="span" variant="caption" font="mono" weight="regular" numeric align="end">{formatPower(powerProjection.capacityTargetMw)}</Text>
                   </span>
                 ) : <Text as="span" variant="caption" font="sans" weight="regular" className="mt-1 block">Measured load unavailable</Text>}
               </SummaryMetric>

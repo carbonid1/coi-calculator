@@ -68,9 +68,9 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
         aria-expanded={expanded} aria-controls={contentId} onClick={() => setExpanded(value => !value)}>
         <span className="flex flex-wrap items-center gap-x-md gap-y-xs">
           Resource balance
-          <span className="text-xs font-normal text-muted-foreground">
+          <Text as="span" variant="caption" weight="regular">
             {groups.map(group => `${group.rows.length} ${group.label.toLowerCase()}`).join(" · ")}
-          </span>
+          </Text>
         </span>
         <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${expanded ? "rotate-180" : ""}`} />
       </Button>
@@ -88,7 +88,7 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
                   : `Planned ${inbound ? "import" : "export"}: ${format(requested)} / cycle.${delivery} Net balance: ${format(net)} / cycle.`;
 
                 return (
-                <div key={resourceId} data-resource-id={resourceId} className="flex min-w-0 items-baseline justify-between gap-md px-1 py-1 text-sm">
+                <div key={resourceId} data-resource-id={resourceId} className="flex min-w-0 items-baseline justify-between gap-md px-1 py-1">
                   <span className="min-w-0">
                     <Text as="span">{resources[resourceId].name}</Text>
                     {routes.map(route => {
@@ -108,8 +108,8 @@ export const ModuleBalance = ({ flows, moduleId, transfers, requestedImports, re
                     })}
                   </span>
                   <Tooltip label={`${detail}${notes[resourceId] ? ` ${notes[resourceId]}` : ""}`} maxWidth={320}>
-                    <span tabIndex={0} data-source={requested != null ? "planned" : undefined} className={`shrink-0 rounded font-mono tabular-nums focus-ring ${requested != null ? "text-highlight-foreground" : "text-foreground"}`}>
-                      {format(quantity)}
+                    <span tabIndex={0} data-source={requested != null ? "planned" : undefined} className="shrink-0 rounded focus-ring">
+                      <Text as="span" font="mono" numeric color={requested != null ? "highlight" : "default"}>{format(quantity)}</Text>
                     </span>
                   </Tooltip>
                 </div>

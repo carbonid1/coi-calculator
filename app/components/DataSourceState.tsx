@@ -3,10 +3,7 @@ import { Badge, cn } from "@carbonid1/design-system";
 import { type ValueSource } from "../data-source";
 
 const dataSourceSurfaceClassNames: Record<ValueSource, string> = {
-  synced: cn(
-    "border-success/40",
-    "bg-[color-mix(in_oklab,var(--card)_94%,var(--success))]",
-  ),
+  synced: "border-success-border bg-success-muted",
   planned: cn(
     "border-dashed border-highlight",
     "bg-[color-mix(in_oklab,var(--card)_82%,var(--highlight))] shadow-none",

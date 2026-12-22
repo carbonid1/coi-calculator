@@ -33,16 +33,16 @@ const SourceDetails = ({ source, number, snapshot }: { source: WaterSource; numb
         {source.areas.length > 0 && <Text as="span" color="muted" weight="regular"> · {source.areas.join(' · ')}</Text>}
       </Text>
       {forecast && (
-        <dl className="grid gap-md text-sm sm:grid-cols-3" aria-live="polite">
-          <div><dt className="text-xs text-muted-foreground"><Tooltip maxWidth={320} label={`Steady draw ${format(source.projectedWithdrawalPerCycle)} / cycle · pump capacity ${format(source.projectedPumps * snapshot.groundwater.pumpCapacityPerCycle)} · sustainable output ${format(source.sustainableOutputPerCycle)} Water / cycle. ${source.dailyWithdrawal ? 'Current farm rotations for 1Y; steady draw afterward. ' : ''}${source.buffer ? `${format(source.buffer.quantity)} Water in connected tanks and pipes. Pipe throughput excluded.` : 'Pipe delivery and tank buffers excluded.'}`}>
+        <dl className="grid gap-md sm:grid-cols-3" aria-live="polite">
+          <div><Text as="dt" variant="caption"><Tooltip maxWidth={320} label={`Steady draw ${format(source.projectedWithdrawalPerCycle)} / cycle · pump capacity ${format(source.projectedPumps * snapshot.groundwater.pumpCapacityPerCycle)} · sustainable output ${format(source.sustainableOutputPerCycle)} Water / cycle. ${source.dailyWithdrawal ? 'Current farm rotations for 1Y; steady draw afterward. ' : ''}${source.buffer ? `${format(source.buffer.quantity)} Water in connected tanks and pipes. Pipe throughput excluded.` : 'Pipe delivery and tank buffers excluded.'}`}>
             <span tabIndex={0} aria-label="First shortfall estimate">First shortfall · estimate</span>
-          </Tooltip></dt>
-            <dd className="font-mono">{forecast.firstShortfallCycle === null ? 'None · 100Y'
-              : formatInGameDuration(forecast.firstShortfallCycle)}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Min reserve · 100Y</dt>
-            <dd className="font-mono">{format(forecast.minimumReserve)} Water</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Shortfall · 1Y</dt>
-            <dd className="font-mono">{format(forecast.firstYearShortfallQuantity)} Water</dd></div>
+          </Tooltip></Text>
+            <Text as="dd" font="mono">{forecast.firstShortfallCycle === null ? 'None · 100Y'
+              : formatInGameDuration(forecast.firstShortfallCycle)}</Text></div>
+          <div><Text as="dt" variant="caption">Min reserve · 100Y</Text>
+            <Text as="dd" font="mono">{format(forecast.minimumReserve)} Water</Text></div>
+          <div><Text as="dt" variant="caption">Shortfall · 1Y</Text>
+            <Text as="dd" font="mono">{format(forecast.firstYearShortfallQuantity)} Water</Text></div>
         </dl>
       )}
       {source.projectedWithdrawalPerCycle > 0 && !forecast && <Text color="muted">Forecast unavailable · weather override</Text>}
@@ -139,20 +139,20 @@ const CurrentWaterPlanningView = ({ snapshot, sourceResults, waterFlow, rainwate
             <span tabIndex={0}>Year {date.year} · {date.month}/{date.day}</span>
           </Tooltip></Card.Description>
         </Card.Header>
-        <dl className="grid grid-cols-2 gap-md text-sm lg:grid-cols-4">
-          <div><dt className="text-xs text-muted-foreground">Supply / demand per cycle</dt>
-            <dd className="font-mono">{format(waterFlow?.produced ?? 0)} / {format(waterFlow?.consumed ?? 0)}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Next rain</dt>
-            <dd className="font-mono">{nextRain}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Harvester / cycle · 1Y</dt>
-            <dd className="font-mono"><Tooltip maxWidth={320} label="Next in-game year, per Rainwater harvester, including Rainwater Yield research. Before storage overflow and delivery limits.">
+        <dl className="grid grid-cols-2 gap-md lg:grid-cols-4">
+          <div><Text as="dt" variant="caption">Supply / demand per cycle</Text>
+            <Text as="dd" font="mono">{format(waterFlow?.produced ?? 0)} / {format(waterFlow?.consumed ?? 0)}</Text></div>
+          <div><Text as="dt" variant="caption">Next rain</Text>
+            <Text as="dd" font="mono">{nextRain}</Text></div>
+          <div><Text as="dt" variant="caption">Harvester / cycle · 1Y</Text>
+            <Text as="dd" font="mono"><Tooltip maxWidth={320} label="Next in-game year, per Rainwater harvester, including Rainwater Yield research. Before storage overflow and delivery limits.">
               <span tabIndex={0}>{format(rainwater.nextYearPerCycle)} Water</span>
-            </Tooltip></dd></div>
-          <div><dt className="text-xs text-muted-foreground">Longest dry spell · 100Y</dt>
-            <dd className="font-mono">{formatInGameDuration(climate.longestDryCycles)}</dd></div>
+            </Tooltip></Text></div>
+          <div><Text as="dt" variant="caption">Longest dry spell · 100Y</Text>
+            <Text as="dd" font="mono">{formatInGameDuration(climate.longestDryCycles)}</Text></div>
         </dl>
         <div aria-label="Weather over the next in-game year" className="space-y-xs">
-          <div className="text-xs text-muted-foreground">Next year</div>
+          <Text variant="caption">Next year</Text>
           <div className="grid grid-cols-12 gap-xs">
             {climate.cycles.map((cycle, index) => (
               <Tooltip key={index} label={`Month ${index + 1}: rain ${format(cycle.rainIntensityPercent)}%, sunlight ${format(cycle.sunIntensityPercent)}%`}>
@@ -173,10 +173,10 @@ const CurrentWaterPlanningView = ({ snapshot, sourceResults, waterFlow, rainwate
           </div>
           {snapshot.weather.hasOverride && <Text variant="caption">Forecast excludes weather override.</Text>}
         </div>
-        <div className="flex flex-wrap justify-between gap-sm text-xs text-muted-foreground">
+        <div className="flex flex-wrap justify-between gap-sm">
           <Text as="h3" variant="caption" color="default" weight="semibold">Aquifers · {sources.length} · {unused.length} unused</Text>
           <Tooltip maxWidth={320} label="Aquifers without built pumps. Physical source ceiling with enough pumps; excluded from factory supply until assigned and connected.">
-            <span tabIndex={0}>Untapped {format(unused.reduce((sum, row) => sum + row.sustainableCeilingPerCycle, 0))} / cycle</span>
+            <Text as="span" variant="caption" tabIndex={0}>Untapped {format(unused.reduce((sum, row) => sum + row.sustainableCeilingPerCycle, 0))} / cycle</Text>
           </Tooltip>
         </div>
         {sources.length > 0 ? <>

@@ -148,7 +148,7 @@ export const ResourceSupplyView = ({
                 }}
               />
             )}
-            {priority === 'local-first' && <div className="text-highlight-foreground">Planned</div>}
+            {priority === 'local-first' && <Text as="div" variant="caption" color="highlight">Planned</Text>}
             {factoryAccess && <div>{row.boundary ? 'Local first · factory pool' : 'Factory pool'}</div>}
             {factoryDemand > 0.001 && <div>Needs {formatQuantity(factoryDemand)} from factory</div>}
             {row.incoming.map(transfer => (

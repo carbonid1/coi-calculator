@@ -37,16 +37,16 @@ export const LiveAreaStatus: React.FC<Props> = ({ state }) => {
       </div>
 
       {state.issues.length > 0 && (
-        <div className="rounded-lg border border-attention/40 bg-attention/10 p-3">
+        <div className="rounded-lg border border-attention-border bg-attention-muted p-3">
           <div className="flex items-center gap-sm text-sm font-medium text-attention-foreground">
             <CircleAlert aria-hidden="true" className="size-4" />
             Needs game configuration
           </div>
-          <ul className="mt-1 space-y-xs text-sm text-muted-foreground">
+          <ul className="mt-1 space-y-xs">
             {state.issues.map(issue => (
-              <li key={issue.id}>
+              <Text as="li" key={issue.id} color="muted">
                 {issue.count > 1 ? `${issue.count}× ` : ''}{issue.building}: {issue.message}
-              </li>
+              </Text>
             ))}
           </ul>
         </div>

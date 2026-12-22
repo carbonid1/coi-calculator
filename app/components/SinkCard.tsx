@@ -95,25 +95,25 @@ export const SinkCard: React.FC<Props> = ({
 
       {groundwaterConstraint && (
         <dl className="mt-2 space-y-xs rounded-lg bg-surface-inset px-2 py-1.5 inset-shadow-surface">
-          <div className="flex items-baseline justify-between gap-sm text-xs">
-            <dt className="text-muted-foreground">
+          <div className="flex items-baseline justify-between gap-sm">
+            <Text as="dt" variant="caption">
               Synced {groundwaterConstraint.aquiferCount === 1 ? "aquifer" : "aquifers"} reserve
-            </dt>
-            <dd className="shrink-0 font-mono text-foreground">
+            </Text>
+            <Text as="dd" variant="caption" color="default" font="mono" className="shrink-0">
               {formatQuantity(groundwaterConstraint.currentReserve)} / {formatQuantity(groundwaterConstraint.reserveCapacity)}
-            </dd>
+            </Text>
           </div>
-          <div className="flex items-baseline justify-between gap-sm text-xs">
-            <dt className="text-muted-foreground">Aquifer ceiling</dt>
-            <dd className="shrink-0 font-mono text-foreground">
+          <div className="flex items-baseline justify-between gap-sm">
+            <Text as="dt" variant="caption">Aquifer ceiling</Text>
+            <Text as="dd" variant="caption" color="default" font="mono" className="shrink-0">
               {formatQuantity(groundwaterConstraint.aquiferSustainableCeilingPerCycle)} Water / cycle
-            </dd>
+            </Text>
           </div>
-          <div className="flex items-baseline justify-between gap-sm text-xs text-muted-foreground">
-            <dt>Active pump ceiling</dt>
-            <dd className="shrink-0 font-mono">
+          <div className="flex items-baseline justify-between gap-sm">
+            <Text as="dt" variant="caption">Active pump ceiling</Text>
+            <Text as="dd" variant="caption" font="mono" className="shrink-0">
               {formatQuantity(groundwaterConstraint.pumpCapacityPerCycle)} Water / cycle
-            </dd>
+            </Text>
           </div>
         </dl>
       )}

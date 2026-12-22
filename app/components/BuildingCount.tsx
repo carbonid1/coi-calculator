@@ -72,15 +72,15 @@ export const BuildingCount: React.FC<Props> = ({
           : "Average load / active buildings. Paused buildings are shown separately."}
         maxWidth={280}
       >
-        <span className="inline-flex gap-xs text-sm font-medium text-foreground">
+        <span className="inline-flex gap-xs">
           <Text as="span" variant="label" color="muted">
             {animalPopulation ? "Chickens" : "Load"}
           </Text>
-          <span className="font-mono">
+          <Text as="span" variant="label" font="mono">
             {animalPopulation
               ? `${formatCount(animalPopulation.current)} / ${formatCount(animalPopulation.capacity)}`
               : `${formatBuildingLoad(load)} / ${formatCount(active)}`}
-          </span>
+          </Text>
         </span>
       </Tooltip>
       <div className="flex justify-end">

@@ -23,8 +23,8 @@ export const ProductInventorySummary = ({ resourceId }: { resourceId: ResourceId
       <dl className="grid gap-md sm:grid-cols-3">
         {values.map(([name, quantity]) => (
           <div key={name}>
-            <dt className="text-xs text-muted-foreground">{name}</dt>
-            <dd className="font-mono text-sm tabular-nums">{quantity.toLocaleString('en-US', { maximumFractionDigits: 2 })}</dd>
+            <Text as="dt" variant="caption">{name}</Text>
+            <Text as="dd" font="mono" numeric>{quantity.toLocaleString('en-US', { maximumFractionDigits: 2 })}</Text>
           </div>
         ))}
       </dl>

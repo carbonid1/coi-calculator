@@ -1,4 +1,4 @@
-import { Button, ProgressRing } from '@carbonid1/design-system'
+import { Button, ProgressRing, Text } from '@carbonid1/design-system'
 
 interface Props {
   failed: boolean
@@ -17,15 +17,15 @@ const getLabel = (failed: boolean, hasSnapshot: boolean) => {
 export const FactoryStartup = ({ failed, hasSnapshot, onRetry }: Props) => {
   return (
   <div className="flex min-h-[60svh] items-center justify-center">
-    <div className="flex flex-col items-center gap-md text-sm text-muted-foreground">
+    <div className="flex flex-col items-center gap-md">
       {hasSnapshot && !failed && (
         <div className="size-5">
           <ProgressRing progress={null} label="Calculating plan" />
         </div>
       )}
-      <p role="status">
+      <Text role="status" color="muted">
         {getLabel(failed, hasSnapshot)}
-      </p>
+      </Text>
       {failed && <Button variant="ghost" onClick={onRetry}>Retry</Button>}
     </div>
   </div>

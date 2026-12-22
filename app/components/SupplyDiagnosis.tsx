@@ -76,11 +76,11 @@ const ResourceLink = ({ target, onInspect, getScopeName }: InspectionProps & { t
   )
 }
 const RecipePriorities = ({ notes }: { notes: RecipePriorityNote[] }) => (
-  <ul className="flex flex-wrap gap-x-md gap-y-xs text-xs text-muted-foreground" aria-label="Calculator recipe priorities">
+  <ul className="flex flex-wrap gap-x-md gap-y-xs" aria-label="Calculator recipe priorities">
     {notes.map(note => (
-      <li key={note.label}>
+      <Text as="li" key={note.label} variant="caption">
         {note.detail ? <Tooltip label={note.detail}><span tabIndex={0}>{note.label}</span></Tooltip> : note.label}
-      </li>
+      </Text>
     ))}
   </ul>
 )
@@ -121,7 +121,7 @@ const SupplyRecipe = ({ producer, inspector, showPriorities, ...inspection }: In
       {traces.length > 0 ? (
         <ul className="space-y-xs" aria-label={`${producer.recipeName} blockers`}>
           {traces.map(trace => (
-            <li key={trace.path.map(supplyTargetKey).join('/')} className="flex flex-wrap items-center gap-x-sm text-xs">
+            <li key={trace.path.map(supplyTargetKey).join('/')} className="flex flex-wrap items-center gap-x-sm">
               {trace.path.map((next, index) => (
                 <span key={`${supplyTargetKey(next)}:${index}`} className="inline-flex items-center gap-sm">
                   {index > 0 && <Text as="span" variant="caption" aria-hidden="true">→</Text>}
@@ -147,7 +147,7 @@ const ContractFlow = ({ contract, amount, label }: { contract: ContractSupplyRow
 
   return (
     <li className="px-3 py-2">
-      <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md text-sm">
+      <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md">
         <Text as="span" className="flex min-w-0 items-center">
           <RecipeLabel recipe={{ name: contract.contractName,
             inputs: contract.exports.map(value => value.resourceId),
@@ -156,8 +156,8 @@ const ContractFlow = ({ contract, amount, label }: { contract: ContractSupplyRow
         </Text>
         <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(amount)}</Text>
       </div>
-      <div className="flex flex-wrap items-baseline gap-x-md text-xs text-muted-foreground">
-        <span>{label}</span>
+      <div className="flex flex-wrap items-baseline gap-x-md">
+        <Text as="span" variant="caption">{label}</Text>
         <Button variant="subtle" size="small"
           aria-label={`${expanded ? 'Hide' : 'Show'} ${contract.contractName} ${label.toLowerCase()} details`}
           aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpanded(value => !value)}>
@@ -174,7 +174,7 @@ const ContractFlow = ({ contract, amount, label }: { contract: ContractSupplyRow
           {details.flatMap(detail => detail.values.filter(value => value.quantity > 0.001).map(value => (
             <div key={`${detail.label}:${value.resourceId}`} className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md">
               <dt className="flex flex-wrap items-center gap-sm text-muted-foreground">{detail.label} <ResourceToken resourceId={value.resourceId} /></dt>
-              <dd className="text-right font-mono tabular-nums whitespace-nowrap text-foreground">{quantity(value.quantity)}</dd>
+              <Text as="dd" variant="caption" color="default" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(value.quantity)}</Text>
             </div>
           )))}
         </dl>
@@ -199,7 +199,7 @@ const SupplyModule = ({ group, inspector, showPriorities, ...inspection }: Inspe
 
   return (
     <article className="space-y-sm rounded-lg bg-surface-inset p-3 inset-shadow-surface" aria-label={`${group.name} supply`}>
-      <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md text-sm">
+      <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md">
         <Button variant="link" size="small" className="-ml-2.5 h-auto justify-start text-left whitespace-normal"
           aria-label={`Inspect ${resources[group.target.resourceId].name} in ${group.name}`} onClick={() => inspection.onInspect(group.target)}>
           {group.name}
@@ -224,8 +224,8 @@ const SupplyModule = ({ group, inspector, showPriorities, ...inspection }: Inspe
         </Button>
       )}
       {group.supplies.map(supply => (
-        <div key={supply.name} className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md py-2 text-sm text-foreground">
-          <span>{supply.name}</span><Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(supply.quantity)}</Text>
+        <div key={supply.name} className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md py-2">
+          <Text as="span">{supply.name}</Text><Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(supply.quantity)}</Text>
         </div>
       ))}
     </article>
@@ -241,7 +241,7 @@ const ModuleDemand = ({ target, uses, showPriorities, ...inspection }: Inspectio
 
   return (
     <article className="space-y-sm rounded-lg bg-surface-inset p-3 inset-shadow-surface" aria-label={`${moduleName} demand`}>
-      <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md text-sm">
+      <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md">
         <Button variant="link" size="small" className="-ml-2.5 h-auto justify-start text-left whitespace-normal"
           aria-label={`Inspect ${resources[target.resourceId].name} in ${moduleName}`} onClick={() => inspection.onInspect(target)}>
           {moduleName}
@@ -250,7 +250,7 @@ const ModuleDemand = ({ target, uses, showPriorities, ...inspection }: Inspectio
       </div>
       <ul className="space-y-xs">
         {visible.map(use => (
-          <li key={use.key} className="space-y-xs py-2 text-sm">
+          <li key={use.key} className="space-y-xs py-2">
             <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-md">
               <Text as="span" className="flex min-w-0 items-center">{use.recipe
                 ? <SupplyRecipeLabel recipe={use.recipe} inputTargets={use.inputTargets ?? []} onInspect={inspection.onInspect} />
@@ -350,8 +350,8 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
       <dl className="grid grid-cols-3 gap-md rounded-lg bg-surface-inset p-3 inset-shadow-surface">
         {[[target.moduleId ? 'Local supply' : 'Supply', flow.produced], ['Demand', flow.consumed], [balanceLabel, Math.abs(flow.net)]].map(([label, value]) => (
           <div key={label} className="space-y-xs">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="font-mono text-lg tabular-nums text-foreground">{quantity(Number(value))}</dd>
+            <Text as="dt" variant="caption">{label}</Text>
+            <Text as="dd" variant="heading" weight="regular" font="mono" numeric>{quantity(Number(value))}</Text>
           </div>
         ))}
       </dl>
@@ -374,7 +374,7 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
             <ul className="space-y-xs">
               {imports.map(({ contract, amount }) => <ContractFlow key={contract.contractId} contract={contract} amount={amount} label="Contract import" />)}
               {deliveries.map(delivery => (
-                <li key={delivery.id} className="px-3 py-2 text-sm">
+                <li key={delivery.id} className="px-3 py-2">
                   <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md">
                     <ResourceLink target={{ resourceId: delivery.resourceId, moduleId: delivery.sourceModuleId }} {...inspection} />
                     <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(delivery.quantity)}</Text>
@@ -387,8 +387,8 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
             </ul>
           )}
           {otherSupply > 0.001 && (
-            <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md px-3 py-2 text-sm text-foreground">
-              <span>Other supply</span><Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(otherSupply)}</Text>
+            <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md px-3 py-2">
+              <Text as="span">Other supply</Text><Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(otherSupply)}</Text>
             </div>
           )}
           {supplyModules.size === 0 && imports.length === 0 && deliveries.length === 0 && otherSupply <= 0.001 && (
@@ -405,7 +405,7 @@ export const SupplyDiagnosis = ({ inspector, target, contracts = [], deliveries 
               const contract = use.contractId ? contracts.find(contract => contract.contractId === use.contractId) : undefined
 
               return contract ? <ContractFlow key={use.key} contract={contract} amount={use.quantity} label={use.moduleName ?? 'Contract export'} /> : (
-                <li key={use.key} className="px-3 py-2 text-sm">
+                <li key={use.key} className="px-3 py-2">
                   <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-baseline gap-md">
                     <Text as="span" className="min-w-0">{use.name}</Text>
                     <Text as="span" font="mono" numeric align="end" className="whitespace-nowrap">{quantity(use.quantity)}</Text>

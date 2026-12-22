@@ -75,7 +75,7 @@ export const MinesView: React.FC<Props> = ({
                       operatingMode="balanced"
                       inactive={quantity <= 0.001}
                     >
-                      <div className="flex items-center justify-between gap-lg text-sm">
+                      <div className="flex items-center justify-between gap-lg">
                         <Text as="h3" variant="label" weight="semibold">
                           {title}
                         </Text>
@@ -137,7 +137,7 @@ export const MinesView: React.FC<Props> = ({
                     operatingMode="balanced"
                     inactive={quantity <= 0.001}
                   >
-                    <div className="flex items-center justify-between gap-lg text-sm">
+                    <div className="flex items-center justify-between gap-lg">
                       <Text as="h3" variant="label" weight="semibold">
                         {input ? resources[input.resourceId].name : result.recipe.building}
                       </Text>

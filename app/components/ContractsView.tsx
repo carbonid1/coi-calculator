@@ -70,8 +70,8 @@ const ContractState: React.FC<{ routes: readonly ContractRoute[]; fullThrottle?:
   const { Icon, className: stateClassName } = stateDefinitions[state]
 
   return (
-    <span className={cn('flex flex-col items-start text-xs', className)}>
-      <span className={cn('inline-flex items-center gap-xs', planned ? 'text-foreground' : stateClassName)}>
+    <span className={cn('flex flex-col items-start', className)}>
+      <span className={cn('inline-flex items-center gap-xs text-xs', planned ? 'text-foreground' : stateClassName)}>
         <Icon className="size-4 shrink-0" aria-hidden="true" />
         {state}
       </span>
@@ -99,8 +99,8 @@ const ContractTerms: React.FC<{ contract: Contract }> = ({ contract }) => {
 
 const DataRow: React.FC<{ label: React.ReactNode; value: React.ReactNode }> = ({ label, value }) => (
   <div className="grid min-h-7 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-lg">
-    <dt className="min-w-0 text-xs text-muted-foreground">{label}</dt>
-    <dd className="min-w-0 text-right font-mono text-xs tabular-nums text-foreground">{value}</dd>
+    <Text as="dt" variant="caption" className="min-w-0">{label}</Text>
+    <Text as="dd" variant="caption" color="default" font="mono" numeric align="end" className="min-w-0">{value}</Text>
   </div>
 )
 
@@ -215,10 +215,10 @@ const ActiveContractRow: React.FC<{
           <ResourceToken resourceId={importedResource.id} named layout="stacked" amount={formatQuantity(imported)} />
           <span className="sr-only">imported per month</span>
         </span>
-        <span className="col-span-2 col-start-3 row-start-2 text-right text-xs tabular-nums sm:col-span-1 sm:col-start-4 sm:row-start-1">
+        <Text as="span" variant="caption" color="default" numeric align="end" className="col-span-2 col-start-3 row-start-2 sm:col-span-1 sm:col-start-4 sm:row-start-1">
           <span>{formatQuantity(unity)}<span className="sm:sr-only"> Unity<span className="sr-only"> per month</span></span></span>
           <Text as="span" variant="caption" className="block">{workers.toLocaleString()} workers</Text>
-        </span>
+        </Text>
         <ContractState routes={contract.routes} fullThrottle={contract.fullThrottle} lineLimited={lineLimited} className="col-span-2 col-start-1 row-start-2 sm:col-span-1 sm:col-start-5 sm:row-start-1" />
         <ChevronRight className="col-start-4 row-start-1 size-4 text-muted-foreground transition-transform in-data-panel-open:rotate-90 sm:col-start-6" aria-hidden="true" />
       </Collapsible.Trigger>
@@ -226,8 +226,8 @@ const ActiveContractRow: React.FC<{
         <div className="max-w-4xl space-y-md p-3">
           <div className="flex flex-wrap items-center gap-x-xl gap-y-sm">
             <Tooltip label="Calculate continuous shipping at route capacity, including export, fuel and Unity costs." maxWidth={320}>
-              <label className="inline-flex cursor-pointer items-center gap-sm text-xs text-foreground">
-                Full throttle
+              <label className="inline-flex cursor-pointer items-center gap-sm">
+                <Text as="span" variant="caption" color="default">Full throttle</Text>
                 <Switch.Root aria-label="Full throttle" checked={fullThrottle} disabled={!onFullThrottleChange}
                   onCheckedChange={enabled => onFullThrottleChange?.(contract.gameId, enabled)}>
                   <Switch.Thumb />
@@ -296,7 +296,7 @@ export const ContractsView: React.FC<Props> = ({ issues, results, fullThrottlePr
                 onFullThrottleChange={onFullThrottleChange} />)}
             </div>
           </div>
-        ) : <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">No established contracts.</div>}
+        ) : <div className="rounded-lg border border-dashed p-4"><Text color="muted">No established contracts.</Text></div>}
       </section>
     </div>
   )
