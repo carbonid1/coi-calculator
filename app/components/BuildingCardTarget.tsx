@@ -20,7 +20,7 @@ export const BuildingCardTarget: React.FC<Props> = ({
 }) => (
   <div
     className={cn(
-      "scroll-mt-4 rounded-lg outline-none transition-shadow",
+      "scroll-mt-4 rounded-xl outline-none transition-shadow",
       stretchChild && "[&>*]:h-full",
       focused && "ring-2 ring-primary/40",
       className,

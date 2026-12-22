@@ -269,7 +269,7 @@ export const ContractsView: React.FC<Props> = ({ issues, results, fullThrottlePr
           <Text as="h3" id="contract-issues-heading" variant="label" weight="semibold">
             Needs attention · {issues.length}
           </Text>
-          <div className="space-y-xs rounded-lg bg-surface-inset p-3 inset-shadow-surface">
+          <div className="space-y-xs rounded-xl bg-surface-inset p-3 inset-shadow-surface">
             {issues.map((issue, index) => (
               <Text key={`${issue.gameId}-${index}`} color="muted">{issue.message}</Text>
             ))}
@@ -296,7 +296,7 @@ export const ContractsView: React.FC<Props> = ({ issues, results, fullThrottlePr
                 onFullThrottleChange={onFullThrottleChange} />)}
             </div>
           </div>
-        ) : <div className="rounded-lg border border-dashed p-4"><Text color="muted">No established contracts.</Text></div>}
+        ) : <div className="rounded-xl border border-dashed p-4"><Text color="muted">No established contracts.</Text></div>}
       </section>
     </div>
   )

@@ -11,7 +11,7 @@ interface Props {
 export const LiveAreaStatus: React.FC<Props> = ({ state }) => {
   if (state.trackedBuildings === 0) {
     return (
-      <section className="flex items-start gap-md rounded-lg border border-dashed border-border bg-transparent p-4">
+      <section className="flex items-start gap-md rounded-xl border border-dashed border-border bg-transparent p-4">
         <MapPinned aria-hidden="true" className="mt-0.5 size-5 text-muted-foreground" />
         <div>
           <Text as="h2" variant="subheading">Live area connected</Text>
@@ -37,7 +37,7 @@ export const LiveAreaStatus: React.FC<Props> = ({ state }) => {
       </div>
 
       {state.issues.length > 0 && (
-        <div className="rounded-lg border border-attention-border bg-attention-muted p-3">
+        <div className="rounded-xl border border-attention-border bg-attention-muted p-3">
           <div className="flex items-center gap-sm text-sm font-medium text-attention-foreground">
             <CircleAlert aria-hidden="true" className="size-4" />
             Needs game configuration
