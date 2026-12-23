@@ -27,6 +27,15 @@ When updating database files, verify numerical values and mechanics against the 
 
 Prefer current game/API evidence and code over historical notes. Do not add separate game-data audits, implementation plans, or mechanics documentation unless requested.
 
+## Choosing tests
+
+Use `pnpm test:affected` to run Vitest without building Next.js. It selects tests for changes since your branch split from `main`, including staged, unstaged and new files. Changes to shared configuration or dependencies trigger the full Vitest suite.
+
+- For solver changes, check the output for a relevant recorded factory scenario. If missing, run it explicitly with `pnpm exec vitest run tests/factory.smoke.test.ts -t "<scenario>"` or `pnpm exec vitest run tests/processing-chains.smoke.test.ts`.
+- Read `tests/browser.smoke.mjs` and run `node --test tests/browser.smoke.mjs` when a covered flow changes, including navigation, keyboard sync, saved plans, or API-to-worker-to-UI behavior. Always run it for edits to the smoke itself, its replay fixtures or the Next.js build it exercises. Skip the browser build for isolated logic or solver changes that leave these flows intact.
+
+`pnpm test:smoke` runs both factory files and the browser smoke. `pnpm test` runs the full suite.
+
 ## Solver debugging
 
 Prefer a small number of broad recorded-factory and browser smoke tests over isolated tests of rendering, formatting, or simple arithmetic. When adding smoke coverage, remove smaller tests it supersedes. Keep focused regressions for solver edge cases and data-boundary failures that the smoke scenarios do not cover.

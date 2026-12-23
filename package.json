@@ -10,6 +10,7 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "test": "vitest run && node --test tests/browser.smoke.mjs",
+    "test:affected": "node scripts/test-affected.mjs",
     "test:smoke": "vitest run tests/ && node --test tests/browser.smoke.mjs",
     "game-mod:build": "powershell -ExecutionPolicy Bypass -File scripts/build-game-mod.ps1",
     "game-mod:install": "powershell -ExecutionPolicy Bypass -File scripts/build-game-mod.ps1 -Install",
