@@ -23,4 +23,8 @@ For another game-server port, set `COI_WEB_API_URL=http://127.0.0.1:3099` in
 
 Checks: `pnpm ts`, `pnpm lint`, `pnpm exec vitest run`, `pnpm build`. `pnpm lint:fix` fixes lint issues.
 
+With PowerShell 7, run `pwsh -NoProfile -File scripts/test-mods.ps1` to check Bridge
+geometry and Mine Storage rules without installing the game. Cargo checks still
+run with the Windows Bridge build.
+
 [Train Network Monitor](./game-mod/TrainNetworkMonitor/README.md) is maintained separately.
