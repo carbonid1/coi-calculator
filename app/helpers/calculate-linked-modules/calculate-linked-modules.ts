@@ -43,10 +43,16 @@ interface LinkedModuleResult extends ModuleResult {
   lines: ProductionLine[]
 }
 
+interface InternalTransferTotals {
+  delivered: number
+  bookedShortfall: number
+}
+
 export interface LinkedModulesCalculation {
   boundaries: ModuleResourceBoundary[]
   boundaryDemands: Partial<Record<ResourceId, number>>
   boundarySupplies: Partial<Record<ResourceId, number>>
+  internalTransfers: ReadonlyMap<ResourceId, InternalTransferTotals>
   moduleResults: ReadonlyMap<string, LinkedModuleResult>
   transfers: ModuleResourceTransfer[]
 }
@@ -718,5 +724,35 @@ export const calculateLinkedModules = ({
     }
   }
 
-  return { boundaries, boundaryDemands, boundarySupplies, moduleResults, transfers }
+  const internalTransfers = new Map<ResourceId, InternalTransferTotals>()
+
+  for (const transfer of transfers) {
+    const { sourceModuleId, targetModuleId, resourceId } = transfer
+
+    if (moduleResults.has(sourceModuleId) || moduleResults.has(targetModuleId)) continue
+    const totals = internalTransfers.get(resourceId) ?? { delivered: 0, bookedShortfall: 0 }
+    const target = finalRuns.get(targetModuleId)
+    const shortfall = transfer.requestedQuantity - transfer.quantity
+
+    totals.delivered += transfer.quantity
+    if (target && shortfall > 0) {
+      // Only the last demand link carries unmet demand. A fixed load still books
+      // its deficit at the target, while a throttled recipe books only actual use.
+      const supplied = target.suppliedResources[resourceId] ?? 0
+      const balance = getLocalBalance(targetModuleId, target, resourceId, supplied)
+      const deficit = Math.max(0, (target.outgoingDemands[resourceId] ?? 0) - balance)
+
+      totals.bookedShortfall += Math.min(shortfall, deficit)
+    }
+    internalTransfers.set(resourceId, totals)
+  }
+
+  return {
+    boundaries,
+    boundaryDemands,
+    boundarySupplies,
+    internalTransfers,
+    moduleResults,
+    transfers,
+  }
 }

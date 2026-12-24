@@ -5,6 +5,7 @@ import { type Module } from '../../db/modules/modules'
 import { type Recipe } from '../../db/recipes'
 import { testRecipes as recipes } from '../../test-fixtures/solver-recipes'
 import { getResourceSupplyRows } from '../resource-supply/resource-supply'
+import { createSupplyInspector } from '../resource-supply/supply-diagnosis'
 import { calculateFactoryCalculation, type FactoryCalculationInput } from './factory-calculation'
 
 const steamIds = ['steamSuper', 'steamHigh', 'steamLow', 'steamDepleted'] as const
@@ -476,6 +477,66 @@ it.each([
     })
   },
 )
+
+it.each([
+  { capacity: 2, water: 0, used: 6 },
+  { capacity: 2, water: 6, used: 6 },
+  { capacity: 8, water: 6, used: 8 },
+])(
+  'counts fixed Sea Water once while retaining throttled demand (%j)',
+  ({ capacity, water, used }) => {
+    const copper = moduleWith('Copper', [pump('remote', capacity)])
+    const steel = water ? steelWithPump(0) : moduleWith('Steel', [])
+
+    steel.presets[0]!.fixedDemands = { seaWater: 6, water }
+    const modules = [copper, steel]
+    const result = calculate(modules, [pumpLink(copper, steel)])
+    const { flows, calculation } = result.factoryResult
+    const consumed = 6 + water
+    const totals = { produced: capacity, consumed, net: capacity - consumed }
+
+    expect(result.linkedModulesResult.transfers[0]).toMatchObject({
+      requestedQuantity: consumed,
+      quantity: capacity,
+    })
+    const rows = getResourceSupplyRows(modules, result, 'seaWater')
+
+    expect(rows.find(row => row.moduleId === copper.id)?.produced).toBe(capacity)
+    expect(rows.find(row => row.moduleId === steel.id)?.used).toBe(used)
+    for (const view of [flows, calculation.allResourceFlows, calculation.resourceFlows]) {
+      expect(view.find(flow => flow.resourceId === 'seaWater')).toMatchObject(totals)
+    }
+    const inspector = createSupplyInspector(modules, result)
+
+    expect(inspector.getFlow({ resourceId: 'seaWater' })).toMatchObject(totals)
+    if (!water) {
+      expect(inspector.getUses({ resourceId: 'seaWater' })).toMatchObject([
+        { moduleId: steel.id, quantity: 6 },
+      ])
+    }
+  },
+)
+
+it('hides a cleared factory deficit when another module holds the balance', () => {
+  const copper = moduleWith('Copper', [pump('remote', 2)])
+  const steel = moduleWith('Steel', [])
+  const other = moduleWith('Other', [
+    recipe('extra', { outputs: [{ resourceId: 'seaWater', quantity: 4 }] }),
+  ])
+
+  steel.presets[0]!.fixedDemands = { seaWater: 6 }
+  const { flows, calculation } = calculate(
+    [copper, steel, other],
+    [pumpLink(copper, steel)],
+  ).factoryResult
+
+  expect(flows.find(flow => flow.resourceId === 'seaWater')).toMatchObject({
+    produced: 6,
+    consumed: 6,
+    net: 0,
+  })
+  expect(calculation.resourceFlows.find(flow => flow.resourceId === 'seaWater')).toBeUndefined()
+})
 
 it.each([
   { pooled: true, local: 6 },

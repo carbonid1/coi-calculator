@@ -148,20 +148,15 @@ const calculateLinkedFactory = ({
     boundaryDemands: linkedModulesResult.boundaryDemands,
     boundarySupplies: linkedModulesResult.boundarySupplies,
   })
-  const internalTransfers = new Map<ResourceId, number>()
-
-  for (const transfer of linkedModulesResult.transfers) {
-    if (!pooledIds.has(transfer.sourceModuleId) || !pooledIds.has(transfer.targetModuleId)) continue
-    internalTransfers.set(transfer.resourceId, (internalTransfers.get(transfer.resourceId) ?? 0) + transfer.quantity)
-  }
-  // Source reservations and receiving credits cancel in the factory ledger.
-  // Remove both from reported totals so moving material adds no production.
+  const { internalTransfers } = linkedModulesResult
   const withoutInternalTransfers = (flow: ResourceFlow): ResourceFlow => {
-    const transferred = internalTransfers.get(flow.resourceId) ?? 0
+    const transfer = internalTransfers.get(flow.resourceId)
 
-    return transferred === 0 ? flow : {
-      ...flow, produced: flow.produced - transferred, consumed: flow.consumed - transferred,
-    }
+    if (!transfer) return flow
+    const produced = flow.produced - transfer.delivered
+    const consumed = flow.consumed - transfer.delivered - transfer.bookedShortfall
+
+    return { ...flow, produced, consumed, net: produced - consumed }
   }
 
   return {
@@ -171,8 +166,12 @@ const calculateLinkedFactory = ({
       flows: resolvedFactory.flows.map(withoutInternalTransfers),
       calculation: {
         ...resolvedFactory.calculation,
-        allResourceFlows: resolvedFactory.calculation.allResourceFlows.map(withoutInternalTransfers),
-        resourceFlows: resolvedFactory.calculation.resourceFlows.map(withoutInternalTransfers),
+        allResourceFlows:
+          resolvedFactory.calculation.allResourceFlows.map(withoutInternalTransfers),
+        // Supplied resources appear here only while the factory has a deficit.
+        resourceFlows: resolvedFactory.calculation.resourceFlows
+          .map(withoutInternalTransfers)
+          .filter(flow => !internalTransfers.has(flow.resourceId) || flow.net < -0.001),
       },
     },
   }
