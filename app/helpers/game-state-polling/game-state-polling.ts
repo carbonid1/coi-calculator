@@ -1,5 +1,6 @@
 interface Options {
   refresh: (signal: AbortSignal) => Promise<void>;
+  lastRefreshAt?: number;
   isVisible: () => boolean;
   onError: (error: unknown) => void;
   onRefreshingChange?: (refreshing: boolean) => void;
@@ -9,7 +10,13 @@ const REFRESH_INTERVAL_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 10_000;
 
 /** Serialize syncs; the next automatic poll waits one minute after completion. */
-export const startGameStatePolling = ({ refresh, isVisible, onError, onRefreshingChange }: Options) => {
+export const startGameStatePolling = ({
+  refresh,
+  lastRefreshAt,
+  isVisible,
+  onError,
+  onRefreshingChange,
+}: Options) => {
   const state: {
     disposed: boolean;
     timer: ReturnType<typeof setTimeout> | undefined;
@@ -19,7 +26,7 @@ export const startGameStatePolling = ({ refresh, isVisible, onError, onRefreshin
     disposed: false,
     timer: undefined,
     active: null,
-    nextPollAt: 0,
+    nextPollAt: lastRefreshAt === undefined ? 0 : lastRefreshAt + REFRESH_INTERVAL_MS,
   };
 
   const poll = async (force = false) => {

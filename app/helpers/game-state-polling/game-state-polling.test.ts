@@ -98,24 +98,25 @@ it('does no polling while hidden and refreshes on return when the next poll is d
   poller.dispose()
 })
 
-it('does not bypass the one-minute interval when switching tabs', async () => {
-  const visibility3 = {
-    visible: true,
-  }
+it('keeps the first poll due one minute from capture across tab switches', async () => {
+  const visibility = { visible: true }
   const refresh = vi.fn().mockResolvedValue(undefined)
-  const poller = startGameStatePolling({ refresh, isVisible: () => visibility3.visible, onError: vi.fn() })
+  const poller = startGameStatePolling({
+    refresh,
+    isVisible: () => visibility.visible,
+    onError: vi.fn(),
+    lastRefreshAt: Date.now() - 15_000,
+  })
 
   await vi.advanceTimersByTimeAsync(5_000)
-  visibility3.visible = false
+  visibility.visible = false
   poller.visibilityChanged()
-  await vi.advanceTimersByTimeAsync(5_000)
-  visibility3.visible = true
+  await vi.advanceTimersByTimeAsync(39_999)
+  visibility.visible = true
   poller.visibilityChanged()
-  expect(refresh).toHaveBeenCalledTimes(1)
-  await vi.advanceTimersByTimeAsync(49_999)
-  expect(refresh).toHaveBeenCalledTimes(1)
+  expect(refresh).not.toHaveBeenCalled()
   await vi.advanceTimersByTimeAsync(1)
-  expect(refresh).toHaveBeenCalledTimes(2)
+  expect(refresh).toHaveBeenCalledTimes(1)
   poller.dispose()
 })
 

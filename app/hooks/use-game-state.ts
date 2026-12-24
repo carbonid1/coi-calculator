@@ -25,6 +25,14 @@ const isSnapshotFresh = (exportedAtUtc: string) => (
   Date.now() - Date.parse(exportedAtUtc) < FRESHNESS_WINDOW_MS
 );
 
+export const getInitialRefreshAt = ({ snapshot, source, status, isFresh }: GameStateResult) => {
+  if (!snapshot || source !== "live" || status !== "available" || !isFresh) return undefined;
+  const capturedAt = Date.parse(snapshot.exportedAtUtc);
+  const age = Date.now() - capturedAt;
+
+  return age >= 0 && age < FRESHNESS_WINDOW_MS ? capturedAt : undefined;
+};
+
 type SnapshotCacheIdentity = Pick<GameStateSnapshot, "exportedAtUtc" | "saveId">;
 
 export const shouldPersistInitialSnapshot = (
@@ -140,7 +148,7 @@ export const useGameState = (initialResult: GameStateResult) => {
   const [result, setResult] = useState(initialResult);
   const [isSyncing, setIsSyncing] = useState(false);
   const pollingRef = useRef<ReturnType<typeof startGameStatePolling> | null>(null);
-  const initialSnapshotRef = useRef(initialResult.snapshot);
+  const initialResultRef = useRef(initialResult);
   const revisionRef = useRef(initialResult.revision);
   const syncNow = useCallback(() => pollingRef.current?.refreshNow(), []);
 
@@ -150,7 +158,7 @@ export const useGameState = (initialResult: GameStateResult) => {
     };
     const cacheWriter = createLatestWriter(writeCachedSnapshot, deferUntilIdle);
     const cachedSnapshot = readCachedSnapshot();
-    const initialSnapshot = initialSnapshotRef.current;
+    const initialSnapshot = initialResultRef.current.snapshot;
     const initialCacheWriteTimer = initialSnapshot
       && shouldPersistInitialSnapshot(initialSnapshot, cachedSnapshot)
       ? window.setTimeout(() => {
@@ -286,6 +294,7 @@ export const useGameState = (initialResult: GameStateResult) => {
 
     const polling = startGameStatePolling({
       refresh,
+      lastRefreshAt: getInitialRefreshAt(initialResultRef.current),
       isVisible: () => document.visibilityState !== "hidden",
       onError: () => setUnavailable("error"),
       onRefreshingChange: setIsSyncing,

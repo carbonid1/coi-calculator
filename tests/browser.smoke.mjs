@@ -322,9 +322,12 @@ test('recorded factory: browser → Next API → replayed game API → worker �
   const ready = () => page.waitForFunction('document.querySelector("[data-game-sync=available]") !== null && document.querySelector("[data-plan-calculation=ready]") !== null && document.querySelector("nav") !== null', null, { timeout: 45_000 })
 
   await t.test('keeps the synced baseline and previews the iron ore and research shutdown plan', async () => {
+    const beforeLoad = snapshotRequests.count
+
     await page.goto(appUrl)
     await page.setViewportSize({ width: 1440, height: 1000 })
     await ready()
+    assert.equal(snapshotRequests.count - beforeLoad, 1, 'Hydration should reuse a fresh import')
     const selected = () => page.evaluate(`document.querySelector('[aria-label="Factory preset"]').textContent`)
 
     assert.equal(await selected(), 'Baseline')
@@ -680,7 +683,9 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     await click('Factory Total')
     await page.getByRole('button', { name: 'Inspect Gold supply', exact: true }).click()
     assert.match(await text(), /Island inventory[\s\S]*Total quantity[\s\S]*Stored[\s\S]*Storage capacity/)
-    assert.ok(await page.evaluate('Array.from(document.images).some(image => image.src.includes("/api/game-icons/") && image.complete && image.naturalWidth > 0)'))
+    await page.waitForFunction(
+      'Array.from(document.images).some(image => image.src.includes("/api/game-icons/") && image.complete && image.naturalWidth > 0)',
+    )
     assert.ok(requests.has('/api/v1/products/history'))
     assert.ok(requests.has('/api/v1/products/stats'))
     assert.ok([...requests].some(path => path.startsWith('/api/v1/icons/')))
@@ -893,7 +898,12 @@ test('recorded factory: browser → Next API → replayed game API → worker �
       if (mode === 'old-bridge') assert.equal(error, 'Update CoI Calculator Bridge for this version of the calculator.')
       else if (status === 422) assert.equal(error, 'The calculator could not read this factory.', mode)
     }
-    await page.reload()
+    const [retry] = await Promise.all([
+      page.waitForResponse(`${appUrl}/api/game-state`),
+      page.reload(),
+    ])
+
+    assert.equal(retry.status(), 502, 'A failed page import should retry on hydration')
     await page.locator('[data-game-sync="error"]').first().waitFor({ timeout: 45_000 })
     assert.match(await page.evaluate('document.querySelector("[data-game-sync]").innerText'), /^Last sync · /)
     assert.equal(await page.evaluate('document.querySelectorAll("[data-source=synced]").length'), 0)

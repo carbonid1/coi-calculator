@@ -1,6 +1,11 @@
 import { expect, it, vi } from 'vitest'
 
-import { createLatestWriter, shouldPersistInitialSnapshot, withCachedSnapshot } from './use-game-state'
+import {
+  createLatestWriter,
+  getInitialRefreshAt,
+  shouldPersistInitialSnapshot,
+  withCachedSnapshot,
+} from './use-game-state'
 
 const snapshot = (saveId: string | null, exportedAtUtc: string) => ({
   exportedAtUtc,
@@ -85,6 +90,31 @@ it('cancels a pending write on dispose', () => {
 const cachedFactory = (exportedAtUtc: string) => ({ exportedAtUtc, saveId: 'save-a' })
 const serverResult = (status: 'loading' | 'available' | 'missing' | 'error', error: string | null) => ({
   error, exportedAtUtc: null, isFresh: false, revision: null, snapshot: null, source: 'none', status,
+})
+
+it('credits only a live snapshot still fresh at hydration', ({ onTestFinished }) => {
+  vi.useFakeTimers()
+  onTestFinished(() => vi.useRealTimers())
+  const capturedAt = Date.now()
+  const exportedAtUtc = new Date(capturedAt).toISOString()
+  const live = {
+    ...serverResult('available', null),
+    exportedAtUtc,
+    snapshot: cachedFactory(exportedAtUtc),
+    source: 'live',
+    isFresh: true,
+  }
+
+  expect(getInitialRefreshAt(live)).toBe(capturedAt)
+  expect(getInitialRefreshAt({ ...live, isFresh: false })).toBeUndefined()
+  expect(getInitialRefreshAt({ ...live, source: 'cached' })).toBeUndefined()
+  expect(getInitialRefreshAt({ ...live, snapshot: cachedFactory('invalid') })).toBeUndefined()
+  vi.setSystemTime(capturedAt - 1)
+  expect(getInitialRefreshAt(live)).toBeUndefined()
+  vi.setSystemTime(capturedAt + 19_999)
+  expect(getInitialRefreshAt(live)).toBe(capturedAt)
+  vi.setSystemTime(capturedAt + 20_000)
+  expect(getInitialRefreshAt(live)).toBeUndefined()
 })
 
 it.each(['missing', 'error'] as const)('keeps a %s status and its reason when the cached factory is shown', status => {
