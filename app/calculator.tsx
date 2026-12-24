@@ -1,7 +1,7 @@
 'use client'
 
 import { Button, Text, toast, Toaster } from '@carbonid1/design-system'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 
 import { BuildingCardTarget, getBuildingTargetId } from './components/BuildingCardTarget'
@@ -103,10 +103,52 @@ interface Props {
   calculationVersion: string
 }
 
+const GameSyncContext = createContext<ReturnType<typeof useGameState> | null>(null)
+
+const SyncStatus = () => {
+  const gameState = useContext(GameSyncContext)
+
+  return gameState && <GameSyncStatus {...gameState} onSync={gameState.syncNow} />
+}
+
 export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersion }) => {
   const gameState = useGameState(initialGameState)
-  const factoryPreset = useFactoryPreset(gameState.snapshot?.saveId)
-  const { preferences: keepReadyPreferences, canSave: canSaveKeepReady, setKeepReady } = useKeepReadyPreferences(gameState.snapshot?.saveId)
+
+  return (
+    <GameSyncContext.Provider value={gameState}>
+      <ResourceProductsProvider
+        products={gameState.snapshot?.products}
+        current={
+          gameState.source === 'live' && gameState.status === 'available' && gameState.isFresh
+        }
+      >
+        <MemoizedCalculatorBody
+          latestSnapshot={gameState.snapshot}
+          latestRevision={gameState.revision}
+          calculationVersion={calculationVersion}
+        />
+      </ResourceProductsProvider>
+    </GameSyncContext.Provider>
+  )
+}
+
+interface CalculatorBodyProps {
+  latestSnapshot: GameStateResult['snapshot']
+  latestRevision: GameStateResult['revision']
+  calculationVersion: string
+}
+
+const CalculatorBody = ({
+  latestSnapshot,
+  latestRevision,
+  calculationVersion,
+}: CalculatorBodyProps) => {
+  const factoryPreset = useFactoryPreset(latestSnapshot?.saveId)
+  const {
+    preferences: keepReadyPreferences,
+    canSave: canSaveKeepReady,
+    setKeepReady,
+  } = useKeepReadyPreferences(latestSnapshot?.saveId)
   const changeKeepReady = canSaveKeepReady ? (diagnostic: BuildingDiagnostic, enabled: boolean) => {
     if (!setKeepReady(diagnostic.key, enabled)) {
       toast.error('Could not save Keep ready. Check browser storage and try again.')
@@ -141,8 +183,6 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
     key: string
     moduleId: string
   } | null>(null)
-  const latestSnapshot = gameState.snapshot
-  const latestRevision = gameState.revision
   // Derivation is cheap; the factory solve behind it is not, so it runs off the
   // main thread and the previous model stays on screen until it settles.
   const latestModel = useMemo(() => (
@@ -162,8 +202,8 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
   const groundwaterPumpClaimIds = (latestModel?.groundwaterPumpClaims ?? [])
     .map(claim => claim.id)
     .join('|')
-  const machineZoneAssignmentsStorageKey = gameState.snapshot?.saveId
-    ? `${MACHINE_ZONE_ASSIGNMENTS_KEY}:${encodeURIComponent(gameState.snapshot.saveId)}`
+  const machineZoneAssignmentsStorageKey = latestSnapshot?.saveId
+    ? `${MACHINE_ZONE_ASSIGNMENTS_KEY}:${encodeURIComponent(latestSnapshot.saveId)}`
     : null
   const { failed, retry, settled } = useFactoryCalculation(
     loadedAssignmentsKey === machineZoneAssignmentsStorageKey && factoryPreset.ready ? latestModel : null,
@@ -299,15 +339,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
         <FactoryPresetPicker selected={factoryPreset.presetId} modified={factoryPreset.isModified} disabled={!factoryPreset.canSave}
           calculationStatus={calculationStatus}
           onChange={id => { if (!factoryPreset.selectPreset(id)) toast.error('Could not save preset. Check browser storage and try again.') }} />
-        <GameSyncStatus
-          error={gameState.error}
-          exportedAtUtc={gameState.exportedAtUtc}
-          isSyncing={gameState.isSyncing}
-          onSync={gameState.syncNow}
-          snapshot={gameState.snapshot}
-          source={gameState.source}
-          status={gameState.status}
-        />
+        <SyncStatus />
       </div>
     </div>
   )
@@ -1070,9 +1102,10 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
   )
 
   return (
-    <ResourceProductsProvider products={gameState.snapshot?.products}
-      current={gameState.source === 'live' && gameState.status === 'available' && gameState.isFresh}>
-      <ResourceNavigationProvider onInspectResource={inspectResource}>{page}</ResourceNavigationProvider>
-    </ResourceProductsProvider>
+    <ResourceNavigationProvider onInspectResource={inspectResource}>
+      {page}
+    </ResourceNavigationProvider>
   )
 }
+
+const MemoizedCalculatorBody = memo(CalculatorBody)
