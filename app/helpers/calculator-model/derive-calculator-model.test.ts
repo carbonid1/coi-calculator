@@ -5,8 +5,11 @@ import { activeCropFarmGroups } from '../../db/crop-farm-plans'
 import { getLiveAreaPlans } from '../../db/live-area-plans'
 import { getCropFarmGroundwaterClaimId } from '../../db/modules/crop-farm-areas'
 import { settlementRecipeIds } from '../../db/settlement'
+import { getResearchLabUnity } from '../../db/unity'
 import { type GameStateSnapshot, type SyncedProductionEntity } from '../../game-state'
 import { createCacheTestModel } from '../../test-fixtures/factory-calculation-cache'
+import { buildModuleLines } from '../build-module-lines/build-module-lines'
+import { createSpaceResearchAttention } from '../space-research-attention/space-research-attention'
 import { deriveCalculatorModel } from './derive-calculator-model'
 
 it.each([
@@ -228,6 +231,40 @@ it('uses the measured power target for Baseline and calibrates forecasts against
 
   expect(baseline.factoryCalculationInput.powerPlanning).toEqual({ measuredDemandMw: 150, bufferPercent: 20 })
   expect(next.factoryCalculationInput.powerPlanning?.baseline).toBeDefined()
+})
+
+it('fits two Research lab IIIs at level 3 and charges shared lab capacity once', () => {
+  const snapshot = createSnapshot()
+
+  snapshot.spaceStation = { currentLevel: 3, highestLevelAchieved: 3 }
+  for (const entity of [...snapshot.productionEntities, ...snapshot.areaEntities]) {
+    if (entity.prototypeId === 'ResearchLab4') entity.running = true
+  }
+  const model = deriveCalculatorModel({ snapshot, machineZoneAssignments: {}, revision: null })
+  const area = model.configuredModules.find(module => module.id === 'general')!
+  const { lines } = buildModuleLines(area, area.presets[0], model.outputModifiers)
+  const lab = lines.find(line => line.recipe.gameBuildingId === 'ResearchLab4')!
+  const pooled = [0, 1].map(index => ({
+    ...lab,
+    recipe: { ...lab.recipe, id: 'RecipeForUiData:' + index },
+    capacityPoolId: lab.recipe.id,
+    capacityPoolActiveBuildings: lab.activeBuildings,
+    activeBuildings: 1,
+  }))
+
+  expect(model.runningSpaceResearchPoints).toBe(48)
+  expect(
+    createSpaceResearchAttention({
+      mode: 'with-space',
+      runningSpaceResearchPoints: model.runningSpaceResearchPoints,
+      station: model.currentSpaceStationLevel,
+      stationLevels: snapshot.spaceStationLevels,
+      stationModule: model.configuredSpaceStationModules[0],
+    }),
+  ).toBeNull()
+  expect(getResearchLabUnity(pooled, snapshot.buildingDefinitions)).toMatchObject([
+    { name: 'Research lab III', amount: 0.800782 },
+  ])
 })
 
 it('uses the housing and station plans for the research summary', () => {

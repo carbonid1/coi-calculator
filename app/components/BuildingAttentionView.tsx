@@ -63,7 +63,7 @@ const getTooltip = (diagnostic: BuildingDiagnostic) => {
   if (diagnostic.level) {
     const action = diagnostic.attention === 'build' ? 'Build' : 'Upgrade'
 
-    return `Running Research Lab IV buildings need more Space Research Points. ${action} the Space Station to level ${diagnostic.level.target}.`
+    return `Running labs need ${formatCount(diagnostic.load)} Space Research Points. ${action} the Space Station to level ${diagnostic.level.target}.`
   }
 
   if (diagnostic.attention === 'add-animals' && diagnostic.animalPopulation) {

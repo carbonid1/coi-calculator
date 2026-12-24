@@ -27,7 +27,6 @@ import { SinkCard } from './components/SinkCard'
 import { StationCardGroup } from './components/StationCardGroup'
 import { WaterPlanningView } from './components/WaterPlanningView'
 import { WorldMinesView } from './components/WorldMinesView'
-import { getBuildingData } from './db/buildings'
 import { baseConfig } from './db/config'
 import { getFactoryPreset } from './db/factory-presets'
 import { getHousingTypes } from './db/housing'
@@ -44,7 +43,7 @@ import { RESERVES_MODULE_ID } from './db/modules/reserves'
 import { type RecipeGroup } from './db/recipes'
 import { mapReserveResources } from './db/reserve-resources'
 import { type ResourceId } from './db/resources'
-import { calculateUnityBudget } from './db/unity'
+import { calculateUnityBudget, getResearchLabUnity } from './db/unity'
 import {
   calculateBuildingDiagnostics,
   type BuildingDiagnostic,
@@ -353,7 +352,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
     researchEfficiency,
     researchLevels,
     rocketIiRecurringLogistics,
-    runningResearchLabCount,
+    runningSpaceResearchPoints,
     settlementWaterUseLevel,
     sharedMachineAllocation,
     snapshot,
@@ -394,21 +393,10 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
   const reserveDrawsPerProductionCycle = mapReserveResources(({ recipeId, resourceId }) =>
     getReserveDrawPerProductionCycle(factoryResult.calculation.sourceResults, recipeId, resourceId),
   )
-  const activeResearchLabCounts = new Map<string, number>()
-
-  for (const line of factoryResult.allLines) {
-    if (!line.recipe.gameBuildingId?.startsWith('ResearchLab')) continue
-
-    const key = line.capacityPoolId ?? `${line.moduleId}:${line.recipe.id}`
-    const active = line.capacityPoolActiveBuildings ?? line.activeBuildings
-
-    activeResearchLabCounts.set(key, Math.max(activeResearchLabCounts.get(key) ?? 0, active))
-  }
-
-  const activeResearchLabCount = [...activeResearchLabCounts.values()].reduce(
-    (total, count) => total + count,
-    0,
-  )
+  const allFactoryLines = [
+    ...factoryResult.allLines,
+    ...[...linkedModulesResult.moduleResults.values()].flatMap(result => result.lines),
+  ]
   const housingTypes = getHousingTypes(snapshot.planningDefinitions)
   const activeHousingType = housingTypes.housingIII
   const unityBudget = calculateUnityBudget({
@@ -420,17 +408,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
     settlementUnity: snapshot.settlement.unity,
     edictLevels,
     buildingConsumption: [
-      ...(activeResearchLabCount > 0
-        ? [
-            {
-              id: 'research-lab-iv',
-              name: 'Research Lab IV',
-              amount:
-                activeResearchLabCount
-                * (getBuildingData('Research Lab IV', snapshot.buildingDefinitions)?.unityPerCycle ?? 0),
-            },
-          ]
-        : []),
+      ...getResearchLabUnity(allFactoryLines, snapshot.buildingDefinitions),
       ...snapshot.world.mines.map(mine => ({ id: 'world-mine-' + mine.entityId, name: mine.name, amount: mine.unityPerCycle })),
       ...worldMines.routes.map(cargo => ({ id: 'world-cargo-unity-' + cargo.route.depotEntityId,
         name: cargo.route.depotCustomTitle || cargo.route.depotPrototypeName, amount: cargo.unityPerCycle })),
@@ -566,7 +544,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
         }
       : undefined,
     mode: baseConfig.researchMode,
-    runningResearchLabs: runningResearchLabCount,
+    runningSpaceResearchPoints,
     station: currentSpaceStationLevel,
     stationLevels: snapshot.spaceStationLevels,
     stationModule: configuredSpaceStationModules[0],
@@ -606,8 +584,6 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
         ),
       0,
     )
-  const linkedModuleLines = [...linkedModulesResult.moduleResults.values()]
-    .flatMap(result => result.lines)
   const hasForecast =
     getFactoryPreset(settled.model.presetId).layers.length > 0 || settled.model.operatingOverrides
   const hasPlannedChanges = (lines: readonly ProductionLine[]) => hasForecast || lines.some(line => (
@@ -616,7 +592,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
     || (line.unplacedPlannedBuildings ?? 0) > 0
     || (line.currentActiveBuildings != null && Math.abs(line.activeBuildings - line.currentActiveBuildings) > 0.001)
   ))
-  const factoryHasPlannedChanges = hasPlannedChanges([...factoryResult.allLines, ...linkedModuleLines])
+  const factoryHasPlannedChanges = hasPlannedChanges(allFactoryLines)
     || configuredModules.some(module => (module.includedInFactoryTotals !== false || module.liveArea) && module.presets.some(preset => (
       preset.id === module.defaultPresetId && (
         (preset.planMismatches?.length ?? 0) > 0
@@ -624,10 +600,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
         || Object.values(preset.requestedExports ?? {}).some(quantity => (quantity ?? 0) > 0)
       )
     )))
-  const factoryGenerationCapacityMw = calculateGenerationCapacityMw([
-    ...factoryResult.allLines,
-    ...linkedModuleLines,
-  ])
+  const factoryGenerationCapacityMw = calculateGenerationCapacityMw(allFactoryLines)
   const calculateComputingCapacityTflops = (lines: ProductionLine[]) =>
     lines.reduce(
       (total, line) =>
@@ -641,10 +614,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
         ),
       0,
     )
-  const factoryComputingCapacityTflops = calculateComputingCapacityTflops([
-    ...factoryResult.allLines,
-    ...linkedModuleLines,
-  ])
+  const factoryComputingCapacityTflops = calculateComputingCapacityTflops(allFactoryLines)
   const configuredComputingModuleIds = new Set(
     configuredComputingModules.map(module => module.id),
   )

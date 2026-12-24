@@ -80,6 +80,16 @@ test('recorded factory: browser → Next API → replayed game API → worker �
   const state = { mode: 'live', powerMeter: false, inventoryBonus: 0, pausedPumps: false, mapMode: 'live', layoutMode: 'live', addedBuilding: false, officeCostBonus: 0, planningCostBonus: 0, limitedConnections: false, worldMining: false }
   const requests = new Set()
   const snapshotRequests = { count: 0 }
+  const replayLab = entity => {
+    if (!state.research || !entity.prototypeId.startsWith('ResearchLab')) return entity
+    if (state.research.labIIIArea && entity.entityId === 317963) {
+      return {
+        ...entity, prototypeId: 'ResearchLab4', prototypeName: 'Research lab III',
+        running: true, zones: [state.research.labIIIArea],
+      }
+    }
+    return { ...entity, running: entity.entityId !== 317965 }
+  }
   const upstream = createServer((request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1')
 
@@ -124,15 +134,16 @@ test('recorded factory: browser → Next API → replayed game API → worker �
           consumedMw: 2, maximumDemandMw: 4, entities: 100, transport: true }] } : undefined,
       saveId: state.saveId ?? fixture.saveId,
       focus: state.focus ?? fixture.focus,
-      logisticsZones: state.tempArea
-        ? [...fixture.logisticsZones, { id: 1900001, name: 'Temp Area' }]
-        : fixture.logisticsZones,
-      spaceStation: state.stationCrewDisabled === undefined ? fixture.spaceStation
-        : { ...fixture.spaceStation, currentLevel: 4, crewDisabled: state.stationCrewDisabled },
-      productionEntities: fixture.productionEntities.map(entity => state.researchRunning !== undefined && entity.prototypeId.startsWith('ResearchLab')
-        ? { ...entity, running: state.researchRunning && entity.entityId !== 317965 } : entity),
-      areaEntities: fixture.areaEntities.map(entity => state.researchRunning !== undefined && entity.prototypeId.startsWith('ResearchLab')
-        ? { ...entity, running: state.researchRunning && entity.entityId !== 317965 } : entity),
+      logisticsZones: [
+        ...fixture.logisticsZones,
+        ...(state.tempArea ? [{ id: 1900001, name: 'Temp Area' }] : []),
+        ...(state.research?.labIIIArea ? [state.research.labIIIArea] : []),
+      ],
+      spaceStation: state.research
+        ? { ...fixture.spaceStation, currentLevel: state.research.level, crewDisabled: false }
+        : fixture.spaceStation,
+      productionEntities: fixture.productionEntities.map(replayLab),
+      areaEntities: fixture.areaEntities.map(replayLab),
       world: state.worldMining ? { ...fixture.world,
         mines: fixture.world.mines.map(mine => mine.product.productId === 'Product_Sulfur'
           ? { ...mine, running: true, state: 'Working', outputPerCycle: 432, capacityPerCycle: 432, workers: 96, unityPerCycle: 1.6 } : mine),
@@ -344,11 +355,25 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     assert.equal(await selected(), 'Baseline')
     await expandChecklist()
     assert.doesNotMatch(await text(), /Build 1 Fast breeder reactor|Set 3× enrichment FBR/)
-    state.stationCrewDisabled = false
-    state.researchRunning = true
-    await click('Sync now')
-    await page.locator('[aria-label="Sync now"]:not([disabled])').first().waitFor()
-    await ready()
+    const syncResearch = async research => {
+      state.research = research
+      await click('Sync now')
+      await page.locator('[aria-label="Sync now"]:not([disabled])').first().waitFor()
+      await ready()
+    }
+
+    await syncResearch({ level: 3, labIIIArea: { id: 999, name: 'New research area' } })
+    await page.getByRole('button', { name: /Space Station .* Upgrade to level 4/ }).hover()
+    await tooltip()
+    assert.match(await page.getByRole('tooltip').innerText(), /72 Space Research Points/)
+    await screenshot('mixed-lab-upgrade')
+    await click('General Info')
+    assert.match(await text(), /Research lab III\s+-0\.4\b/)
+    assert.match(await text(), /Research lab IV\s+-0\.5\b/)
+    await page.getByText('Research lab III', { exact: true }).scrollIntoViewIfNeeded()
+    await screenshot('mixed-lab-unity')
+    await click('Factory Total')
+    await syncResearch({ level: 4 })
     await preset('Appliances & Iron Ore')
     await ready()
     await expandChecklist()
@@ -372,11 +397,7 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     assert.match(await text(), /Establish the Vehicle Parts II → Iron Ore contract/)
     await preset('Baseline')
     await ready()
-    state.stationCrewDisabled = undefined
-    state.researchRunning = undefined
-    await click('Sync now')
-    await page.locator('[aria-label="Sync now"]:not([disabled])').first().waitFor()
-    await ready()
+    await syncResearch(undefined)
   })
 
   await t.test('renders baseline resource requirements and preserves them after reload', async () => {

@@ -1,3 +1,5 @@
+import { type BuildingDefinition } from '../building-state'
+import { type ProductionLine } from '../helpers/calculate/calculate'
 import { type PlanningDefinitions } from '../planning-state'
 import { type EdictId, type EdictLevel, getEdictCatalog } from './edicts'
 import { type HousingType } from './housing'
@@ -24,6 +26,36 @@ interface ContractUnityInput {
   importedPerCycle: number
   fixedUnityPerCycle: number
   unityPer100Imported: number
+}
+
+export const getResearchLabUnity = (
+  lines: readonly ProductionLine[],
+  definitions: readonly BuildingDefinition[],
+): UnityBreakdownItem[] => {
+  const poolsByTier = new Map<string, Map<string, number>>()
+
+  for (const line of lines) {
+    const id = line.recipe.gameBuildingId
+
+    if (!id?.startsWith('ResearchLab')) continue
+    const active = line.capacityPoolActiveBuildings ?? line.activeBuildings
+
+    if (active <= 0) continue
+    const pools = poolsByTier.get(id) ?? new Map<string, number>()
+    const key = line.capacityPoolId ?? `${line.moduleId}:${line.recipe.id}`
+
+    pools.set(key, Math.max(pools.get(key) ?? 0, active))
+    poolsByTier.set(id, pools)
+  }
+
+  return definitions.flatMap(({ id, name, unityPerCycle }) => {
+    const pools = poolsByTier.get(id)
+
+    if (!pools) return []
+    const active = [...pools.values()].reduce((total, count) => total + count, 0)
+
+    return [{ id, name, amount: active * unityPerCycle }]
+  })
 }
 
 /** Observed settlement income with the current plan's recurring costs. */

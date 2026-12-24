@@ -856,6 +856,7 @@ const deriveUncalibratedCalculatorModel = ({
     researchLevels,
     rocketIiRecurringLogistics,
     runningResearchLabCount,
+    runningSpaceResearchPoints,
     settlementWaterUseLevel,
     sharedMachineAllocation,
     shipsFuelUse,

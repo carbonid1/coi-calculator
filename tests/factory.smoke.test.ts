@@ -1444,8 +1444,8 @@ it('replays native station tiers through operations, crew requirements, research
   const stationCrew = (result: ReturnType<typeof replay>) => result.lines.find(line => (
     line.recipe.id === 'space-station-operations'
   ))?.recipe.buildingData?.workers
-  const attention = (run: ReturnType<typeof replay>, labs: number, fallback = false) => createSpaceResearchAttention({
-    mode: 'with-space', runningResearchLabs: labs, station: run.model.currentSpaceStationLevel,
+  const attention = (run: ReturnType<typeof replay>, runningSpaceResearchPoints: number, fallback = false) => createSpaceResearchAttention({
+    mode: 'with-space', runningSpaceResearchPoints, station: run.model.currentSpaceStationLevel,
     stationLevels: source.spaceStationLevels,
     stationModule: fallback ? undefined : run.stationModule,
     fallbackTarget: fallback ? { module: run.stationModule, navigationKey: 'general:research-lab-iv' } : undefined,
@@ -1473,18 +1473,17 @@ it('replays native station tiers through operations, crew requirements, research
 
     expect(grouped).toHaveLength(2)
     expect(grouped.every(line => line.recipe.sharedCapacity === undefined)).toBe(true)
-    if (definition.level < 4) expect(attention(run, 2))
+    if (definition.level < 4) expect(attention(run, 96))
       .toMatchObject({ attention: 'upgrade', level: { current: definition.level, target: 4 } })
-    else expect(attention(run, 2)).toBeNull()
+    else expect(attention(run, 96)).toBeNull()
   }
   const absent = replay(0)
 
   expect(absent.model.currentSpaceStationLevel).toMatchObject({ crew: 0, unityPerCycle: 0, researchEfficiencyBonusPercent: 0 })
   expect(attention(absent, 0)).toBeNull()
-  expect(attention(absent, 1)).toMatchObject({ attention: 'build', level: { current: 0, target: 3 } })
-  expect(attention(absent, 1, true)).toMatchObject({ navigationKey: 'general:research-lab-iv', attention: 'build' })
-  expect(attention(replay(0, source.spaceStationLevels, 96), 2)).toBeNull()
-  expect(attention(replay(4), 2)).toBeNull()
+  expect(attention(absent, 48)).toMatchObject({ attention: 'build', level: { current: 0, target: 3 } })
+  expect(attention(absent, 48, true)).toMatchObject({ navigationKey: 'general:research-lab-iv', attention: 'build' })
+  expect(attention(replay(0, source.spaceStationLevels, 96), 96)).toBeNull()
 
   const changed: SpaceStationLevelDefinition[] = source.spaceStationLevels.map(level => ({ ...level,
     crew: level.crew + 8, construction: { ...level.construction, quantity: level.construction.quantity * 2 },

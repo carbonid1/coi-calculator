@@ -7,12 +7,10 @@ import {
 import { type SpaceStationLevelDefinition } from '../../space-station-state'
 import { type BuildingDiagnostic } from '../building-diagnostics/building-diagnostics'
 
-const SPACE_RESEARCH_POINTS_PER_LAB = 48
-
 export const createSpaceResearchAttention = ({
   fallbackTarget,
   mode,
-  runningResearchLabs,
+  runningSpaceResearchPoints: requiredPoints,
   station,
   stationModule,
   stationLevels,
@@ -22,21 +20,19 @@ export const createSpaceResearchAttention = ({
     navigationKey: string
   }
   mode: ResearchMode
-  runningResearchLabs: number
+  runningSpaceResearchPoints: number
   station: SpaceStationLevelData
   stationModule: Module | undefined
   stationLevels: readonly SpaceStationLevelDefinition[]
 }): BuildingDiagnostic | null => {
   const targetModule = stationModule ?? fallbackTarget?.module
 
-  if (mode !== 'with-space' || runningResearchLabs <= 0 || !targetModule) return null
+  if (mode !== 'with-space' || requiredPoints <= 0 || !targetModule) return null
   if (stationModule?.presets.some(preset => (
     preset.planMismatches?.some(mismatch => (
       mismatch.recipeId === 'space-station-operations'
     ))
   ))) return null
-
-  const requiredPoints = runningResearchLabs * SPACE_RESEARCH_POINTS_PER_LAB
 
   if (station.spaceResearchPointsPerCycle >= requiredPoints) return null
 
