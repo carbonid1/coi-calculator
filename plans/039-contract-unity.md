@@ -15,7 +15,7 @@ Contracts and the Unity budget disagree on monthly spending after a focus upgrad
 
 ## Current state
 
-app/components/ContractsView.tsx totals the raw fixed and variable costs. app/calculator.tsx supplies focusBonuses.contractsUnityCost to app/db/unity.ts for the budget. The recorded full-throttle case in tests/factory.smoke.test.ts shows 0.354 becoming 0.2655 at ten steps.
+app/components/ContractsView.tsx totals the raw fixed and variable costs. app/calculator.tsx supplies focusBonuses.contractsUnityCost to app/db/unity.ts for the budget. The signed budget example in tests/factory.smoke.test.ts discounts 0.354 to 0.2655 at −25%. The browser replay already exercises full-throttle titanium imports.
 
 ## Outcome and scope
 

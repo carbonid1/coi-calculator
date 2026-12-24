@@ -19,7 +19,7 @@ app/components/WorldMinesView.tsx groupState checks a few unanimous statuses the
 
 ## Outcome and scope
 
-Use shipping eligibility consistent with the solver in the existing group label and tone. Show the specific blocker when shared, such as Dock blocked, and a concise blocked label for mixed reasons. Ignore paused siblings when evaluating enabled routes. Preserve paused mine, no depot, active counts, waiting for cargo and any eligible ship including Unity fuel fallback.
+Use shipping eligibility consistent with the solver in the existing group label and tone. Show the specific blocker when shared, such as Dock blocked, and a concise blocked label for mixed reasons. A mixed ship needs usable pickup capacity for the product shown. An enabled import of a different product cannot substitute for a disabled module. Ignore paused siblings when evaluating enabled routes. Preserve paused mine, no depot, active counts, waiting for cargo and any eligible ship including Unity fuel fallback.
 
 ## Acceptance and risks
 

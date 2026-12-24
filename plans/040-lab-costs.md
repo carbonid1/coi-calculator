@@ -23,4 +23,4 @@ Use actual snapshot point demand for running-lab attention and active line proto
 
 ## Acceptance and risks
 
-Show two running ResearchLab4 labs fit level 3 with 48 points and cost 0.800782 together. Check a mixed pair needs 72, costs 0.900391 and can prompt a real upgrade. Verify high-tier behavior, avoid repeated charges across pooled lines, and exercise recorded factory, attention and headless browser coverage.
+The replay has three ResearchLab5 entities, so use representative tier changes in memory. Show two running ResearchLab4 labs fit level 3 with 48 points and cost 0.800782 together. Check a mixed pair needs 72, costs 0.900391 and can prompt a real upgrade. Verify high-tier behavior, avoid repeated charges across pooled lines, and exercise recorded factory, attention and headless browser coverage.

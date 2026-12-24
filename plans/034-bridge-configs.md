@@ -19,7 +19,7 @@ ProductionSnapshotCollector.cs and AreaEntitySnapshotCollector.cs under game-mod
 
 ## Outcome and scope
 
-Accept the Bridge-supported families in both relevant entity lists. Check exported prototype IDs and payloads, retain required FastBreeder settings, optional ordinary configurations, shape checks and rejection on unrelated buildings. Keep breeder calculations specific to FastBreederReactor. Leave game data and schema unchanged.
+Accept the Bridge-supported families in both relevant entity lists. Cover Loose, Unit, Fluid, Molten and Shielded freight with and without _ELEC. Do not infer fuel, empty or root modules from names alone. Ordinary reactors are NuclearReactor and NuclearReactorT2 in production. Keep fields present and nullable as appropriate, required FastBreeder settings, shape checks and rejection on unrelated buildings. The recording supplies prototype IDs but ordinary configurations need representative test rows. Keep breeder calculations specific to FastBreederReactor. Leave game data and schema unchanged.
 
 ## Acceptance and risks
 

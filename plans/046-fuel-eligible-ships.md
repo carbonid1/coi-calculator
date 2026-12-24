@@ -23,4 +23,4 @@ Allocate sustained production and eligible buffered pickups to working ships fir
 
 ## Acceptance and risks
 
-Pin the 432 case with one capable ship, checking fuel against that ship alone, and cover insufficient working capacity and all-blocked demand. Verify mixed stock, Unity eligibility, balanced and unrestricted operation. Run world-mines and affected recorded factory checks. Preserve 036 pickup behavior.
+Pin the 432 case with one capable ship, checking fuel against that ship alone, and cover insufficient working capacity and all-blocked demand. With one working single-module ship and a blocked eight-module ship, no stock and output 432, expect 300 delivered and hydrogen of 200 plus 11 for the residual 132. For a balanced target of 100, the single working ship covers it alone. Check world-mine-planning.ts and world-mine-factory.test.ts. Verify mixed stock, Unity eligibility, balanced and unrestricted operation. Run world-mines and affected recorded factory checks. Preserve 036 pickup behavior.

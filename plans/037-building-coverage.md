@@ -19,7 +19,7 @@ app/game-state.ts cross-checks Office but accepts the recording with SolarPanel,
 
 ## Outcome and scope
 
-Reject missing definitions at the shared snapshot boundary for real area and production prototypes needed by model derivation, including installed BasicServerRack inventory. Respect intentional synthetic or ignored entities. Avoid hard-coding the recorded factory or changing game data. Preserve sync rejection and recovery behavior.
+Reject missing definitions at the shared snapshot boundary for real area and production prototypes needed by model derivation, including installed BasicServerRack inventory. Respect intentional synthetic or ignored entities such as non-production infrastructure in app/db/modules/area-static-infrastructure.ts. SolarPanel appears only in production here. Avoid hard-coding the recorded factory or changing game data. Preserve sync rejection and recovery behavior.
 
 ## Acceptance and risks
 
