@@ -52,6 +52,14 @@ Run `ai:improve` to review drafts, deliver ready plans, reconcile open work or a
 | [041 Recover the Supply trail when an area disappears](041-supply-scope.md) | DONE | `6912110` |
 | [042 Show blocked shipping in the world mine summary](042-shipping-status.md) | DONE | `3011733` |
 | [043 Require an explicit sensor choice after a storage changes product](043-sensor-product.md) | DONE | `e580958` |
+| [047 Check only relevant flows during solver retries](047-deficit-probes.md) | DRAFT | — |
+| [048 Reuse the fresh server import for the first polling interval](048-first-poll.md) | DRAFT | — |
+| [049 Keep sync status changes from rerendering factory cards](049-sync-render.md) | DRAFT | — |
+| [050 Return only the calculation when the worker settles](050-worker-reply.md) | DRAFT | — |
+| [051 Reuse invariant demand calculations across propagation passes](051-demand-loop.md) | DRAFT | — |
+| [052 Derive the calculator model once saved settings are ready](052-ready-model.md) | DRAFT | — |
+| [053 Skip decoding the unused browser fallback on live startup](053-snapshot-fallback.md) | DRAFT | — |
+| [054 Avoid serializing the same irrigation inputs throughout a solve](054-irrigation-lookups.md) | DRAFT | — |
 
 ## Dependency notes
 
@@ -59,6 +67,7 @@ Run `ai:improve` to review drafts, deliver ready plans, reconcile open work or a
 - Plan 030 uses the recorded area entities exposed in 029 for its digester regression. Plans 027, 028 and 031–033 have no dependencies.
 - Keep 034 → 037 → 044, 035 → 045 and 036 → 046 in order within their shared validation or allocation paths. Run 038 separately from edits to the core solver.
 - Deliver 039 → 040 → 041 → 042 in order for calculator and browser coverage. Plan 042 also uses 046. Plan 043 is independent.
+- Sequence 047 → 051 in the solver, 048 → 053 in the sync hook and 049 → 052 in the calculator. Keep any shared browser smoke edits sequential. Plans 050 and 054 are independent.
 
 ## Needs your call
 
@@ -68,6 +77,10 @@ None.
 
 - The production dependency audit traced its high and critical entries to lint and build tools. No affected use in the calculator runtime or mod distribution surfaced.
 - A synthetic Water link plus a factory-wide groundwater reserve can overproduce. The app only configures produce-to-demand links for Sea Water, so defer this allocation change until Water links are available.
+- The fallback area solve took under 0.3 ms on the recorded presets. Caching it adds more invalidation risk than benefit.
+- The island outline and warm aquifer inventory each took under 1 ms on the replay. Leave their rendering alone.
+- Re-encoding the initial snapshot as a JSON string saved about 5 ms of encoding and no bytes while adding a client parse.
+- Serializing the worker input key took 2–3 ms off the main thread. Retain exact cache matching.
 
 ## Planning decisions
 
