@@ -8,7 +8,6 @@ import {
   isGameStateSnapshot,
   normalizeGameStateSnapshot,
 } from './game-state'
-import { testBuildingDefinitions } from './test-fixtures/building-requirements'
 import { defaultInfiniteResearchLevels } from './test-fixtures/historical-planning'
 import { testProducts } from './test-fixtures/products'
 import {
@@ -16,6 +15,7 @@ import {
   testCropFarming,
   testGroundwater,
   testNativeAreaEntities,
+  testNativeBuildingDefinitions,
   testOfficeFocusDefinitions,
   testPlanningDefinitions,
   testRocketIiDefinition,
@@ -40,7 +40,7 @@ const currentSnapshot = {
   cropFarming: testCropFarming,
   officeFocusDefinitions: testOfficeFocusDefinitions,
   planningDefinitions: testPlanningDefinitions,
-  buildingDefinitions: testBuildingDefinitions,
+  buildingDefinitions: testNativeBuildingDefinitions,
   recycling: { efficiencyPercent: 20, scrapPerRecyclable: 2, products: [] },
   gameVersion: '0.8.8',
   gameId: '123',
@@ -188,7 +188,7 @@ describe('game-state snapshot validation', () => {
   })
 
   it('rejects malformed building requirements instead of calculating partial totals', () => {
-    const buildingDefinitions = testBuildingDefinitions.map((building, index) =>
+    const buildingDefinitions = currentSnapshot.buildingDefinitions.map((building, index) =>
       index === 0 ? { ...building, workers: -1 } : building,
     )
 
@@ -505,7 +505,9 @@ describe('game-state snapshot validation', () => {
 
     expect(normalizeGameStateSnapshot({ ...snapshot, officeFocusDefinitions })).toBeNull()
     for (const { prototypeId } of definitions.offices) {
-      const buildingDefinitions = testBuildingDefinitions.filter(entry => entry.id !== prototypeId)
+      const buildingDefinitions = snapshot.buildingDefinitions.filter(
+        entry => entry.id !== prototypeId,
+      )
 
       expect(normalizeGameStateSnapshot({ ...snapshot, buildingDefinitions })).toBeNull()
     }

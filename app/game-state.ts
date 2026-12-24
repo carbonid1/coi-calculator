@@ -3,6 +3,11 @@ import { isChickenFarmDefinition, type ChickenFarmDefinition } from './chicken-f
 import { isCropFarmRuntime, type CropFarmRuntime } from './crop-farm-runtime'
 import { isCropFarmingDefinitions, type CropFarmingDefinitions } from './crop-farming-state'
 import { getEdictCatalog, type EdictId, type EdictLevel, mapEdictValues } from './db/edicts'
+import { getLiveAreaPlans } from './db/live-area-plans'
+import {
+  isConstructionGhost,
+  isNonProductionAreaInfrastructurePrototype,
+} from './db/modules/area-static-infrastructure'
 import {
   emptyInfiniteResearchLevels,
   getInfiniteResearchCatalog,
@@ -12,6 +17,8 @@ import { type ReserveBalances } from './db/reserve-resources'
 import { isWeatherConfig, type WeatherConfig } from './db/weather'
 import { isElectricityState, type ElectricityState } from './electricity-state'
 import { normalizeFocusStates, type SyncedFocusStates } from './focus-state'
+import { defaultLiveAreaZone, getLiveAreaZones } from './helpers/live-area-modules/live-area-zones'
+import { inferModuleCapabilities } from './helpers/module-capabilities/module-capabilities'
 import { isRecyclingData, isRecyclingSources, type RecyclingData, type RecyclingSource } from './helpers/recycling/recycling'
 import { resolveReserveBalances } from './helpers/reserves/resolve-reserve-balances'
 import { isOfficeFocusDefinitions, type OfficeFocusDefinitions } from './office-focus-state'
@@ -1145,9 +1152,6 @@ export const normalizeGameStateSnapshot = (value: unknown): GameStateSnapshot | 
   if (!isSpaceStationLevels(snapshot.spaceStationLevels)) return null
   if (!isCropFarmingDefinitions(snapshot.cropFarming)) return null
   if (!isOfficeFocusDefinitions(snapshot.officeFocusDefinitions)) return null
-  for (const { prototypeId } of snapshot.officeFocusDefinitions.offices) {
-    if (!snapshot.buildingDefinitions.some(building => building.id === prototypeId)) return null
-  }
   if (!isPlanningDefinitions(snapshot.planningDefinitions)) return null
   if (snapshot.products !== undefined && (!isNativeProducts(snapshot.products)
     || snapshot.products.gameId !== snapshot.gameId || snapshot.products.sessionId !== snapshot.sessionId)) return null
@@ -1244,6 +1248,47 @@ export const normalizeGameStateSnapshot = (value: unknown): GameStateSnapshot | 
     history.windowMonths !== 120
   ) {
     return null
+  }
+
+  const requiredBuildings = new Set(areaEntities.map(entity => entity.prototypeId))
+
+  // Computing areas include all three equipment lines, even at zero count.
+  if (requiredBuildings.has('DataCenter') || requiredBuildings.has('WaterChiller')) {
+    requiredBuildings.add('DataCenter')
+    requiredBuildings.add('WaterChiller')
+    requiredBuildings.add('BasicServerRack')
+  }
+  for (const entity of productionEntities) {
+    requiredBuildings.add(entity.prototypeId)
+    if (entity.dataCenterRacks) requiredBuildings.add('BasicServerRack')
+  }
+  for (const office of snapshot.officeFocusDefinitions.offices) {
+    requiredBuildings.add(office.prototypeId)
+  }
+  const buildingIds = new Set(snapshot.buildingDefinitions.map(building => building.id))
+  const labIds = new Set(
+    snapshot.planningDefinitions.factory.labSpacePoints.map(lab => lab.buildingId),
+  )
+
+  for (const id of requiredBuildings) {
+    if (!buildingIds.has(id) && !isNonProductionAreaInfrastructurePrototype(id)) return null
+    if (id.startsWith('ResearchLab') && !labIds.has(id)) return null
+  }
+
+  // The appliances plan can add a service line before the module is built.
+  if (!buildingIds.has('SettlementHouseholdAppliancesModule')) {
+    const plans = getLiveAreaPlans(saveId)
+
+    for (const zone of [defaultLiveAreaZone, ...logisticsZones]) {
+      if (!zone.name || !plans[zone.id]?.householdAppliances) continue
+      const members = areaEntities.filter(
+        entity =>
+          (entity.constructed || isConstructionGhost(entity)) &&
+          getLiveAreaZones(entity).some(area => area.id === zone.id),
+      )
+
+      if (inferModuleCapabilities(members).includes('population')) return null
+    }
   }
 
   const maintenance = isUnknownRecord(history.maintenance) ? history.maintenance : null

@@ -132,9 +132,8 @@ const add = (record: Record<string, number>, recipeId: string, amount: number) =
   record[recipeId] = Math.max(0, (record[recipeId] ?? 0) + amount)
 }
 
-const isConstructionGhost = (entity: SyncedAreaEntity) => (
+export const isConstructionGhost = (entity: SyncedAreaEntity) =>
   !entity.constructed && plannedConstructionStates.has(entity.constructionState)
-)
 
 const createStationRecipe = (
   baseRecipeId: string,

@@ -23,7 +23,11 @@ import { calculateInfiniteResearchLevelCost, calculateInfiniteResearchRemainingC
 import { calculateSpaceStationLevel } from '../app/db/space-station'
 import { calculateUnityBudget } from '../app/db/unity'
 import { getLabSpacePoints } from '../app/factory-definitions'
-import { normalizeGameStateSnapshot, type GameStateSnapshot } from '../app/game-state'
+import {
+  isGameStateSnapshot,
+  normalizeGameStateSnapshot,
+  type GameStateSnapshot,
+} from '../app/game-state'
 import { buildModuleLines } from '../app/helpers/build-module-lines/build-module-lines'
 import { calculateBuildingDiagnostics } from '../app/helpers/building-diagnostics/building-diagnostics'
 import { calculateBuildingStats } from '../app/helpers/building-stats/building-stats'
@@ -93,6 +97,56 @@ it.each(factoryPresets)(
   },
   60_000,
 )
+
+it('requires definitions for production, construction, installed racks and area plans', () => {
+  const snapshot = normalizeGameStateSnapshot(capture)
+
+  if (!snapshot) throw new Error('Recorded factory is incompatible')
+  const without = (prototypeId: string) => ({
+    ...snapshot,
+    buildingDefinitions: snapshot.buildingDefinitions.filter(entry => entry.id !== prototypeId),
+  })
+
+  expect(isGameStateSnapshot(without('SolarPanel'))).toBe(false)
+  expect(isGameStateSnapshot(without('OreSortingPlantT2'))).toBe(false)
+  expect(isGameStateSnapshot(without('BasicServerRack'))).toBe(false)
+  expect(isGameStateSnapshot(without('TrainStationRoot_ELEC'))).toBe(true)
+
+  // A lone water chiller still creates the data center and rack lines.
+  const chillers = {
+    areaEntities: snapshot.areaEntities.filter(entity => entity.prototypeId === 'WaterChiller'),
+    productionEntities: snapshot.productionEntities.filter(
+      entity => entity.prototypeId === 'WaterChiller',
+    ),
+  }
+
+  expect(isGameStateSnapshot({ ...snapshot, ...chillers })).toBe(true)
+  expect(isGameStateSnapshot({ ...without('DataCenter'), ...chillers })).toBe(false)
+
+  const noAppliances = without('SettlementHouseholdAppliancesModule')
+
+  expect(isGameStateSnapshot(noAppliances)).toBe(false)
+  expect(isGameStateSnapshot({ ...noAppliances, saveId: 'Another island' })).toBe(true)
+  expect(isGameStateSnapshot({ ...noAppliances, ...chillers })).toBe(true)
+  expect(isGameStateSnapshot({ ...noAppliances, logisticsZones: [] })).toBe(true)
+})
+
+it('requires space points for lower-tier labs only when present', () => {
+  const snapshot = normalizeGameStateSnapshot(structuredClone(capture))
+  const lab = snapshot?.productionEntities.find(entity => entity.prototypeId === 'ResearchLab5')
+
+  if (!snapshot || !lab) throw new Error('Recorded factory has no Research Lab IV')
+  const { factory } = snapshot.planningDefinitions
+  const points = factory.labSpacePoints
+
+  factory.labSpacePoints = points.filter(entry => entry.buildingId !== 'ResearchLab3')
+  expect(isGameStateSnapshot(snapshot)).toBe(true)
+  lab.prototypeId = 'ResearchLab3'
+  lab.running = true
+  expect(isGameStateSnapshot(snapshot)).toBe(false)
+  factory.labSpacePoints = points
+  expect(isGameStateSnapshot(snapshot)).toBe(true)
+})
 
 it('plans a full research shutdown and reuses the depot for iron ore', () => {
   const snapshot = normalizeGameStateSnapshot(structuredClone(capture))
