@@ -6,7 +6,11 @@ import { buildModuleLines } from '../build-module-lines/build-module-lines'
 import { type ResourceFlow } from '../calculate/calculate'
 import { calculateLinkedModules, type PooledLinkCalculationInput } from '../calculate-linked-modules/calculate-linked-modules'
 import { calculateFactoryTotal, type FactoryTotalOptions } from '../factory-total/factory-total'
-import { getRecipeInputQuantity, type RecipeModifierMultipliers } from '../modifiers/recipe-output'
+import {
+  createSolveModifiers,
+  getRecipeInputQuantity,
+  type RecipeModifierMultipliers,
+} from '../modifiers/recipe-output'
 import { typedEntries } from '../typed-entries/typed-entries'
 import { calculateWorldMines, type WorldMineResult } from '../world-mines/calculate-world-mines'
 import { getBalancedWorldResources, limitWorldMineDeliveries, type WorldMinePlanning } from '../world-mines/world-mine-planning'
@@ -177,7 +181,9 @@ const calculateLinkedFactory = ({
   }
 }
 
-const calculateModeledFactory = (input: ModeledFactoryInput): FactoryCalculation => {
+const calculateModeledFactory = (model: ModeledFactoryInput): FactoryCalculation => {
+  const input = { ...model, outputModifiers: createSolveModifiers(model.outputModifiers) }
+
   if (!input.worldMinePlanning) return calculateLinkedFactory(input)
   const full = calculateWorldMines(input.worldMinePlanning.world)
   const balanced = getBalancedWorldResources(input.worldMinePlanning).filter(id => (full.supplies[id] ?? 0) > 0)

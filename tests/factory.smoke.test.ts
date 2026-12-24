@@ -1640,6 +1640,24 @@ it('replays crop rotations, fertilizer limits, irrigation and expansion using th
   expect(changedWater.grossWaterPerMonth).toBeGreaterThan(originalWater.grossWaterPerMonth * 1.9)
   expect(changedWater.importedWaterPerMonth).toBeGreaterThan(originalWater.importedWaterPerMonth)
 
+  const factory = {
+    modules: [original.area],
+    outputModifiers: { weather: source.weather, cropWater: 1 },
+    links: [],
+    contracts: [],
+    contractsProfitMultiplier: 1,
+    recyclingEfficiencyPercent: 0,
+  }
+  const importedWater = () => {
+    const { flows } = calculateFactoryCalculation(factory).factoryResult
+
+    return flows.find(flow => flow.resourceId === 'water')?.consumed
+  }
+
+  expect(importedWater()).toBeCloseTo(originalWater.importedWaterPerMonth)
+  factory.outputModifiers.cropWater = 0.5
+  expect(importedWater()).toBeLessThan(originalWater.importedWaterPerMonth)
+
   const pumpId = getCropFarmGroundwaterRecipeId(zone)
   const base = replay([{}]).report().area
   const constrained = createCropFarmAreaModule({ ...base, recipes: [{ id: pumpId, name: 'Pump', building: 'Groundwater Pump',

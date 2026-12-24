@@ -20,6 +20,17 @@ export type RecipeModifierMultipliers = Partial<Record<
 
 const GAME_PERCENT_SCALE = 100_000;
 
+const farmWaterBySolve = new WeakMap<RecipeModifierMultipliers, Map<Ingredient, number>>();
+
+// A solve fixes weather and multipliers, and each ingredient carries its group and definitions.
+// Give each solve its own key even when the caller reuses the same mutable model.
+export const createSolveModifiers = (modifiers: RecipeModifierMultipliers) => {
+  const scoped = { ...modifiers };
+
+  farmWaterBySolve.set(scoped, new Map());
+  return scoped;
+};
+
 const getWeatherAdjustedFarm = (input: Ingredient) => {
   if (input.weatherAdjustedFarm) return input.weatherAdjustedFarm;
 
@@ -96,13 +107,20 @@ export const getRecipeInputQuantity = (
   const farmGroup = getWeatherAdjustedFarm(input);
 
   if (farmGroup) {
-    return calculateFarmIrrigationRates(
+    const cache = farmWaterBySolve.get(modifiers);
+    const cached = cache?.get(input);
+
+    if (cached !== undefined) return cached;
+    const { importedWaterPerMonth } = calculateFarmIrrigationRates(
       farmGroup.group,
       farmGroup.definitions,
       multiplier,
       modifiers.rainwaterYield ?? 1,
       modifiers.weather,
-    ).importedWaterPerMonth;
+    );
+
+    cache?.set(input, importedWaterPerMonth);
+    return importedWaterPerMonth;
   }
 
   return input.quantity * multiplier;
