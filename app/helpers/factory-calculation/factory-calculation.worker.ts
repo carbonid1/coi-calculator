@@ -14,7 +14,7 @@ export interface FactoryCalculationRequest {
 
 export type FactoryCalculationResponse =
   | { type: 'preview'; result: SavedFactoryCalculation; revision: string }
-  | { type: 'settled'; result: SavedFactoryCalculation; revision: string }
+  | { type: 'settled'; calculation: FactoryCalculation; revision: string }
   | { type: 'error'; error: string; revision: string }
 
 const respond = (response: FactoryCalculationResponse) => self.postMessage(response)
@@ -43,7 +43,7 @@ self.addEventListener('message', async ({ data }: MessageEvent<FactoryCalculatio
         if (savedInput) recent.calculations.set(savedInput, saved.calculation)
         if (saved.revision === data.revision) {
           recent.calculations.set(input, saved.calculation)
-          respond({ type: 'settled', result: { ...saved, model: data.model }, revision: data.revision })
+          respond({ type: 'settled', calculation: saved.calculation, revision: data.revision })
           return
         }
         if (savedInput !== input) respond({ type: 'preview', result: saved, revision: data.revision })
@@ -64,7 +64,7 @@ self.addEventListener('message', async ({ data }: MessageEvent<FactoryCalculatio
 
       if (oldest !== undefined) recent.calculations.delete(oldest)
     }
-    respond({ type: 'settled', result, revision: data.revision })
+    respond({ type: 'settled', calculation: result.calculation, revision: data.revision })
     await writeSavedFactoryCalculation(result)
   } catch (error) {
     respond({

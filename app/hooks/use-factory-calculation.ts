@@ -11,7 +11,7 @@ import {
   type FactoryCalculationResponse,
 } from '../helpers/factory-calculation/factory-calculation.worker'
 
-const calculateInWorker = (
+export const calculateInWorker = (
   worker: Worker,
   request: FactoryCalculationRequest,
   onPreview: (result: SavedFactoryCalculation) => void,
@@ -35,7 +35,7 @@ const calculateInWorker = (
       return
     }
     cleanup()
-    if (data.type === 'settled') resolve(data.result)
+    if (data.type === 'settled') resolve({ ...request, calculation: data.calculation })
     else reject(new Error(data.error))
   }
   const onError = (event: ErrorEvent) => fail(new Error(event.message))

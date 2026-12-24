@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 
 import { createCacheTestModel } from '../../test-fixtures/factory-calculation-cache'
 import { testProducts } from '../../test-fixtures/products'
@@ -20,6 +20,11 @@ const receive = vi.fn<Receiver>()
 const postMessage = vi.fn()
 const model = createCacheTestModel()
 const request = { model, revision: 'new', version: 'code-a' }
+const settled = (revision: string, calculation: unknown) => ({
+  type: 'settled',
+  revision,
+  calculation,
+})
 
 beforeEach(async () => {
   vi.resetModules()
@@ -41,9 +46,7 @@ it('reuses an exact cached revision without running the expensive solver', async
   read.mockResolvedValue(saved)
   await receive({ data: request })
   expect(calculate).not.toHaveBeenCalled()
-  expect(postMessage).toHaveBeenCalledExactlyOnceWith({
-    type: 'settled', revision: 'new', result: { ...saved, model },
-  })
+  expect(postMessage).toHaveBeenCalledExactlyOnceWith(settled('new', saved.calculation))
 })
 
 it('shows the paired old model/result before solving and then saves the whole new pair', async () => {
@@ -57,7 +60,7 @@ it('shows the paired old model/result before solving and then saves the whole ne
   await receive({ data: request })
   const result = { ...request, calculation: { fresh: true } }
 
-  expect(postMessage).toHaveBeenLastCalledWith({ type: 'settled', revision: 'new', result })
+  expect(postMessage).toHaveBeenLastCalledWith(settled('new', result.calculation))
   expect(write).toHaveBeenCalledExactlyOnceWith(result)
 })
 
@@ -84,9 +87,7 @@ it('updates snapshot-only values without solving the same factory inputs again',
   await receive({ data: next })
 
   expect(calculate).toHaveBeenCalledTimes(1)
-  expect(postMessage).toHaveBeenLastCalledWith({
-    type: 'settled', revision: next.revision, result: { ...next, calculation: { fresh: true } },
-  })
+  expect(postMessage).toHaveBeenLastCalledWith(settled(next.revision, { fresh: true }))
   expect(write).toHaveBeenLastCalledWith({ ...next, calculation: { fresh: true } })
 })
 
@@ -97,9 +98,7 @@ it('reuses saved calculation inputs when only the snapshot revision changed', as
   await receive({ data: request })
 
   expect(calculate).not.toHaveBeenCalled()
-  expect(postMessage).toHaveBeenCalledExactlyOnceWith({
-    type: 'settled', revision: request.revision, result: { ...request, calculation: { cached: true } },
-  })
+  expect(postMessage).toHaveBeenCalledExactlyOnceWith(settled(request.revision, saved.calculation))
 })
 
 it('refreshes native inventory while revisiting recent operating configurations without stale model values', async () => {
@@ -111,14 +110,25 @@ it('refreshes native inventory while revisiting recent operating configurations 
 
   alternate.factoryCalculationInput.externalDemands = { water: 123 }
   await receive({ data: { ...request, model: alternate, revision: 'alternate' } })
-  snapshot.products.inventory.Product_Salt.quantity += 100
-  const next = deriveCalculatorModel({ snapshot, revision: 'stock-b', machineZoneAssignments: {} })
+  const updated = structuredClone(snapshot)
+  const salt = updated.products.inventory.Product_Salt
+
+  assert.isDefined(salt)
+  salt.quantity += 100
+  const next = deriveCalculatorModel({
+    snapshot: updated,
+    revision: 'stock-b',
+    machineZoneAssignments: {},
+  })
 
   await receive({ data: { ...request, model: next, revision: next.calculationRevision } })
   expect(calculate).toHaveBeenCalledTimes(2)
-  expect(postMessage).toHaveBeenLastCalledWith({
-    type: 'settled', revision: next.calculationRevision,
-    result: { ...request, model: next, revision: next.calculationRevision, calculation: { fresh: true } },
+  expect(postMessage).toHaveBeenLastCalledWith(settled(next.calculationRevision, { fresh: true }))
+  expect(write).toHaveBeenLastCalledWith({
+    ...request,
+    model: next,
+    revision: next.calculationRevision,
+    calculation: { fresh: true },
   })
 })
 
@@ -130,9 +140,7 @@ it('bounds recently solved configurations and keeps the most recently used resul
     next.model.factoryCalculationInput.externalDemands = { water }
     calculate.mockReturnValue({ water })
     await receive({ data: next })
-    expect(postMessage).toHaveBeenLastCalledWith({
-      type: 'settled', revision: next.revision, result: { ...next, calculation: { water } },
-    })
+    expect(postMessage).toHaveBeenLastCalledWith(settled(next.revision, { water }))
   }
   expect(calculate).toHaveBeenCalledTimes(5)
 })
