@@ -88,6 +88,14 @@ const RESOURCE_SUPPLY_ID = 'resource-supply'
 const REQUIREMENTS_ID = 'requirements'
 const CONTRACTS_ID = 'contracts'
 const MODIFIERS_ID = 'modifiers'
+const STATIC_SECTION_IDS = new Set([
+  FACTORY_TOTAL_ID,
+  REQUIREMENTS_ID,
+  CONTRACTS_ID,
+  MODIFIERS_ID,
+  FOCUS_DASHBOARD_ID,
+  RESEARCH_MODULE_ID,
+])
 const VIEW_MODULE_IDS = [MINES_MODULE_ID, RESERVES_MODULE_ID] as const
 const MACHINE_ZONE_ASSIGNMENTS_KEY = 'coi-machine-zone-assignments-v1'
 
@@ -123,9 +131,9 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
       },
     })
   } : undefined
-  const [activeModuleId, setActiveModuleId] = useState(FACTORY_TOTAL_ID)
+  const [selectedSectionId, setSelectedSectionId] = useState(FACTORY_TOTAL_ID)
+  const [isResourceSupply, setIsResourceSupply] = useState(false)
   const [supplyResourceId, setSupplyResourceId] = useState<ResourceId>('carbonDioxide')
-  const [supplyOriginId, setSupplyOriginId] = useState<string | null>(null)
   const factorySummaryRef = useRef<HTMLHeadingElement>(null)
   const focusFactorySummary = useRef(false)
   const [machineZoneAssignments, setMachineZoneAssignments] = useState<MachineZoneAssignments>({})
@@ -162,6 +170,22 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
     loadedAssignmentsKey === machineZoneAssignmentsStorageKey && factoryPreset.ready ? latestModel : null,
     calculationVersion,
   )
+  const selectedModule = settled?.model.configuredModules.find(
+    module => module.id === selectedSectionId,
+  )
+  const sectionId =
+    !settled || selectedModule || STATIC_SECTION_IDS.has(selectedSectionId)
+      ? selectedSectionId
+      : FACTORY_TOTAL_ID
+
+  if (sectionId !== selectedSectionId && !settled?.isStale) setSelectedSectionId(sectionId)
+
+  // Resource supply keeps the selected section as its Back destination.
+  const activeModuleId = isResourceSupply ? RESOURCE_SUPPLY_ID : sectionId
+  const setActiveModuleId = (id: string) => {
+    setIsResourceSupply(id === RESOURCE_SUPPLY_ID)
+    if (id !== RESOURCE_SUPPLY_ID) setSelectedSectionId(id)
+  }
 
   useEffect(() => {
     if (!machineZoneAssignmentsStorageKey) {
@@ -354,14 +378,10 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
   const isModifiers = activeModuleId === MODIFIERS_ID
   const isContracts = activeModuleId === CONTRACTS_ID
   const isFactoryTotal = activeModuleId === FACTORY_TOTAL_ID
-  const isResourceSupply = activeModuleId === RESOURCE_SUPPLY_ID
   const isRequirements = activeModuleId === REQUIREMENTS_ID
   const isFocus = activeModuleId === FOCUS_DASHBOARD_ID
   const isResearch = activeModuleId === RESEARCH_MODULE_ID
-  const activeModule =
-    isModifiers || isContracts || isFactoryTotal || isFocus || isResearch || isResourceSupply || isRequirements
-      ? null
-      : (configuredModules.find(m => m.id === activeModuleId) ?? configuredModules[0])
+  const activeModule = isResourceSupply ? null : selectedModule
   const preset =
     activeModule && activeModule.defaultPresetId
       ? (activeModule.presets.find(p => p.id === activeModule.defaultPresetId) ??
@@ -667,9 +687,8 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
       setActiveModuleId(FACTORY_TOTAL_ID)
       return
     }
-    if (activeModuleId !== RESOURCE_SUPPLY_ID) setSupplyOriginId(activeModuleId)
     setSupplyResourceId(resourceId)
-    setActiveModuleId(RESOURCE_SUPPLY_ID)
+    setIsResourceSupply(true)
   }
 
   const page = (
@@ -688,14 +707,11 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
         requirementsId={REQUIREMENTS_ID}
         resultStale={settled.isStale || failed}
         focusId={FOCUS_DASHBOARD_ID}
-        onChange={id => {
-          if (id === RESOURCE_SUPPLY_ID && activeModuleId !== RESOURCE_SUPPLY_ID) setSupplyOriginId(activeModuleId)
-          setActiveModuleId(id)
-        }}
+        onChange={setActiveModuleId}
         researchId={RESEARCH_MODULE_ID}
         viewModuleIds={VIEW_MODULE_IDS}
-        backId={isResourceSupply ? supplyOriginId ?? undefined : undefined}
-        onBack={isResourceSupply && supplyOriginId ? () => setActiveModuleId(supplyOriginId) : undefined}
+        backId={isResourceSupply ? sectionId : undefined}
+        onBack={isResourceSupply ? () => setIsResourceSupply(false) : undefined}
       />
 
       {activeModule?.description && activeModule.id !== MINES_MODULE_ID && (

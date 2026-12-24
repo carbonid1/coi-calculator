@@ -118,6 +118,9 @@ test('recorded factory: browser → Next API → replayed game API → worker �
         byType: [{ prototypeId: 'FlatConveyorT3', name: 'Flat conveyor III', demandMw: 2,
           consumedMw: 2, maximumDemandMw: 4, entities: 100, transport: true }] } : undefined,
       saveId: state.saveId ?? fixture.saveId,
+      logisticsZones: state.tempArea
+        ? [...fixture.logisticsZones, { id: 1900001, name: 'Temp Area' }]
+        : fixture.logisticsZones,
       spaceStation: state.stationCrewDisabled === undefined ? fixture.spaceStation
         : { ...fixture.spaceStation, currentLevel: 4, crewDisabled: state.stationCrewDisabled },
       productionEntities: fixture.productionEntities.map(entity => state.researchRunning !== undefined && entity.prototypeId.startsWith('ResearchLab')
@@ -661,6 +664,44 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     assert.match(await page.evaluate(`document.querySelector('[aria-label="Supply sources"]').innerText`), /Reserves[\s\S]*48\.94/)
     await click('Back to Factory Total')
     assert.deepEqual(errors, [])
+  })
+
+  await t.test('falls back when sync removes an open area or supply origin', async () => {
+    const syncArea = async present => {
+      state.tempArea = present
+      await click('Sync now')
+      await ready()
+    }
+    const assertFactoryTotal = async () => {
+      assert.equal(await page.locator('h2').first().textContent(), 'Factory Total')
+      assert.deepEqual(await page.locator('nav [aria-current="page"]').allTextContents(), [
+        'Factory Total',
+      ])
+      assert.match(await text(), /Factory Summary/)
+    }
+
+    await syncArea(true)
+    await area('Temp Area')
+    await page.evaluate(`(() => {
+      const observer = new MutationObserver(() => {
+        if (!document.querySelector('[data-previous-result]')) return
+        window.pendingArea = document.querySelector('h2').textContent
+        observer.disconnect()
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+    })()`)
+    await syncArea(false)
+    assert.equal(await page.evaluate('window.pendingArea'), 'Temp Area')
+    await assertFactoryTotal()
+    await screenshot('removed-area')
+    await syncArea(true)
+    await assertFactoryTotal()
+    await area('Temp Area')
+    await click('Resource supply')
+    assert.ok(await page.getByRole('button', { name: 'Back to Temp Area' }).isVisible())
+    await syncArea(false)
+    await click('Back to Factory Total')
+    await assertFactoryTotal()
   })
 
   await t.test('syncs current inventory by keyboard without reloading and disables sync during the request', async () => {
