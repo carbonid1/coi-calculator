@@ -123,6 +123,7 @@ test('recorded factory: browser → Next API → replayed game API → worker �
         byType: [{ prototypeId: 'FlatConveyorT3', name: 'Flat conveyor III', demandMw: 2,
           consumedMw: 2, maximumDemandMw: 4, entities: 100, transport: true }] } : undefined,
       saveId: state.saveId ?? fixture.saveId,
+      focus: state.focus ?? fixture.focus,
       logisticsZones: state.tempArea
         ? [...fixture.logisticsZones, { id: 1900001, name: 'Temp Area' }]
         : fixture.logisticsZones,
@@ -912,9 +913,10 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     await click('Contracts')
     const nativeContract = fixture.contracts.established.find(contract => contract.importedProduct.productId === 'Product_TitaniumOre')
     const row = `[data-contract-id="${nativeContract.gameId}"]`
+    const summary = page.locator(`${row} > button`)
     const toggle = `${row} [role=switch]`
 
-    await page.locator(`${row} > button`).click()
+    await summary.click()
     await page.locator(toggle).click()
     await page.waitForFunction(`document.querySelector('${row}').dataset.fullThrottle === 'true'`, null, { timeout: 45_000 })
     const rates = await page.evaluate(`(() => {
@@ -925,15 +927,20 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     })()`)
 
     assert.ok(rates[0] > 0 && Math.abs(rates[0] - rates[1]) < 0.001, 'Full throttle imports at measured route capacity')
+    assert.match(await summary.textContent(), /1\.724 Unity per month/)
     assert.equal(await page.evaluate(`document.querySelector('[aria-label="Factory preset"]').textContent`), 'Baseline · modified')
     await screenshot('contracts-full-throttle')
+    state.focus = { ...fixture.focus, contractsUnityCost: { targetStep: 10, activeStep: 10 } }
     state.limitedConnections = true
     await page.reload()
     await ready()
+    await click('General Info')
+    assert.match(await text(), /→ Titanium Ore\s+-1\.293\b/)
     await click('Contracts')
     await page.waitForFunction(`document.querySelector('${row}').dataset.fullThrottle === 'true'`, null, { timeout: 45_000 })
     await page.waitForFunction(`document.querySelector('${row}').innerText.includes('Line limit')`, null, { timeout: 45_000 })
-    await page.locator(`${row} > button`).click()
+    assert.match(await summary.textContent(), /1\.293 Unity per month/)
+    await summary.click()
     assert.equal(await page.evaluate(`document.querySelector('${toggle}').getAttribute('aria-checked')`), 'true')
     const connectionDetails = await page.evaluate(`document.querySelector('${row}').innerText`)
 
@@ -944,6 +951,7 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     await page.locator(toggle).click()
     await page.waitForFunction(`document.querySelector('${row}').dataset.fullThrottle === 'false'`, null, { timeout: 45_000 })
     state.limitedConnections = false
+    state.focus = undefined
     assert.deepEqual(errors, [])
   })
 

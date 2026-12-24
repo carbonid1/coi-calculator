@@ -764,6 +764,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
           } : undefined}
           issues={contractResolution.issues}
           results={factoryResult.contractResults}
+          unityBudget={unityBudget}
         />
       )}
 

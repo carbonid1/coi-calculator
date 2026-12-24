@@ -2,6 +2,7 @@ import { Card, cn, Collapsible, Item, Switch, Text, Tooltip } from '@carbonid1/d
 import { Check, ChevronRight, CircleAlert, CirclePause, Ship, Unplug } from 'lucide-react'
 
 import { type Contract, type ContractRoute } from '../db/contracts'
+import { type UnityBudget } from '../db/unity'
 import {
   calculateContractWorkerBreakdown,
   type ContractResult,
@@ -20,6 +21,7 @@ interface Props {
   onFullThrottleChange?: (contractGameId: string, enabled: boolean) => void
   issues: SyncedContractIssue[]
   results: ContractResult[]
+  unityBudget: UnityBudget
 }
 
 const formatQuantity = (quantity: number) => parseFloat(quantity.toFixed(3)).toLocaleString()
@@ -192,15 +194,15 @@ const RouteDetails: React.FC<{
 
 const ActiveContractRow: React.FC<{
   result: ContractResult
+  unity: number
   fullThrottle: boolean
   onFullThrottleChange?: Props['onFullThrottleChange']
-}> = ({ result, fullThrottle, onFullThrottleChange }) => {
+}> = ({ result, unity, fullThrottle, onFullThrottleChange }) => {
   const resources = useResources()
   const { contract, exported, imported } = result
   const exportedResource = resources[contract.exchange.exported.resourceId]
   const importedResource = resources[contract.exchange.imported.resourceId]
   const workers = calculateContractWorkerBreakdown(contract).total
-  const unity = contract.unity.perProductionCycle + imported * contract.unity.per100Imported / 100
   const lineLimited = result.routes.some(route => getContractConnectionLimits(route, contract).some(connection => connection.limited))
 
   return (
@@ -246,7 +248,14 @@ const ActiveContractRow: React.FC<{
   )
 }
 
-export const ContractsView: React.FC<Props> = ({ issues, results, fullThrottlePreferences, onFullThrottleChange }) => {
+export const ContractsView: React.FC<Props> = ({
+  issues,
+  results,
+  unityBudget,
+  fullThrottlePreferences,
+  onFullThrottleChange,
+}) => {
+  const unityCosts = new Map(unityBudget.consumption.map(({ id, amount }) => [id, amount]))
   const stateCounts = new Map<string, number>()
 
   for (const result of results) {
@@ -292,6 +301,7 @@ export const ContractsView: React.FC<Props> = ({ issues, results, fullThrottlePr
             </div>
             <div className="space-y-xs">
               {results.map(result => <ActiveContractRow key={result.contract.gameId} result={result}
+                unity={unityCosts.get(`contract-${result.contract.id}`) ?? 0}
                 fullThrottle={fullThrottlePreferences[result.contract.gameId] === true}
                 onFullThrottleChange={onFullThrottleChange} />)}
             </div>
