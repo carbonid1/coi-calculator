@@ -47,16 +47,44 @@ describe('world-mine delivery', () => {
     expect(result.mineUnityPerCycle).toBe(1.6)
     expect(result.workers).toBe(180) // Assigned counts are authoritative, including enabled shore modules.
   })
-  it('can collect a paused mine buffer but never calls it sustained production', () => {
-    const mine = createWorldMine({ running: false, state: 'Paused', outputPerCycle: 0, bufferQuantity: 19000, workers: 0, unityPerCycle: 0 })
-    const route = createWorldRoute()
+  it('reserves whole pickups from a shared paused mine without duplicating stock or fuel', () => {
+    const mine = createWorldMine({
+      running: false,
+      state: 'Paused',
+      outputPerCycle: 0,
+      bufferQuantity: 19000,
+      workers: 0,
+      unityPerCycle: 0,
+    })
+    const first = createWorldRoute()
+    const second = createWorldRoute(8, 200)
+    const world = createWorldState(mine, first)
 
-    route.operation.ship!.availableCargo[0]!.quantity = 19000
-    const result = calculateWorldMines(createWorldState(mine, route))
+    first.operation.ship!.availableCargo[0]!.quantity = 19000
+    second.operation.ship!.availableCargo[0]!.quantity = 19000
+    for (const routes of [[first], [first, second], [second, first]]) {
+      const result = calculateWorldMines({ ...world, routes })
 
-    expect(result.supplies.sulfur).toBe(2400)
-    expect(result.sustainedSupplies.sulfur).toBe(0)
-    expect(result.routes[0]!.burstCyclesRemaining).toBeCloseTo(19000 / 2400)
+      expect(result.supplies.sulfur).toBe(2400)
+      expect(result.sustainedSupplies.sulfur).toBe(0)
+      expect(result.fuelDemands.hydrogen).toBe(200)
+      const departing = result.routes.find(route => route.delivered.sulfur === 2400)
+
+      expect(departing?.route.depotEntityId).toBe(first.depotEntityId)
+      expect(departing?.burstCyclesRemaining).toBeCloseTo(19000 / 2400)
+    }
+
+    world.routes.push(second)
+    mine.bufferQuantity = 19200
+    mine.bufferCapacity = 19200
+    for (const route of world.routes) {
+      Object.assign(route.operation.ship!.availableCargo[0]!, { quantity: 19200, capacity: 19200 })
+    }
+    const both = calculateWorldMines(world)
+
+    expect(both.supplies.sulfur).toBe(4800)
+    expect(both.fuelDemands.hydrogen).toBe(400)
+    expect(both.routes.map(route => route.burstCyclesRemaining)).toEqual([4, 4])
   })
   it('preserves cargo already aboard when the ship is paused', () => {
     const world = createWorldState()
@@ -84,16 +112,28 @@ describe('world-mine delivery', () => {
     expect(result.fuelComplete).toBe(false)
     expect(result.routes[0]!.fuelPerCycle).toBeNull()
   })
-  it('charges one voyage for a manual partial pickup', () => {
-    const world = createWorldState(createWorldMine({ running: false, state: 'Paused', outputPerCycle: 0, bufferQuantity: 500 }))
+  it('charges one voyage for a manual partial pickup alongside a full load', () => {
+    const mine = createWorldMine({
+      running: false,
+      state: 'Paused',
+      outputPerCycle: 0,
+      bufferQuantity: 11000,
+    })
+    const world = createWorldState(mine)
+    const manual = world.routes[0]!.operation.ship!
+    const second = createWorldRoute(8, 200)
 
-    world.routes[0]!.operation.ship!.availableCargo[0]!.quantity = 500
-    world.routes[0]!.operation.ship!.departureRequested = true
+    manual.availableCargo[0]!.quantity = 500
+    expect(calculateWorldMines(world).supplies.sulfur).toBe(0)
+    manual.departureRequested = true
+    second.operation.ship!.availableCargo[0]!.quantity = 11000
+    world.routes.push(second)
     const result = calculateWorldMines(world)
 
-    expect(result.supplies.sulfur).toBe(125)
-    expect(result.fuelDemands.hydrogen).toBe(200)
+    expect(result.supplies.sulfur).toBe(2400 + 125)
+    expect(result.fuelDemands.hydrogen).toBe(400)
     expect(result.routes[0]!.burstCyclesRemaining).toBe(4)
+    expect(result.routes[1]!.burstCyclesRemaining).toBeCloseTo(10500 / 2400)
   })
   it('uses a smaller enabled mine buffer to size recurring pickups', () => {
     const world = createWorldState(createWorldMine({ bufferCapacity: 1000, outputPerCycle: 250, capacityPerCycle: 250 }), createWorldRoute(1))
@@ -117,6 +157,38 @@ describe('world-mine delivery', () => {
     expect(result.supplies.sulfur).toBe(1200)
     expect(result.supplies.water).toBe(50)
     expect(result.fuelDemands.hydrogen).toBe(200)
+  })
+  it('preserves feasible mixed voyages regardless of module order', () => {
+    const paused = { running: false, state: 'Paused', outputPerCycle: 0 }
+    const world = createWorldState(createWorldMine({ ...paused, bufferQuantity: 8400 }))
+    const water = { productId: 'Product_Water', name: 'Water' }
+    const coal = { productId: 'Product_Coal', name: 'Coal' }
+    const slow = world.routes[0]!
+
+    world.mines.push(
+      createWorldMine({ ...paused, entityId: 2, product: water, bufferQuantity: 1200 }),
+      createWorldMine({ ...paused, entityId: 3, product: coal, bufferQuantity: 8400 }),
+    )
+    slow.ship!.journeyDurationSeconds = 420
+    slow.modules[7]!.selectedProduct = water
+    for (const depot of [200, 300]) {
+      const route = createWorldRoute(8, depot)
+
+      for (const slot of route.modules.slice(1)) slot.selectedProduct = coal
+      world.routes.push(route)
+    }
+    for (const route of world.routes) {
+      route.operation.ship!.availableCargo = world.mines.map(mine => ({
+        product: mine.product,
+        quantity: mine.bufferQuantity,
+        capacity: mine.bufferCapacity,
+      }))
+    }
+    const full = calculateWorldMines(world)
+
+    expect(full.fuelDemands.hydrogen).toBe(500)
+    slow.modules.reverse()
+    expect(calculateWorldMines(world).supplies).toEqual(full.supplies)
   })
   it('keeps missing-fuel pressure while withholding blocked deliveries', () => {
     const world = createWorldState()

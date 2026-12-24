@@ -21,15 +21,35 @@ export const getBalancedWorldResources = ({ world, fullThrottle }: WorldMinePlan
 /** Limit deliveries, keeping the live enabled crew and mine operating costs intact. */
 export const limitWorldMineDeliveries = (full: WorldMineResult, targets: Partial<Record<ResourceId, number>>): WorldMineResult => {
   const supplies: WorldMineResult['supplies'] = {}, sustainedSupplies: WorldMineResult['supplies'] = {}, fuelDemands: WorldMineResult['supplies'] = {}
+  const limits = new Map<ResourceId, { ratio: number; drawRatio: number }>()
+
+  for (const [id, target] of typedEntries(targets)) {
+    const supply = full.supplies[id] ?? 0
+
+    if (supply <= 0 || target >= supply) continue
+    const ratio = Math.max(0, target) / supply
+    // Production freed by limiting one route can cover another ship's delivery.
+    // Only the pooled shortfall draws stock, in proportion to each unmet load.
+    const unmet = full.routes.reduce(
+      (total, route) =>
+        total + Math.max(0, (route.delivered[id] ?? 0) * ratio - (route.sustained[id] ?? 0)),
+      0,
+    )
+    const draw = Math.max(0, target - (full.sustainedSupplies[id] ?? 0))
+
+    limits.set(id, { ratio, drawRatio: unmet > 0 ? Math.min(1, draw / unmet) : 0 })
+  }
   const routes = full.routes.map(route => {
     const delivered = { ...route.delivered }, sustained = { ...route.sustained }
 
     for (const [id, quantity] of typedEntries(delivered)) {
-      const target = targets[id]
-      const ratio = target === undefined ? 1 : Math.min(1, Math.max(0, target) / (full.supplies[id] || Infinity))
+      const limit = limits.get(id)
+      const original = route.sustained[id] ?? 0
 
-      delivered[id] = quantity * ratio
-      sustained[id] = Math.min(route.sustained[id] ?? 0, delivered[id])
+      delivered[id] = quantity * (limit?.ratio ?? 1)
+      const unmet = Math.max(0, delivered[id] - original)
+
+      sustained[id] = limit ? delivered[id] - unmet * limit.drawRatio : original
       supplies[id] = (supplies[id] ?? 0) + delivered[id]
       sustainedSupplies[id] = (sustainedSupplies[id] ?? 0) + sustained[id]
     }

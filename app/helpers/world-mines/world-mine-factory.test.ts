@@ -4,7 +4,7 @@ import { createReservesModule } from '../../db/modules/reserves'
 import { resolvePlanningBaselines } from '../../db/planning-baselines'
 import { activeContracts } from '../../test-fixtures/active-contracts'
 import { calculateFactoryTotal } from '../../test-fixtures/factory-total'
-import { createWorldState } from '../../test-fixtures/world-mines'
+import { createWorldRoute, createWorldState } from '../../test-fixtures/world-mines'
 import { calculateFactoryCalculation } from '../factory-calculation/factory-calculation'
 import { calculateReserveRunway, getReserveDrawPerProductionCycle } from '../reserves/reserves'
 import { calculateWorldMines } from './calculate-world-mines'
@@ -71,19 +71,25 @@ it('counts only verified depot storage, deduplicates shared buffers, and withhol
   expect(getWorldMineLocalStock(routes, 'sulfur', storages)).toBeNull()
 })
 
-it('draws offshore stock only for balanced deliveries above sustained production', () => {
+it.each([1, 2])('draws offshore stock only above sustained production with %i ships', count => {
   const world = createWorldState()
 
+  if (count === 2) world.routes.push(createWorldRoute(8, 200))
   world.mines[0]!.bufferQuantity = 19000
-  world.routes[0]!.operation.ship!.availableCargo[0]!.quantity = 19000
+  for (const route of world.routes) route.operation.ship!.availableCargo[0]!.quantity = 19000
   const full = calculateWorldMines(world)
-  const covered = limitWorldMineDeliveries(full, { sulfur: 100 })
+
+  for (const sulfur of [100, 432]) {
+    const covered = limitWorldMineDeliveries(full, { sulfur })
+
+    expect(covered.sustainedSupplies.sulfur).toBeCloseTo(sulfur)
+    expect(covered.routes.every(route => route.burstCyclesRemaining === null)).toBe(true)
+  }
   const burst = limitWorldMineDeliveries(full, { sulfur: 600 })
 
-  expect(covered.sustainedSupplies.sulfur).toBeCloseTo(100)
-  expect(covered.routes[0]!.burstCyclesRemaining).toBeNull()
   expect(burst.sustainedSupplies.sulfur).toBeCloseTo(432)
   expect(burst.routes[0]!.burstCyclesRemaining).toBeCloseTo(19000 / 168)
+  expect(burst.routes[0]!.delivered.sulfur).toBeCloseTo((600 * 2400) / full.supplies.sulfur!)
 })
 
 it('keeps a shared voyage cost and recalculates finite stock horizons when balancing mixed cargo', () => {

@@ -27,6 +27,103 @@ const add = (values: Quantities, id: ResourceId, quantity: number) => {
 const entries = (values: Quantities) => typedEntries(values)
 const EPSILON = 1e-6
 
+type CargoCandidate = WorldCargoResult & { cycleDuration: number }
+
+const allocateCargo = (
+  candidates: CargoCandidate[],
+  offshore: Quantities,
+  production: Quantities,
+) => {
+  const remaining = { ...offshore }
+  const transport: Quantities = {}
+
+  for (const cargo of candidates) {
+    for (const [id, load] of entries(cargo.pickupLoads)) {
+      if (load > 0) add(transport, id, load / cargo.cycleDuration)
+    }
+  }
+
+  const ships = candidates.map(cargo => {
+    const visible = cargo.offshoreAvailable
+    const loads = entries(cargo.pickupLoads).flatMap(([id, load]) => {
+      if (load <= 0) return []
+      const totalRate = transport[id] ?? 0
+      const share = load / cargo.cycleDuration / totalRate
+
+      cargo.sustained[id] = Math.min(production[id] ?? 0, totalRate) * share
+      const stock = offshore[id] ?? 0
+
+      if (Math.min(stock, visible[id] ?? 0) < load - EPSILON) return []
+      return [{ id, load, covered: stock * share >= load - EPSILON }]
+    })
+    const covered = loads.filter(load => load.covered)
+
+    cargo.offshoreAvailable = {}
+    return {
+      cargo,
+      visible,
+      departing: Boolean(cargo.route.operation.ship?.departureRequested),
+      covered: covered.length > 0,
+      loads: (covered.length ? covered : loads).sort((a, b) => a.id.localeCompare(b.id)),
+    }
+  })
+
+  // Keep voyages already covered by proportional shares. Each mixed ship needs
+  // only one full product, leaving the rest for ships with fewer options.
+  ships.sort(
+    (a, b) =>
+      Number(b.covered) - Number(a.covered) ||
+      a.loads.length - b.loads.length ||
+      a.cargo.route.depotEntityId - b.cargo.route.depotEntityId,
+  )
+  for (const ship of ships) {
+    if (ship.departing) continue
+    const pickup = ship.loads.find(({ id, load }) => (remaining[id] ?? 0) >= load - EPSILON)
+
+    if (!pickup) continue
+    const { id, load } = pickup
+    const quantity = Math.min(load, remaining[id] ?? 0, ship.visible[id] ?? 0)
+
+    ship.cargo.offshoreAvailable[id] = quantity
+    remaining[id] = (remaining[id] ?? 0) - quantity
+    ship.departing = true
+  }
+
+  for (const [id, stock] of entries(remaining)) {
+    if (stock <= 0) continue
+    const carriers = ships.flatMap(({ cargo, visible, departing }) => {
+      const rate = (cargo.pickupLoads[id] ?? 0) / cargo.cycleDuration
+
+      return rate > 0 ? [{ cargo, rate, visible: visible[id] ?? 0, departing }] : []
+    })
+    const departing = carriers.filter(ship => ship.departing && ship.visible > 0)
+    const recipients = departing.length ? departing : carriers
+    const pool = { stock, rate: 0 }
+
+    // Fill outbound loads before assigning later trips' stock to burst estimates.
+    for (const currentTrip of [true, false]) {
+      if (pool.stock <= 0) break
+      const shares = recipients.map(({ cargo, rate, visible }) => {
+        const limit = currentTrip ? Math.min(visible, cargo.capacities[id] ?? 0) : visible
+
+        return { cargo, rate, room: limit - (cargo.offshoreAvailable[id] ?? 0) }
+      })
+
+      // Handle the tightest limits first so other ships can use their surplus.
+      pool.rate = shares.reduce((total, ship) => total + ship.rate, 0)
+      for (const { cargo, rate, room } of shares.sort(
+        (a, b) => a.room / a.rate - b.room / b.rate,
+      )) {
+        const quantity = Math.min(room, pool.stock, pool.stock * (rate / pool.rate))
+
+        add(cargo.offshoreAvailable, id, quantity)
+        pool.stock -= quantity
+        pool.rate -= rate
+      }
+    }
+  }
+}
+
 export const getWorldMineWorkers = (mine: SyncedWorldMine) => Math.max(mine.workers, mine.repaired && mine.running ? mine.workersNeeded : 0)
 export const getWorldCargoWorkers = (route: SyncedWorldCargoRoute) => (
   route.modules.reduce((total, module) => total + Math.max(module.workers, route.running && module.running
@@ -119,32 +216,11 @@ export const calculateWorldMines = (world: SyncedWorldState) => {
       unityPerCycle: 0, burstCyclesRemaining: null, status: state.status }
   })
   const blocked = new Set(['Paused', 'NoShip', 'CannotLeave', 'ShoreStorageFull', 'NoModulesBuilt', 'NoCargoCapacity', 'NotEnoughWorkers', 'UnknownJourney', 'UnknownFuel'])
-  const candidates = routes.filter((route): route is WorldCargoResult & { cycleDuration: number } => !blocked.has(route.status) && route.cycleDuration !== null)
-  const transport: Quantities = {}
+  const candidates = routes.filter(
+    (route): route is CargoCandidate => !blocked.has(route.status) && route.cycleDuration !== null,
+  )
 
-  for (const route of candidates) for (const [id, capacity] of entries(route.pickupLoads)) {
-    if (capacity > 0) add(transport, id, capacity / route.cycleDuration)
-  }
-
-  // Allocate a shared mine pool proportionally to each route's carrying rate.
-  // No route receives another copy of the same offshore inventory or production.
-  for (const [id, totalCapacity] of entries(transport)) {
-    const output = production[id] ?? 0
-    const sustainable = Math.min(output, totalCapacity)
-
-    for (const route of candidates) {
-      const capacity = route.pickupLoads[id] ?? 0
-
-      if (capacity <= 0) continue
-      const rate = capacity / route.cycleDuration
-      const share = rate / totalCapacity
-
-      route.sustained[id] = sustainable * share
-      const available = Math.min((offshore[id] ?? 0) * share, route.offshoreAvailable[id] ?? 0)
-
-      route.offshoreAvailable[id] = available
-    }
-  }
+  allocateCargo(candidates, offshore, production)
   const supplies: Quantities = {}, sustainedSupplies: Quantities = {}, fuelDemands: Quantities = {}
   const fuel = { complete: world.unassignedShipIds.length === 0 }
 
