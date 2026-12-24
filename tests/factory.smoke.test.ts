@@ -58,6 +58,42 @@ import { type SpaceStationLevelDefinition } from '../app/space-station-state'
 const capture = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/factory.json.gz', import.meta.url))).toString())
 const round = (value: number) => Number(value.toFixed(4)) || 0
 
+it.each(factoryPresets)(
+  'resolves $id building requirements with translated building names',
+  ({ id: presetId }) => {
+    const replay = (recording: unknown) => {
+      const snapshot = normalizeGameStateSnapshot(recording)
+
+      if (!snapshot) throw new Error('Recorded factory is incompatible')
+      const model = deriveCalculatorModel({
+        presetId,
+        snapshot,
+        machineZoneAssignments: {},
+        revision: 'translated-buildings',
+      })
+      const lines = model.configuredModules.flatMap(module => {
+        const preset = module.presets.find(preset => preset.id === module.defaultPresetId) ?? null
+
+        return buildModuleLines(module, preset, model.outputModifiers).lines
+      })
+
+      return lines.map(({ moduleId, recipe }) => ({
+        moduleId,
+        recipeId: recipe.id,
+        prototypeId: recipe.buildingData?.prototypeId,
+        workers: recipe.buildingData?.workers,
+        electricityKw: recipe.buildingData?.electricityKw,
+      }))
+    }
+    const expected = replay(capture)
+    const translated = structuredClone(capture)
+
+    for (const building of translated.buildingDefinitions) building.name = '建物'
+    expect(replay(translated)).toEqual(expected)
+  },
+  60_000,
+)
+
 it('plans a full research shutdown and reuses the depot for iron ore', () => {
   const snapshot = normalizeGameStateSnapshot(structuredClone(capture))
 

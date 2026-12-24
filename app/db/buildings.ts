@@ -1,4 +1,7 @@
 import { type BuildingDefinition } from '../building-state'
+import { syncedBuildingPrototypeIds } from '../helpers/area-building-sync/area-building-sync'
+import { solarPanels } from './solar'
+import { staticInfrastructureItems } from './static-infrastructure'
 
 export interface BuildingData {
   prototypeId?: string;
@@ -19,16 +22,38 @@ const syntheticBuildings: Record<string, BuildingData> = {
   'Eligible Storage': { workers: 0, electricityKw: 0 },
 }
 
-/** Stable bindings for calculator labels that differ from prototype names. */
+/** Calculator templates use fixed labels even when the game translates prototype names. */
 export const buildingPrototypeAliases: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(
+    staticInfrastructureItems
+      .filter(item => item.id !== 'vehicles')
+      .map(item => [item.building, syncedBuildingPrototypeIds[item.id]]),
+  ),
+  [solarPanels.standard.building]: syncedBuildingPrototypeIds.solarPanel,
+  [solarPanels.mono.building]: syncedBuildingPrototypeIds.solarPanelMono,
   'Seawater Pump': 'OceanWaterPumpT1',
   'Seawater Pump (Tall)': 'OceanWaterPumpLarge',
   'Groundwater Pump': 'LandWaterPump',
   'Research Lab IV': 'ResearchLab5',
   'Basic Rack': 'BasicServerRack',
+  'Data Center': 'DataCenter',
+  'Water Chiller': 'WaterChiller',
   'Power Generator II': 'PowerGeneratorT2',
   'Rubber Maker I': 'VacuumDistillationTower',
   'Clinic I': 'Hospital',
+  'Food Market': 'SettlementFoodModule',
+  'Food Market II': 'SettlementFoodModuleT2',
+  Transformer: 'SettlementPowerModule',
+  'Water Facility': 'SettlementWaterModule',
+  'Household Goods Module': 'SettlementHouseholdGoodsModule',
+  'Waste Collection': 'SettlementLandfillModule',
+  'Recyclables Collection': 'SettlementRecyclablesModule',
+  'Biomass Collection': 'SettlementBiomassModule',
+  'Internet Module': 'SettlementComputingModule',
+  Farm: 'FarmT1',
+  'Irrigated Farm': 'FarmT2',
+  Greenhouse: 'FarmT3',
+  'Greenhouse II': 'FarmT4',
 }
 const normalize = (name: string) => name.trim().toLocaleLowerCase('en-US')
 const quietBuildings = new Set([
