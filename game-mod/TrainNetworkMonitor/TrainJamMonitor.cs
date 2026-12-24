@@ -35,7 +35,6 @@ internal sealed class TrainJamMonitor : IDisposable
     private readonly List<TrainId> m_waitTrackingIdsToRemove =
         new List<TrainId>();
     private bool m_isRedAlertActive;
-    private bool m_pauseHandledForCurrentAlert;
 
     public TrainJamMonitor(
         NotificationProto fleetJamNotificationProto,
@@ -112,22 +111,15 @@ internal sealed class TrainJamMonitor : IDisposable
 
         int criticalThreshold = Math.Max(3, (int)Math.Ceiling(activeTrains * 0.1));
         bool isRedAlert = stuckTrains.Count >= criticalThreshold;
+        bool redAlertStarted = isRedAlert && !m_isRedAlertActive;
         syncTrainNotifications(stuckTrains, isRedAlert);
 
-        if (!isRedAlert)
+        if (redAlertStarted
+            && m_jsonConfig.GetBool(TrainNetworkSettingsKeys.PauseOnRedAlert)
+            && !m_simLoopEvents.IsSimPaused
+            && m_inputScheduler != null)
         {
-            m_pauseHandledForCurrentAlert = false;
-            return;
-        }
-
-        if (m_jsonConfig.GetBool(TrainNetworkSettingsKeys.PauseOnRedAlert)
-            && !m_pauseHandledForCurrentAlert)
-        {
-            m_pauseHandledForCurrentAlert = true;
-            if (!m_simLoopEvents.IsSimPaused && m_inputScheduler != null)
-            {
-                m_inputScheduler.ScheduleInputCmd(new SetSimPauseStateCmd(true));
-            }
+            m_inputScheduler.ScheduleInputCmd(new SetSimPauseStateCmd(true));
         }
     }
 
@@ -136,7 +128,6 @@ internal sealed class TrainJamMonitor : IDisposable
         deactivateAllTrainNotifications();
         clearTrainWaitTracking();
         m_isRedAlertActive = false;
-        m_pauseHandledForCurrentAlert = false;
     }
 
     private void syncTrainNotifications(
