@@ -39,7 +39,7 @@ internal sealed class MineStorageMonitor : IDisposable
 {
     private readonly EntitiesManager m_entities;
     private readonly ModJsonConfig m_config;
-    private readonly List<MineStorageRule> m_rules;
+    private List<MineStorageRule> m_rules;
     private readonly Queue<Action> m_pending = new Queue<Action>();
     private readonly bool m_loadFailed;
     private volatile MineStorageView m_view = new MineStorageView();
@@ -65,13 +65,17 @@ internal sealed class MineStorageMonitor : IDisposable
 
     public void QueueRefresh()
     {
-        enqueue(delegate { m_refreshChoices = true; if (!m_loadFailed) m_error = null; });
+        enqueue(delegate { m_refreshChoices = true; dismissError(); });
     }
+    public void QueueDismissError() { enqueue(dismissError); }
+    private void dismissError() { if (!m_loadFailed) m_error = null; }
+
     public void QueueSaveRule(MineStorageRule rule, Action<bool> completed)
     {
         MineStorageRule copy = rule.Copy();
         enqueue(delegate {
             MineStorageChoice[] towers = collectChoices(true), storages = collectChoices(false);
+            bool saved = false;
             if (m_loadFailed || !copy.IsValid())
                 m_error = m_loadFailed ? "Saved rules could not be loaded." : "Check the storages and thresholds.";
             else if (!selectable(towers, copy.TowerId, null)
@@ -87,17 +91,14 @@ internal sealed class MineStorageMonitor : IDisposable
                 // The list toggle and manual overrides may change while the editor is open.
                 if (previous != null) copy.Enabled = previous.Enabled;
                 copy.OwnsPause = previous != null && previous.OwnsPause && copy.Enabled;
-                if (previous != null) m_rules.Remove(previous);
-                m_rules.Add(copy);
-                m_rules.Sort((a, b) => a.TowerId.CompareTo(b.TowerId));
-                m_error = null;
-                Save();
-                completed(true);
-                m_refreshChoices = true;
-                return;
+                List<MineStorageRule> proposed = new List<MineStorageRule>(m_rules);
+                if (previous != null) proposed.Remove(previous);
+                proposed.Add(copy);
+                proposed.Sort((a, b) => a.TowerId.CompareTo(b.TowerId));
+                saved = tryApply(proposed);
             }
             m_refreshChoices = true;
-            completed(false);
+            completed(saved);
         });
     }
     private static bool selectable(MineStorageChoice[] choices, int id, string product)
@@ -111,16 +112,22 @@ internal sealed class MineStorageMonitor : IDisposable
     }
     public void QueueRemove(int towerId)
     {
-        enqueue(delegate { m_rules.RemoveAll(r => r.TowerId == towerId); Save(); });
+        enqueue(delegate {
+            List<MineStorageRule> proposed = new List<MineStorageRule>(m_rules);
+            if (proposed.RemoveAll(r => r.TowerId == towerId) > 0) tryApply(proposed);
+        });
     }
     public void QueueEnabled(int towerId, bool enabled)
     {
         enqueue(delegate {
-            MineStorageRule rule = m_rules.Find(r => r.TowerId == towerId);
-            if (rule == null) return;
+            int index = m_rules.FindIndex(r => r.TowerId == towerId);
+            if (index < 0) return;
+            MineStorageRule rule = m_rules[index].Copy();
             rule.Enabled = enabled;
             if (!enabled) rule.OwnsPause = false;
-            Save();
+            List<MineStorageRule> proposed = new List<MineStorageRule>(m_rules);
+            proposed[index] = rule;
+            tryApply(proposed);
         });
     }
 
@@ -236,12 +243,32 @@ internal sealed class MineStorageMonitor : IDisposable
         if (changed) Save();
     }
 
-    public void Save()
+    private bool tryApply(List<MineStorageRule> proposed)
     {
-        if (m_loadFailed) return;
+        if (!tryWrite(proposed))
+        {
+            m_error = "Could not save rules. Try again.";
+            return false;
+        }
+        m_rules = proposed;
+        m_error = null;
+        return true;
+    }
+
+    // Tower actions have already happened. Save their state without changing the editor result.
+    public void Save() { tryWrite(m_rules); }
+
+    private bool tryWrite(List<MineStorageRule> rules)
+    {
+        if (m_loadFailed) return false;
         string error;
-        if (!m_config.TrySetValue("rules", MineStorageRuleCodec.Encode(m_rules), out error))
-            Log.Error("Mine Storage Control: saving rules failed: " + error);
+        try
+        {
+            if (m_config.TrySetValue("rules", MineStorageRuleCodec.Encode(rules), out error)) return true;
+        }
+        catch (Exception exception) { error = exception.ToString(); }
+        Log.Error("Mine Storage Control: saving rules failed: " + error);
+        return false;
     }
 
     public void Dispose() { m_entities.EntityPauseStateChanged.RemoveNonSaveable(this, onPauseChanged); }

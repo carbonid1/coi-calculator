@@ -67,6 +67,7 @@ internal sealed class MineStoragePanel : Column
     private MineStorageChoice[] m_towerOptions;
     private MineStorageChoice[] m_storageOptions;
     private string m_structure;
+    private string m_validationError;
     private int m_editTower;
     private bool m_editEnabled = true;
     private bool m_saving;
@@ -143,7 +144,11 @@ internal sealed class MineStoragePanel : Column
                 Toggle toggle = new Toggle().Value(row.Rule.Enabled);
                 toggle.Tooltip(new LocStrFormatted("Off leaves the tower in its current pause state."));
                 toggle.SetFocusable(true);
-                toggle.OnValueChanged(value => m_monitor.QueueEnabled(towerId, value));
+                toggle.OnValueChanged(value => {
+                    // Rebuild from the live value even if the write leaves the rules unchanged.
+                    m_structure = null;
+                    m_monitor.QueueEnabled(towerId, value);
+                });
                 Column group = new Column(3.pt()).AlignItemsStretch();
                 Label status = label("").Color(Theme.InactiveColor);
                 group.Add(new Row(6.pt()) { toggle,
@@ -168,9 +173,9 @@ internal sealed class MineStoragePanel : Column
         {
             m_saving = false;
             m_save.RootElement.SetEnabled(true);
-            if (m_saveResult > 0) cancelEditor();
+            if (m_saveResult > 0) closeEditor();
         }
-        if (view.Error != null) error(view.Error);
+        showError(view.Error ?? m_validationError);
     }
 
     private void saveRule()
@@ -179,17 +184,18 @@ internal sealed class MineStoragePanel : Column
         MineStorageChoice tower = m_tower.SelectedValue;
         MineStorageChoice pause = m_pauseStorage.SelectedValue, resume = m_resumeStorage.SelectedValue;
         int high, low;
-        if (tower == null || !tower.IsUnique) { error("Select a uniquely named Mine control tower."); return; }
+        if (tower == null || !tower.IsUnique) { editorError("Select a uniquely named Mine control tower."); return; }
         if (pause == null || resume == null || !pause.IsUnique || !resume.IsUnique)
-        { error("Select both storages by their unique names."); return; }
+        { editorError("Select both storages by their unique names."); return; }
         if (!Int32.TryParse(m_pause.GetText(), out high) || !Int32.TryParse(m_resume.GetText(), out low)
             || low < 0 || low > 100 || high < 0 || high > 100)
-        { error("Use 0–100%."); return; }
+        { editorError("Use 0–100%."); return; }
         if (pause.Id == resume.Id && low >= high)
-        { error("For the same storage, resume must be lower than pause."); return; }
+        { editorError("For the same storage, resume must be lower than pause."); return; }
         MineStorageRule rule = new MineStorageRule { TowerId = tower.Id,
             PauseStorage = sensor(pause), ResumeStorage = sensor(resume),
             PausePercent = high, ResumePercent = low, Enabled = m_editEnabled };
+        m_validationError = null;
         m_error.Hide();
         m_saving = true; m_saveResult = 0;
         m_save.RootElement.SetEnabled(false);
@@ -209,7 +215,7 @@ internal sealed class MineStoragePanel : Column
         m_pause.Text(row.Rule.PausePercent.ToString());
         m_resume.Text(row.Rule.ResumePercent.ToString());
         m_editorTitle.Value(new LocStrFormatted("Edit rule"));
-        m_error.Hide(); m_editor.Show(); m_new.Hide();
+        editorError(null); m_editor.Show(); m_new.Hide();
     }
 
     private void beginNew()
@@ -221,19 +227,34 @@ internal sealed class MineStoragePanel : Column
         m_pauseStorage.SetValueIndex(-1, false); m_resumeStorage.SetValueIndex(-1, false);
         m_pause.Text("90"); m_resume.Text("10");
         m_editorTitle.Value(new LocStrFormatted("New rule"));
-        m_error.Hide(); m_editor.Show(); m_new.Hide();
+        editorError(null); m_editor.Show(); m_new.Hide();
     }
     private void cancelEditor()
     {
         if (m_saving) return;
+        editorError(null);
+        closeEditor();
+    }
+    private void closeEditor()
+    {
         m_editTower = 0;
-        m_editor.Hide(); m_error.Hide(); m_new.Show();
+        m_editor.Hide(); m_new.Show();
     }
     private void selectSensor(Dropdown<MineStorageChoice> dropdown, MineStorageSensor sensor)
     { select(dropdown, m_storageOptions, sensor.StorageIds.Length == 1 ? sensor.StorageIds[0] : -1); }
     private static MineStorageSensor sensor(MineStorageChoice choice)
     { return new MineStorageSensor { ProductId = choice.ProductId, StorageIds = new int[] { choice.Id } }; }
-    private void error(string message) { m_error.Value(new LocStrFormatted(message)).Show(); }
+    private void editorError(string message)
+    {
+        if (m_monitor.View.Error != null) m_monitor.QueueDismissError();
+        m_validationError = message;
+        showError(message);
+    }
+    private void showError(string message)
+    {
+        if (message == null) m_error.Hide();
+        else m_error.Value(new LocStrFormatted(message)).Show();
+    }
     private static string fill(MineStorageReading reading)
     { return reading.IsValid ? ((decimal)reading.Quantity * 100 / reading.Capacity).ToString("0.#") + "%" : "—"; }
     private static Label label(string text) { return new Label(new LocStrFormatted(text)); }
