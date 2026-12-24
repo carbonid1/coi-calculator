@@ -359,16 +359,58 @@ describe('game-state snapshot validation', () => {
       trainStation: null,
     }
 
-    expect(isGameStateSnapshot({ ...currentSnapshot, productionEntities: [reactor] })).toBe(true)
-    expect(isGameStateSnapshot({
-      ...currentSnapshot,
-      productionEntities: [{ ...reactor, nuclearReactor: null }],
-    })).toBe(false)
-    expect(isGameStateSnapshot({
-      ...currentSnapshot,
-      productionEntities: [reactor, reactor],
-    })).toBe(false)
+    const accepts = (...productionEntities: unknown[]) =>
+      isGameStateSnapshot({ ...currentSnapshot, productionEntities })
+
+    expect(accepts(reactor)).toBe(true)
+    expect(accepts(reactor, reactor)).toBe(false)
+    expect(accepts({ ...reactor, nuclearReactor: null })).toBe(false)
+    expect(accepts({ ...reactor, prototypeId: 'SiliconReactor' })).toBe(false)
+
+    const ordinary = { ...reactor, prototypeId: 'NuclearReactor' }
+    const invalidPower = { enrichmentStep: 0, targetPowerPercent: 401 }
+
+    expect(accepts(ordinary)).toBe(true)
+    expect(accepts({ ...ordinary, prototypeId: 'NuclearReactorT2' })).toBe(true)
+    expect(accepts({ ...ordinary, nuclearReactor: null })).toBe(true)
+    expect(accepts({ ...ordinary, nuclearReactor: undefined })).toBe(false)
+    expect(accepts({ ...ordinary, nuclearReactor: invalidPower })).toBe(false)
   })
+
+  it.each(['areaEntities', 'productionEntities'])(
+    'accepts station settings only on freight modules in %s',
+    list => {
+      const station = testNativeAreaEntities.find(entity => entity.trainStation)
+
+      if (!station) throw new Error('Recorded factory has no configured station')
+      const { entityId, running, zones } = station
+      const production = {
+        entityId,
+        running,
+        zones,
+        recipeIds: [],
+        nuclearReactor: null,
+        dataCenterRacks: null,
+      }
+      const entity = list === 'areaEntities' ? station : production
+      const accepts = (prototypeId: string, trainStation: unknown) =>
+        isGameStateSnapshot({
+          ...currentSnapshot,
+          [list]: [{ ...entity, prototypeId, trainStation }],
+        })
+      const empty = { isForLoading: false, selectedProduct: null }
+
+      for (const type of ['Loose', 'Unit', 'Fluid', 'Molten', 'Shielded', 'Shielded_ELEC']) {
+        expect(accepts(`TrainStation${type}`, empty), type).toBe(true)
+      }
+      for (const type of ['FuelNuclear', 'Empty', 'Root_ELEC']) {
+        expect(accepts(`TrainStation${type}`, empty), type).toBe(false)
+      }
+      expect(accepts('TrainStationLoose', null)).toBe(true)
+      expect(accepts('TrainStationLoose', undefined)).toBe(false)
+      expect(accepts('TrainStationLoose', { ...empty, selectedProduct: {} })).toBe(false)
+    },
+  )
 
   it('requires compact area recipes and prototype-specific area configuration', () => {
     const recipe = {

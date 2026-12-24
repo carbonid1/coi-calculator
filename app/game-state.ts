@@ -721,6 +721,12 @@ const normalizeMachineInventory = (value: unknown): SyncedMachineInventoryItem[]
   return machines
 }
 
+const nuclearReactorPrototypeIds = new Set([
+  'FastBreederReactor',
+  'NuclearReactor',
+  'NuclearReactorT2',
+])
+
 const isNuclearReactorConfiguration = (
   value: unknown,
 ): value is SyncedNuclearReactorConfiguration =>
@@ -731,9 +737,15 @@ const isNuclearReactorConfiguration = (
   value.targetPowerPercent <= 400
 
 const trainStationPrototypeIds = new Set([
+  'TrainStationFluid',
   'TrainStationFluid_ELEC',
+  'TrainStationLoose',
   'TrainStationLoose_ELEC',
+  'TrainStationMolten',
   'TrainStationMolten_ELEC',
+  'TrainStationShielded',
+  'TrainStationShielded_ELEC',
+  'TrainStationUnit',
   'TrainStationUnit_ELEC',
 ])
 
@@ -769,9 +781,10 @@ const isProductionEntity = (
   Array.isArray(value.zones) &&
   value.zones.every(isLogisticsZoneRef) &&
   new Set(value.zones.map(zone => zone.id)).size === value.zones.length &&
-  (value.prototypeId === 'FastBreederReactor'
-    ? isNuclearReactorConfiguration(value.nuclearReactor)
-    : value.nuclearReactor === null) &&
+  (value.nuclearReactor === null
+    ? value.prototypeId !== 'FastBreederReactor'
+    : nuclearReactorPrototypeIds.has(value.prototypeId) &&
+      isNuclearReactorConfiguration(value.nuclearReactor)) &&
   ((value.prototypeId === 'DataCenter' && isNonNegativeInteger(value.dataCenterRacks)) ||
     (value.prototypeId !== 'DataCenter' && value.dataCenterRacks === null)) &&
   (value.prototypeId.startsWith('Turbine')
