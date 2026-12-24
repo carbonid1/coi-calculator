@@ -867,7 +867,6 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
                 rainwaterYieldMultiplier={outputModifiers.rainwaterYield} />
               <MinesView
                 focusedTargetKey={focusedModuleTargetKey}
-                sourceResults={[]}
                 sinkResults={moduleResult.sinkResults.filter(hasBuildingInventory)}
               />
             </>
