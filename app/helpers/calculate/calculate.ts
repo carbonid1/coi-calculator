@@ -912,9 +912,7 @@ const calculateNetCore = (
     string,
     { consumed: number; produced: number }
   >();
-  const getActualModuleFlow = (moduleId: string, resourceId: ResourceId, mutable = false) => {
-    const key = moduleResourceKey(moduleId, resourceId);
-
+  const getActualModuleFlowByKey = (key: string, mutable = false) => {
     if (mutable) actualModuleFlows.markChanged(key);
     const existing = actualModuleFlows.get(key);
 
@@ -925,6 +923,8 @@ const calculateNetCore = (
 
     return flow;
   };
+  const getActualModuleFlow = (moduleId: string, resourceId: ResourceId, mutable = false) =>
+    getActualModuleFlowByKey(moduleResourceKey(moduleId, resourceId), mutable);
   const getUnreservedGlobalInput = (resourceId: ResourceId, ownKey?: string) => {
     const globalFlow = getFlow(resourceId);
     const reservedModuleKeys = new Set([
@@ -1216,55 +1216,73 @@ const calculateNetCore = (
       }
     }
   };
-  const getDrivingConsumption = (resourceId: ResourceId) => Math.max(
-    0,
-    getFlow(resourceId).consumed
-      - (surplusOnlyConsumption.get(resourceId) ?? 0)
-      - (moduleScopedInputConsumption.get(resourceId) ?? 0),
-  );
-  const getModuleDrivingConsumption = (moduleId: string, resourceId: ResourceId) => {
-    const key = moduleResourceKey(moduleId, resourceId);
+  // The feasibility search rolls back flows and reservations between probes.
+  // Prepare only fixed capacities, keys and demand scope here.
+  const prepareDemandOutputs = (line: ProductionLine, factor: number) =>
+    line.recipe.outputs
+      .filter(
+        output =>
+          !line.recipe.balanceOutputIds || line.recipe.balanceOutputIds.includes(output.resourceId),
+      )
+      .map(output => {
+        const { resourceId } = output;
+        const key = moduleResourceKey(line.moduleId, resourceId);
+        const requiresLocalOutput =
+          line.recipe.balanceOutputScope === "module" ||
+          resourceSupplyRules[resourceId] === "connections";
+        const moduleDemand = moduleFixedDemands.get(line.moduleId)?.[resourceId] ?? 0;
+        const hasModuleScopedDemand = moduleScopedInputKeysByResource.get(resourceId)?.has(key);
+        const globalOnly = !requiresLocalOutput && moduleDemand <= 0 && !hasModuleScopedDemand;
 
-    return Math.max(
-      0,
-      getActualModuleFlow(moduleId, resourceId).consumed
-        - (surplusOnlyModuleConsumption.get(key) ?? 0),
-    );
-  };
-  const getOutputDemandRatio = (
-    line: ProductionLine,
-    resourceId: ResourceId,
-    capacity: number,
-    globallyProduced: number,
-  ) => {
-    if (capacity <= 0) return 0;
+        return {
+          resourceId,
+          capacity: getRecipeOutputQuantity(line.recipe, output, outputModifiers) * factor,
+          fallbackCapacity: fallbackSourceCapacityByResource.get(resourceId) ?? 0,
+          moduleKey: globalOnly ? undefined : key,
+          requiresLocalOutput,
+          moduleSourceCapacity: totalModuleSourceCapacityByResource.get(key) ?? 0,
+        };
+      });
+  const getOutputDemandRatio = (outputs: ReturnType<typeof prepareDemandOutputs>) => {
+    const demand = { ratio: 0 };
 
-    const globalDemand = Math.max(
-      0,
-      getDrivingConsumption(resourceId) - globallyProduced,
-    );
-    const key = moduleResourceKey(line.moduleId, resourceId);
-    const requiresLocalOutput = line.recipe.balanceOutputScope === "module"
-      || resourceSupplyRules[resourceId] === "connections";
-    const moduleDemand = moduleFixedDemands.get(line.moduleId)?.[resourceId] ?? 0;
-    const hasModuleScopedDemand = moduleScopedInputKeysByResource
-      .get(resourceId)
-      ?.has(key) ?? false;
+    for (const output of outputs) {
+      const { resourceId, capacity, moduleKey } = output;
+      const flow = flows.get(resourceId);
 
-    if (!requiresLocalOutput && moduleDemand <= 0 && !hasModuleScopedDemand) return globalDemand / capacity;
-    const moduleFlow = getActualModuleFlow(line.moduleId, resourceId);
-    const moduleProduction = moduleFlow.produced
-      - (totalModuleSourceCapacityByResource.get(key) ?? 0);
-    const selectedSourceDemand = Math.max(
-      0,
-      getModuleDrivingConsumption(line.moduleId, resourceId) - moduleProduction,
-    );
+      if (!flow || flow.consumed <= 0 || capacity <= 0) continue;
 
-    if (requiresLocalOutput) {
-      return selectedSourceDemand / capacity;
+      // Fallback sources must not hide demand from internal producers. Primary
+      // sources, such as synced Gold reserves, satisfy demand before production.
+      const internallyProduced = flow.produced - output.fallbackCapacity;
+      const drivingConsumption = Math.max(
+        0,
+        flow.consumed -
+          (surplusOnlyConsumption.get(resourceId) ?? 0) -
+          (moduleScopedInputConsumption.get(resourceId) ?? 0),
+      );
+      const globalDemand = Math.max(0, drivingConsumption - internallyProduced);
+
+      if (moduleKey === undefined) {
+        demand.ratio = Math.max(demand.ratio, globalDemand / capacity);
+        continue;
+      }
+
+      const moduleFlow = getActualModuleFlowByKey(moduleKey);
+      const moduleProduction = moduleFlow.produced - output.moduleSourceCapacity;
+      const moduleConsumption = Math.max(
+        0,
+        moduleFlow.consumed - (surplusOnlyModuleConsumption.get(moduleKey) ?? 0),
+      );
+      const localDemand = Math.max(0, moduleConsumption - moduleProduction);
+      const required = output.requiresLocalOutput
+        ? localDemand
+        : Math.max(globalDemand, localDemand);
+
+      demand.ratio = Math.max(demand.ratio, required / capacity);
     }
 
-    return Math.max(globalDemand, selectedSourceDemand) / capacity;
+    return demand.ratio;
   };
   const getDrivenInputRatio = (line: ProductionLine) => {
     const drivingInputIds = new Set(line.drivingInputIds);
@@ -1392,6 +1410,44 @@ const calculateNetCore = (
     if (!progress2.changed) break;
   }
 
+  const prepareDemandLine = (line: ProductionLine) => {
+    const factor = lineFactor(line);
+
+    return {
+      line,
+      inputs: line.recipe.inputs.flatMap(input => {
+        const scoped =
+          line.recipe.balanceInputIds?.includes(input.resourceId) ||
+          ownedModuleSupplyKeysByResource.has(input.resourceId);
+
+        if (
+          !scoped &&
+          (!hardSuppliedIds.has(input.resourceId) || internallyProducedIds.has(input.resourceId))
+        )
+          return [];
+        return [
+          {
+            resourceId: input.resourceId,
+            scoped,
+            capacity: getRecipeInputQuantity(input, outputModifiers) * factor,
+          },
+        ];
+      }),
+      outputs: prepareDemandOutputs(line, factor),
+    };
+  };
+  const getDemandInputAvailability = (
+    line: ProductionLine,
+    resourceId: ResourceId,
+    scoped: boolean,
+  ) => {
+    if (scoped) return getAvailableInput(line, resourceId);
+    const flow = getFlow(resourceId);
+
+    return flow.produced - flow.consumed;
+  };
+  const demandPropagationLines: ReturnType<typeof prepareDemandLine>[] = [];
+
   // Propagate demand from consumers to producers. Internally produced inputs are
   // intentionally allowed to go temporarily negative because their upstream
   // recipes run later in this downstream-to-upstream pass. Explicit caller
@@ -1403,8 +1459,11 @@ const calculateNetCore = (
       continue;
     }
 
+    const prepared = prepareDemandLine(line);
+
+    demandPropagationLines.push(prepared);
+
     const currentRatio = allocationRatios.get(line) ?? 0;
-    const factor = lineFactor(line);
     const limit4 = {
       ratio: Math.min(
         remainingAllocationRatio(line),
@@ -1412,61 +1471,15 @@ const calculateNetCore = (
       ),
     };
 
-    for (const input of line.recipe.inputs) {
-      if (line.recipe.balanceInputIds?.includes(input.resourceId)) {
-        const available = getAvailableInput(line, input.resourceId);
-        const needed = getRecipeInputQuantity(input, outputModifiers) * factor;
+    for (const { resourceId, scoped, capacity } of prepared.inputs) {
+      const available = getDemandInputAvailability(line, resourceId, scoped);
 
-        if (needed > 0) limit4.ratio = Math.min(limit4.ratio, Math.max(0, available / needed));
-        continue;
-      }
-      if (ownedModuleSupplyKeysByResource.has(input.resourceId)) {
-        const available = getAvailableInput(line, input.resourceId);
-        const needed = getRecipeInputQuantity(input, outputModifiers) * factor;
-
-        if (needed > 0) limit4.ratio = Math.min(limit4.ratio, Math.max(0, available / needed));
-        continue;
-      }
-      if (!hardSuppliedIds.has(input.resourceId) || internallyProducedIds.has(input.resourceId)) continue;
-
-      const flow = getFlow(input.resourceId);
-      const available = flow.produced - flow.consumed;
-      const needed = getRecipeInputQuantity(input, outputModifiers) * factor;
-
-      if (needed > 0) limit4.ratio = Math.min(limit4.ratio, Math.max(0, available / needed));
+      if (capacity > 0) limit4.ratio = Math.min(limit4.ratio, Math.max(0, available / capacity));
     }
 
-    const outputDemandRatios = line.recipe.outputs.flatMap((output) => {
-      if (
-        line.recipe.balanceOutputIds
-        && !line.recipe.balanceOutputIds.includes(output.resourceId)
-      ) {
-        return [];
-      }
+    const ratio = Math.min(limit4.ratio, getOutputDemandRatio(prepared.outputs));
 
-      const flow = flows.get(output.resourceId);
-      const capacity = getRecipeOutputQuantity(line.recipe, output, outputModifiers) * factor;
-
-      if (!flow || flow.consumed <= 0 || capacity <= 0) return [];
-
-      // Fallback sources must not hide demand from internal producers. Primary
-      // sources, such as synced Gold reserves, satisfy demand before production.
-      const internallyProduced = flow.produced
-        - (fallbackSourceCapacityByResource.get(output.resourceId) ?? 0);
-
-      return [getOutputDemandRatio(
-        line,
-        output.resourceId,
-        capacity,
-        internallyProduced,
-      )];
-    });
-
-    limit4.ratio = outputDemandRatios.length > 0
-      ? Math.min(limit4.ratio, Math.max(...outputDemandRatios))
-      : 0;
-
-    applyRegularLine(line, limit4.ratio, currentRatio > 0);
+    applyRegularLine(line, ratio, currentRatio > 0);
   }
 
   const applyLowerPriorityLines = (linesToApply: ProductionLine[]) => {
@@ -1503,33 +1516,10 @@ const calculateNetCore = (
       }
 
       if (line.recipe.balanceBy === "output") {
-        const outputDemandRatios = line.recipe.outputs.flatMap((output) => {
-          if (
-            line.recipe.balanceOutputIds
-            && !line.recipe.balanceOutputIds.includes(output.resourceId)
-          ) {
-            return [];
-          }
-
-          const flow = flows.get(output.resourceId);
-          const capacity = getRecipeOutputQuantity(line.recipe, output, outputModifiers) * factor;
-
-          if (!flow || flow.consumed <= 0 || capacity <= 0) return [];
-
-          const internallyProduced = flow.produced
-            - (fallbackSourceCapacityByResource.get(output.resourceId) ?? 0);
-
-          return [getOutputDemandRatio(
-            line,
-            output.resourceId,
-            capacity,
-            internallyProduced,
-          )];
-        });
-
-        limit5.ratio = outputDemandRatios.length > 0
-          ? Math.min(limit5.ratio, Math.max(...outputDemandRatios))
-          : 0;
+        limit5.ratio = Math.min(
+          limit5.ratio,
+          getOutputDemandRatio(prepareDemandOutputs(line, factor)),
+        );
       }
 
       applyRegularLine(line, limit5.ratio, currentRatio > 0);
@@ -2010,29 +2000,6 @@ const calculateNetCore = (
       blockedRouteLines.set(blockedRoute, line);
     }
   };
-  // Recipe capacities and input scopes are constant throughout a solve. The
-  // feasibility search below propagates demand hundreds of times; only flows
-  // and the remaining shared capacity need to be checked again.
-  const demandPropagationLines = demandBalancedLines.filter(line => line.activeBuildings !== 0).map(line => {
-    const factor = lineFactor(line);
-
-    return {
-      line,
-      inputs: line.recipe.inputs.flatMap(input => {
-        const scoped = line.recipe.balanceInputIds?.includes(input.resourceId)
-          || ownedModuleSupplyKeysByResource.has(input.resourceId);
-
-        if (!scoped && (!hardSuppliedIds.has(input.resourceId) || internallyProducedIds.has(input.resourceId))) return [];
-        return [{ resourceId: input.resourceId, scoped, capacity: getRecipeInputQuantity(input, outputModifiers) * factor }];
-      }),
-      outputs: line.recipe.outputs
-        .filter(output => !line.recipe.balanceOutputIds || line.recipe.balanceOutputIds.includes(output.resourceId))
-        .map(output => ({
-          resourceId: output.resourceId,
-          capacity: getRecipeOutputQuantity(line.recipe, output, outputModifiers) * factor,
-        })),
-    };
-  });
   const propagateAdditionalDemand = () => {
     for (const pass3 = { iteration: 0 }; pass3.iteration < demandBalancedLines.length; pass3.iteration += 1) {
       const progress3 = {
@@ -2054,34 +2021,13 @@ const calculateNetCore = (
 
         for (const { resourceId, scoped, capacity } of inputs) {
           if (capacity <= 0) continue;
-          const available = scoped
-            ? getAvailableInput(line, resourceId)
-            : getFlow(resourceId).produced - getFlow(resourceId).consumed;
+          const available = getDemandInputAvailability(line, resourceId, scoped);
 
           limit7.ratio = Math.min(limit7.ratio, Math.max(0, available / capacity));
         }
 
         if (limit7.ratio <= 1e-9) continue;
-        const demand = {
-          outputDemandRatio: 0,
-        };
-
-        for (const { resourceId, capacity } of outputs) {
-          const flow = flows.get(resourceId);
-
-          if (!flow || flow.consumed <= 0 || capacity <= 0) continue;
-          const internallyProduced = flow.produced
-            - (fallbackSourceCapacityByResource.get(resourceId) ?? 0);
-
-          demand.outputDemandRatio = Math.max(demand.outputDemandRatio, getOutputDemandRatio(
-            line,
-            resourceId,
-            capacity,
-            internallyProduced,
-          ));
-        }
-
-        limit7.ratio = Math.min(limit7.ratio, demand.outputDemandRatio);
+        limit7.ratio = Math.min(limit7.ratio, getOutputDemandRatio(outputs));
 
         if (limit7.ratio <= 1e-9) continue;
 
