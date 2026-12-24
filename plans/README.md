@@ -39,19 +39,19 @@ Run `ai:improve` to review drafts, deliver ready plans, reconcile open work or a
 | [031 Keep Bridge and native fuel data in the same in-game month](031-snapshot-month.md) | DONE | `d600e70` |
 | [032 Run game-independent mod checks without an installed game](032-portable-mod-tests.md) | DONE | `77b4f7c` |
 | [033 Keep the previous Mine Storage rule active when saving fails](033-mine-rule-save.md) | DONE | `53406f7` |
-| [034 Accept Bridge configurations for ordinary station modules and reactors](034-bridge-configs.md) | READY | — |
-| [035 Use local pump capacity before importing the balance](035-local-pumps.md) | READY | — |
-| [036 Reserve feasible cargo pickups from shared offshore stock](036-shared-pickups.md) | READY | — |
-| [037 Reject snapshots missing required building definitions](037-building-coverage.md) | READY | — |
-| [038 Keep input-balanced processing within its local supply](038-local-casters.md) | READY | — |
-| [044 Reject unsupported products in required recipe bindings](044-recipe-products.md) | READY | — |
-| [045 Count fixed pooled transfer shortages once](045-transfer-shortfall.md) | READY | — |
-| [046 Route shared cargo through ships that can sail](046-fuel-eligible-ships.md) | READY | — |
-| [039 Show the focused Unity cost in Contracts](039-contract-unity.md) | READY | — |
-| [040 Use each lab tier for station demand and Unity](040-lab-costs.md) | READY | — |
-| [041 Recover the Supply trail when an area disappears](041-supply-scope.md) | READY | — |
-| [042 Show blocked shipping in the world mine summary](042-shipping-status.md) | READY | — |
-| [043 Require an explicit sensor choice after a storage changes product](043-sensor-product.md) | READY | — |
+| [034 Accept Bridge configurations for ordinary station modules and reactors](034-bridge-configs.md) | DONE | `2536a03` |
+| [035 Use local pump capacity before importing the balance](035-local-pumps.md) | DONE | `9ec8028` |
+| [036 Reserve feasible cargo pickups from shared offshore stock](036-shared-pickups.md) | DONE | `82decf4` |
+| [037 Reject snapshots missing required building definitions](037-building-coverage.md) | DONE | `d594929` |
+| [038 Keep input-balanced processing within its local supply](038-local-casters.md) | DONE | `c1649a0` |
+| [044 Reject unsupported products in required recipe bindings](044-recipe-products.md) | DONE | `9fac03e` |
+| [045 Count fixed pooled transfer shortages once](045-transfer-shortfall.md) | DONE | `6e72965` |
+| [046 Route shared cargo through ships that can sail](046-fuel-eligible-ships.md) | DONE | `c4dab0f` |
+| [039 Show the focused Unity cost in Contracts](039-contract-unity.md) | DONE | `a4f3770` |
+| [040 Use each lab tier for station demand and Unity](040-lab-costs.md) | DONE | `2b7c553` |
+| [041 Recover the Supply trail when an area disappears](041-supply-scope.md) | DONE | `6912110` |
+| [042 Show blocked shipping in the world mine summary](042-shipping-status.md) | DONE | `3011733` |
+| [043 Require an explicit sensor choice after a storage changes product](043-sensor-product.md) | DONE | `e580958` |
 
 ## Dependency notes
 
@@ -67,6 +67,7 @@ None.
 ## Findings considered and rejected
 
 - The production dependency audit traced its high and critical entries to lint and build tools. No affected use in the calculator runtime or mod distribution surfaced.
+- A synthetic Water link plus a factory-wide groundwater reserve can overproduce. The app only configures produce-to-demand links for Sea Water, so defer this allocation change until Water links are available.
 
 ## Planning decisions
 
