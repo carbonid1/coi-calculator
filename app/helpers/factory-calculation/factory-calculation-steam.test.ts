@@ -415,6 +415,140 @@ it.each([true, false])('starts linked Steam production within one shared machine
   expect(rows.find(row => row.moduleId === target.id)?.used).toBeCloseTo(10)
 })
 
+const pump = (id: string, quantity: number, resourceId: 'seaWater' | 'water' = 'seaWater') =>
+  recipe(id, {
+    group: 'source',
+    sourceMode: 'module-demand-capped',
+    outputs: [{ resourceId, quantity }],
+  })
+const steelWithPump = (capacity: number) => {
+  const steel = moduleWith('Steel', [
+    pump('local', capacity || 6),
+    recipe('desalinate', {
+      balanceBy: 'output',
+      inputs: [{ resourceId: 'seaWater', quantity: 10 }],
+      outputs: [{ resourceId: 'water', quantity: 10 }],
+    }),
+  ])
+
+  if (capacity === 0) steel.presets[0]!.activeBuildings.local = 0
+  steel.presets[0]!.fixedDemands = { water: 6 }
+  return steel
+}
+const pumpLink = (
+  source: Module,
+  target: Module,
+  resourceId: 'seaWater' | 'water' = 'seaWater',
+): ModuleResourceLink => ({
+  id: source.id,
+  resourceId,
+  mode: 'produce-to-demand',
+  sourceModuleId: source.id,
+  sourceModuleName: source.name,
+  targetModuleId: target.id,
+  targetModuleName: target.name,
+})
+
+it.each([
+  { local: 6, remote: 6, requested: 0, delivered: 0 },
+  { local: 2, remote: 6, requested: 4, delivered: 4 },
+  { local: 2, remote: 1, requested: 4, delivered: 1 },
+  { local: 0, remote: 6, requested: 6, delivered: 6 },
+])(
+  'uses local Sea Water before requesting the balance (%j)',
+  ({ local, remote, requested, delivered }) => {
+    const copper = moduleWith('Copper', [pump('remote', remote)])
+    const steel = steelWithPump(local)
+    const modules = [copper, steel]
+    const result = calculate(modules, [pumpLink(copper, steel)])
+
+    expect(result.linkedModulesResult.transfers[0]).toMatchObject({
+      requestedQuantity: requested,
+      quantity: delivered,
+    })
+    expect(
+      getResourceSupplyRows(modules, result, 'seaWater').find(row => row.moduleId === steel.id),
+    ).toMatchObject({ produced: local, used: local + delivered, balance: 0 })
+    expect(result.factoryResult.flows.find(flow => flow.resourceId === 'seaWater')).toMatchObject({
+      produced: local + delivered,
+      consumed: 6,
+      net: local + delivered - 6,
+    })
+  },
+)
+
+it.each([
+  { pooled: true, local: 6 },
+  { pooled: false, local: 2 },
+])('keeps fixed Water demand on its link (%j)', ({ pooled, local }) => {
+  const copper = moduleWith('Copper', [pump('remote', 6, 'water')])
+  const steel = moduleWith('Steel', [pump('local', local, 'water')], pooled)
+
+  steel.presets[0]!.fixedDemands = { water: 6 }
+  const modules = [copper, steel]
+  const result = calculate(modules, [pumpLink(copper, steel, 'water')])
+
+  expect(result.linkedModulesResult.transfers[0]).toMatchObject({
+    requestedQuantity: 6,
+    quantity: 6,
+  })
+  expect(
+    getResourceSupplyRows(modules, result, 'water').find(row => row.moduleId === steel.id),
+  ).toMatchObject({ produced: 0, used: 6, balance: 0 })
+})
+
+it.each(['produce-to-demand', 'surplus-only'] as const)(
+  'reserves pumps for onward demand only (%s)',
+  mode => {
+    const copper = moduleWith('Copper', [pump('remote', 6)])
+    const steel = steelWithPump(8)
+    const exhaust = moduleWith('Exhaust', [])
+
+    exhaust.presets[0]!.fixedDemands = { seaWater: 6 }
+    const result = calculate(
+      [copper, steel, exhaust],
+      [
+        pumpLink(copper, steel),
+        { ...pumpLink(steel, exhaust), mode, exportAllSurplus: mode === 'surplus-only' },
+      ],
+    )
+
+    expect(result.linkedModulesResult.transfers.map(link => link.quantity)).toEqual(
+      mode === 'produce-to-demand' ? [4, 6] : [0, 0],
+    )
+  },
+)
+
+it.each([
+  { resourceId: 'seaWater', fixedDemands: { salt: 6 } },
+  { resourceId: 'water', fixedDemands: { water: 4, salt: 2 } },
+] as const)(
+  'pumps only the local share alongside committed $resourceId deliveries',
+  ({ resourceId, fixedDemands }) => {
+    const copper = moduleWith('Copper', [
+      recipe('overflow', { outputs: [{ resourceId, quantity: 4 }] }),
+    ])
+    const steel = moduleWith('Steel', [
+      pump('local', 6, resourceId),
+      recipe('consumer', {
+        balanceBy: 'output',
+        inputs: [{ resourceId, quantity: 10 }],
+        outputs: [{ resourceId: 'salt', quantity: 10 }],
+      }),
+    ])
+
+    steel.presets[0]!.fixedDemands = fixedDemands
+    const modules = [copper, steel]
+    const result = calculate(modules, [
+      { ...pumpLink(copper, steel, resourceId), mode: 'surplus-only', exportAllSurplus: true },
+    ])
+
+    expect(
+      getResourceSupplyRows(modules, result, resourceId).find(row => row.moduleId === steel.id),
+    ).toMatchObject({ produced: 2, used: 6, balance: 0 })
+  },
+)
+
 it('sizes a pooled target’s link against factory demand and its own Steam production', () => {
   const source = moduleWith('Boiler', [recipe('steam-source', {
     group: 'source', sourceMode: 'module-demand-capped', outputs: [{ resourceId: 'steamHigh', quantity: 10 }],

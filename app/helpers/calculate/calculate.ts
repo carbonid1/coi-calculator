@@ -2435,6 +2435,9 @@ const calculateNetCore = (
               ), 0)
             : total
         ), moduleFixedDemands.get(line.moduleId)?.[output.resourceId] ?? 0);
+        const localDeliveries = resourceSupplyRules[output.resourceId] === "connections"
+          ? moduleSuppliedResources.get(line.moduleId)?.[output.resourceId] ?? 0
+          : 0;
         const moduleProduced = regularResults.reduce((total, result) => (
           result.moduleId === line.moduleId
             ? total + result.actualOutputs.reduce((outputTotal, actualOutput) => (
@@ -2443,7 +2446,7 @@ const calculateNetCore = (
                   : outputTotal
               ), 0)
             : total
-        ), 0);
+        ), localDeliveries);
 
         remainingModuleSourceDemand.set(
           key,

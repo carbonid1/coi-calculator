@@ -14,6 +14,7 @@ import {
   type RegularResult,
 } from '../calculate/calculate'
 import {
+  getRecipeOutputQuantity,
   type RecipeModifierMultipliers,
 } from '../modifiers/recipe-output'
 import {
@@ -91,6 +92,7 @@ const getResultFlow = (
   const totals = {
     consumed: 0,
     produced: 0,
+    pumped: 0,
   }
   const results: readonly (RegularResult | PassiveResult)[] = [
     ...calculation.regularResults,
@@ -105,11 +107,13 @@ const getResultFlow = (
       if (input.resourceId === resourceId) totals.consumed += input.quantity
     }
     for (const output of result.actualOutputs) {
-      if (output.resourceId === resourceId) totals.produced += output.quantity
+      if (output.resourceId !== resourceId) continue
+      totals.produced += output.quantity
+      if (result.recipe.sourceMode === 'module-demand-capped') totals.pumped += output.quantity
     }
   }
 
-  return { consumed: totals.consumed, produced: totals.produced }
+  return totals
 }
 
 const getFlowResourceIds = (moduleId: string, calculation: Calculation) => new Set(
@@ -127,36 +131,39 @@ const getFlowResourceIds = (moduleId: string, calculation: Calculation) => new S
   )),
 )
 
-const getLocalExternalNeed = (
+const getLocalBalance = (
   moduleId: string,
   run: ModuleRun,
   resourceId: ResourceId,
+  supplied: number,
+  pumpCapacity = 0,
 ) => {
   const flow = getResultFlow(moduleId, run.calculation, resourceId)
   const fixedDemand = run.preset?.fixedDemands?.[resourceId] ?? 0
-  const outgoingDemand = run.outgoingDemands[resourceId] ?? 0
+  const balance = flow.produced + supplied - flow.consumed - fixedDemand
 
-  return Math.max(
-    0,
-    flow.consumed + fixedDemand + outgoingDemand - flow.produced,
-  )
+  // A planning probe can leave local pumps idle. Count only unused capacity
+  // needed for consumption and reservations, never as exportable surplus.
+  const needed = Math.max(0, (run.outgoingDemands[resourceId] ?? 0) - balance)
+
+  return balance + Math.min(needed, Math.max(0, pumpCapacity - flow.pumped))
 }
 
 const getLocalAvailable = (
   moduleId: string,
   run: ModuleRun,
   resourceId: ResourceId,
+  pumpCapacity?: number,
 ) => {
-  const flow = getResultFlow(moduleId, run.calculation, resourceId)
-  const fixedDemand = run.preset?.fixedDemands?.[resourceId] ?? 0
   const supplied = run.suppliedResources[resourceId] ?? 0
+  const balance = getLocalBalance(moduleId, run, resourceId, supplied, pumpCapacity)
   const recoverable = resourceSupplyRules[resourceId] === 'connections'
     ? run.calculation.sinkResults.reduce((sum, result) => sum + result.actualInputs.reduce((total, input) => (
         result.moduleId === moduleId && input.resourceId === resourceId ? total + input.quantity : total
       ), 0), 0)
     : 0
 
-  return Math.max(0, flow.produced + supplied - flow.consumed - fixedDemand + recoverable)
+  return Math.max(0, balance + recoverable)
 }
 
 const quantitiesAreEqual = (
@@ -296,6 +303,24 @@ export const calculateLinkedModules = ({
 
     return [moduleDefinition.id, lines] as const
   }))
+  const pumpCapacity = new Map<string, number>()
+
+  for (const [key, [link]] of linksByTargetResource) {
+    // Factory-wide fixed loads cannot start a local pump.
+    if (!link || resourceSupplyRules[link.resourceId] !== 'connections') continue
+    for (const line of baseLines.get(link.targetModuleId) ?? []) {
+      if (line.recipe.sourceMode !== 'module-demand-capped') continue
+      const output = line.recipe.outputs.find(output => output.resourceId === link.resourceId)
+
+      if (!output) continue
+      const capacity =
+        getRecipeOutputQuantity(line.recipe, output, outputModifiers) *
+        line.activeBuildings *
+        line.speedLevel
+
+      pumpCapacity.set(key, (pumpCapacity.get(key) ?? 0) + capacity)
+    }
+  }
   const runCache = new Map<string, Map<string, ModuleRun>>()
   const getRunCacheKey = (
     planning: boolean,
@@ -461,7 +486,7 @@ export const calculateLinkedModules = ({
       const first = matchingLinks[0]
       const run = first ? runs.get(first.sourceModuleId) : undefined
       const available = first && run
-        ? getLocalAvailable(first.sourceModuleId, run, first.resourceId)
+        ? getLocalAvailable(first.sourceModuleId, run, first.resourceId, pumpCapacity.get(key))
         : 0
 
       return [key, available] as const
@@ -480,21 +505,27 @@ export const calculateLinkedModules = ({
     return [link.id, quantity] as const
   }))
 
-  const getTargetRequirements = (runs: ReadonlyMap<string, ModuleRun>) => (
-    new Map([...linksByTargetResource].map(([key, matchingLinks]) => {
-      const first = matchingLinks[0]
-      const run = first ? runs.get(first.targetModuleId) : undefined
-      const required = first && run
-        ? Math.max(
-            0,
-            getLocalExternalNeed(first.targetModuleId, run, first.resourceId)
-              - (getFactoryResourceRequests(run.preset?.requestedImports)[first.resourceId] ?? 0),
-          )
-        : 0
+  const getTargetRequirements = (runs: ReadonlyMap<string, ModuleRun>) =>
+    new Map(
+      [...linksByTargetResource].map(([key, matchingLinks]) => {
+        const first = matchingLinks[0]
+        const run = first ? runs.get(first.targetModuleId) : undefined
 
-      return [key, required] as const
-    }))
-  )
+        if (!first || !run) return [key, 0] as const
+        const { targetModuleId, resourceId } = first
+        const imports = getFactoryResourceRequests(run.preset?.requestedImports)[resourceId] ?? 0
+        const balance = getLocalBalance(
+          targetModuleId,
+          run,
+          resourceId,
+          imports,
+          pumpCapacity.get(key),
+        )
+        const required = Math.max(0, (run.outgoingDemands[resourceId] ?? 0) - balance)
+
+        return [key, required] as const
+      }),
+    )
 
   const allocateTransfers = (
     runs: ReadonlyMap<string, ModuleRun>,
