@@ -11,6 +11,7 @@ vi.mock('./game-state-snapshot-revision', () => ({ calculateGameStateSnapshotRev
 
 const snapshot = {
   exportedAtUtc: '2026-11-02T12:00:00.000Z', saveId: 'island', gameId: '123', sessionId: '456',
+  weather: { startDate: { year: 11, month: 1, day: 16 } },
   history: {
     windowMonths: 120,
     maintenance: { maintenanceI: { averagePerCycle: 111, sampleMonths: 120 } },
@@ -187,6 +188,16 @@ it('rejects fuel history from a month change during collection', async () => {
   infoReply.mockReturnValueOnce(Response.json({ gameId: '123', sessionId: '456', date: '11-1-30' }))
     .mockReturnValueOnce(Response.json({ gameId: '123', sessionId: '456', date: '11-2-1' }))
   expect(await read()).toMatchObject({ httpStatus: 503, snapshot: null })
+})
+
+it('requires the same Bridge and native fuel month but allows different days', async () => {
+  normalize.mockReturnValueOnce({ ...snapshot, weather: { startDate: { year: 11, month: 2, day: 15 } } })
+  expect(await read()).toMatchObject({
+    httpStatus: 503,
+    snapshot: null,
+    error: expect.stringContaining('loaded game changed'),
+  })
+  expect((await read()).status).toBe('available')
 })
 
 it('does not substitute Bridge fuel totals when native fuel history fails or is malformed', async () => {

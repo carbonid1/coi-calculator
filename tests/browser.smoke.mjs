@@ -54,13 +54,18 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 
 // Reconstruct only the completed-window total from the capture. Individual
 // monthly samples were not recorded; the unfinished month is deliberately huge.
+const { year, month, day } = fixture.weather.startDate
+const { windowMonths } = fixture.history
 const sampleMonths = Math.max(...Object.values(fixture.history.hydrogenFuel.byUse).map(use => use.sampleMonths))
+const paddingMonths = windowMonths - sampleMonths
 const totalFuel = Math.round(fixture.history.hydrogenFuel.total.averagePerCycle * sampleMonths)
 const history = {
-  date: '24575-12-23', start: '24565-12-1', resolution: 'month', unknownIds: [],
+  date: `${year}-${month}-${day}`,
+  start: `${year - windowMonths / 12}-${month}-1`,
+  resolution: 'month', unknownIds: [],
   products: { Product_Hydrogen: { consumedAsFuel: [
-    ...Array.from({ length: 120 }, (_, index) => index < 120 - sampleMonths ? 0
-      : Math.floor(totalFuel / sampleMonths) + Number(index - (120 - sampleMonths) < totalFuel % sampleMonths)),
+    ...Array.from({ length: windowMonths }, (_, index) => index < paddingMonths ? 0
+      : Math.floor(totalFuel / sampleMonths) + Number(index - paddingMonths < totalFuel % sampleMonths)),
     999_999,
   ] } },
 }

@@ -110,8 +110,11 @@ const requestSnapshot = async (): Promise<GameStateSnapshotReadResult> => {
   if (!history) {
     return unavailable(502, 'The game could not provide fuel history. Check the game log.')
   }
+  const { year, month, day } = bridge.weather.startDate
+
   if (!isGameIdentity(after) || before.gameId !== after.gameId || before.sessionId !== after.sessionId
     || bridge.gameId !== before.gameId || bridge.sessionId !== before.sessionId
+    || getGameMonth(`${year}-${month}-${day}`) !== history.month
     || getGameMonth(before.date) !== history.month || getGameMonth(after.date) !== history.month) {
     return unavailable(503, 'The loaded game changed. Waiting for current factory data.')
   }
