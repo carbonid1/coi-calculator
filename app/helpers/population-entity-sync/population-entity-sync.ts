@@ -3,6 +3,7 @@ import {
   type SyncedLogisticsZoneRef,
   type SyncedProductionEntity,
 } from "../../game-state";
+import { getLiveAreaZones } from "../live-area-modules/live-area-zones";
 
 interface SyncedPopulationBuildingCount {
   built: number;
@@ -99,7 +100,7 @@ export const resolvePopulationEntityInventory = (
       : [zoneId],
   );
   const entities = productionEntities.filter(entity => (
-    entity.zones.some(zone => populationZoneIds.has(zone.id))
+    getLiveAreaZones(entity).some(zone => populationZoneIds.has(zone.id))
   ));
   const counts: ResolvedPopulationEntityInventory["counts"] = {};
   const housingIiCandidates = { built: 0, running: 0 };
@@ -137,7 +138,7 @@ export const getPopulationZones = (
   for (const entity of productionEntities) {
     if (entity.prototypeId !== "HousingT2" && entity.prototypeId !== "HousingT3") continue;
 
-    for (const zone of entity.zones) {
+    for (const zone of getLiveAreaZones(entity)) {
       zones.set(zone.id, zone);
     }
   }

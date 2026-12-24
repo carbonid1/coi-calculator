@@ -114,9 +114,9 @@ import { type FactoryCalculationInput } from '../factory-calculation/factory-cal
 import { calculateGroundwaterClaimLimits } from '../groundwater/calculate-groundwater-production'
 import {
   createLiveAreaModules,
-  DEFAULT_LIVE_AREA_ZONE_ID,
   getModeledTerrainSorterEntityIds,
 } from '../live-area-modules/live-area-modules'
+import { defaultLiveAreaZone } from '../live-area-modules/live-area-zones'
 import {
   allocateSharedMachines,
   type MachineZoneAssignments,
@@ -411,10 +411,7 @@ const deriveUncalibratedCalculatorModel = ({
   ]
   const liveAreaPlans = resolvePlanAreaTargets(getLiveAreaPlans(snapshot.saveId), targets)
   const generatedLiveAreaModules = createLiveAreaModules(
-    [
-      { id: DEFAULT_LIVE_AREA_ZONE_ID, name: 'Default' },
-      ...snapshot.logisticsZones,
-    ],
+    [defaultLiveAreaZone, ...snapshot.logisticsZones],
     areaEntities,
     liveAreaPlans,
     snapshot.mineTowers,
@@ -479,23 +476,26 @@ const deriveUncalibratedCalculatorModel = ({
       && module.liveArea.zoneId === spaceStationZone?.id
     ) {
       configured.module = createConfiguredSpaceStationModule(module)
-    } else if (hasModuleCapability(module, 'population')) {
-      const syncedInventory = populationInventoriesByZone.get(module.liveArea.zoneId)
+    }
+
+    const populationInventory = populationInventoriesByZone.get(module.liveArea.zoneId)
+
+    if (populationInventory) {
       const planHouseholdAppliances = areaPlan?.householdAppliances ?? false
 
-      if (syncedInventory) {
-        configured.module = applySettlementState(planningDefinitions, createPopulationModule(
-          planningDefinitions,
-          syncedInventory,
-          module,
-          housingCapacityLevel,
-          areaPlan?.housingTarget ?? populationHousingPlanTargets.get(module.liveArea.zoneId) ?? null,
-          targets.has('settlement'),
-          targets.has('third-fbr') ? thirdFbrBiomassMixerCount : null,
-          planHouseholdAppliances,
-        ), snapshot.settlement, productionEntities, planHouseholdAppliances)
-      }
-    } else if (hasModuleCapability(module, 'computing')) {
+      configured.module = applySettlementState(planningDefinitions, createPopulationModule(
+        planningDefinitions,
+        populationInventory,
+        configured.module,
+        housingCapacityLevel,
+        areaPlan?.housingTarget ?? populationHousingPlanTargets.get(module.liveArea.zoneId) ?? null,
+        targets.has('settlement'),
+        targets.has('third-fbr') ? thirdFbrBiomassMixerCount : null,
+        planHouseholdAppliances,
+      ), snapshot.settlement, productionEntities, planHouseholdAppliances)
+    }
+
+    if (hasModuleCapability(module, 'computing')) {
       const areaComputingConfigs = resolveComputingEntityInventory(
         productionEntities,
         module.liveArea.zoneId,
@@ -505,8 +505,8 @@ const deriveUncalibratedCalculatorModel = ({
         planningDefinitions.computing,
         areaComputingConfigs.built,
         areaComputingConfigs.running,
-        module,
-        liveAreaPlans[module.liveArea.zoneId]?.computing,
+        configured.module,
+        areaPlan?.computing,
         areaComputingConfigs.entities
           .filter(entity => entity.prototypeId === 'DataCenter' && !entity.running)
           .map(entity => entity.dataCenterRacks ?? 0),

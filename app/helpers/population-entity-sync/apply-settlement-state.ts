@@ -5,6 +5,7 @@ import { calculateSettlementPopulationFlows, settlementRecipeIds } from '../../d
 import { type SyncedProductionEntity } from '../../game-state'
 import { type PlanningDefinitions } from '../../planning-state'
 import { type SyncedSettlementState } from '../../settlement-state'
+import { getLiveAreaZones } from '../live-area-modules/live-area-zones'
 import { resolveSyncedResourceId } from '../synced-resources/synced-resources'
 
 const getHousingTiers = (definitions: PlanningDefinitions) => {
@@ -42,7 +43,7 @@ export const resolveProjectedPopulation = (
       planned.population += (preset.activeBuildings[recipeId] ?? 0)
         * (preset.speedLevels?.[recipeId] ?? 1) * housing.populationCapacity
       for (const entity of entities) {
-        if (entity.prototypeId === prototypeId && entity.zones.some(zone => zone.id === zoneId)) {
+        if (entity.prototypeId === prototypeId && getLiveAreaZones(entity).some(zone => zone.id === zoneId)) {
           replacedHousingIds.add(entity.entityId)
         }
       }
@@ -77,7 +78,7 @@ export const applySettlementState = (
     settlementRecipeIds.householdGoodsModule
   ] === 'planned'
   const ownedIds = new Set(entities.filter(entity => (
-    entity.running && entity.zones.some(zone => zone.id === zoneId)
+    entity.running && getLiveAreaZones(entity).some(zone => zone.id === zoneId)
   )).map(entity => entity.entityId))
   const speedLevels = { ...preset.speedLevels }
   const replacements: Recipe[] = []

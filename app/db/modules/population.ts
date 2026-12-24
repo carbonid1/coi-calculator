@@ -11,6 +11,7 @@ import {
   getHousingTypes,
   calculatePopulationCapacity,
 } from "../housing";
+import { matchesGameRecipe } from "../recipes";
 import { settlementRecipeIds } from "../settlement";
 import { type Module, type PlanMismatch, type PlanMismatchAction } from "./modules";
 
@@ -93,17 +94,15 @@ export const createPopulationModule = (
   if (!rawGeneratedPreset) return generatedArea;
 
   const specialItems = populationEntityMatchers.flatMap(matcher => {
-    const marker = `:${matcher.prototypeId}:`;
-    const hasGeneratedRecipe = generatedArea.recipes?.some(recipe => (
-      recipe.id.includes(marker)
-      && (
-        matcher.gameRecipeIds == null
-        || matcher.gameRecipeIds.some(gameRecipeId => recipe.id.endsWith(`:${gameRecipeId}`))
-      )
-    )) ?? false;
-    const usesSyntheticRecipe = matcher.gameRecipeIds == null || !hasGeneratedRecipe;
+    const hasGeneratedRecipe = matcher.gameRecipeIds?.some(gameRecipeId =>
+      generatedArea.recipes?.some(recipe =>
+        recipe.gameBuildingId == null && recipe.gameRecipeId == null
+          ? recipe.id.endsWith(`:${matcher.prototypeId}:${gameRecipeId}`)
+          : matchesGameRecipe(recipe, matcher.prototypeId, gameRecipeId),
+      ),
+    );
 
-    if (!usesSyntheticRecipe) return [];
+    if (hasGeneratedRecipe) return [];
 
     const count = syncedInventory.counts[matcher.recipeId] ?? { built: 0, running: 0 };
     const constructionGhosts =

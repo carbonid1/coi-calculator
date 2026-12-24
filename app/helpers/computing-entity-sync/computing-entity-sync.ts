@@ -3,6 +3,7 @@ import {
   type SyncedLogisticsZoneRef,
   type SyncedProductionEntity,
 } from "../../game-state";
+import { getLiveAreaZones } from "../live-area-modules/live-area-zones";
 
 export interface ResolvedComputingEntityInventory {
   built: ComputingConfig;
@@ -21,8 +22,8 @@ export const resolveComputingEntityInventory = (
   zoneId?: number,
 ): ResolvedComputingEntityInventory => {
   const entities = productionEntities.filter(entity => (
-    entity.zones.some(zone => zoneId === undefined || zone.id === zoneId) &&
-    (entity.prototypeId === "DataCenter" || entity.prototypeId === "WaterChiller")
+    (entity.prototypeId === "DataCenter" || entity.prototypeId === "WaterChiller") &&
+    (zoneId === undefined || getLiveAreaZones(entity).some(zone => zone.id === zoneId))
   ));
   const built = emptyConfig();
   const running = emptyConfig();
@@ -55,7 +56,7 @@ export const getComputingZones = (
   for (const entity of productionEntities) {
     if (entity.prototypeId !== "DataCenter" && entity.prototypeId !== "WaterChiller") continue;
 
-    for (const zone of entity.zones) {
+    for (const zone of getLiveAreaZones(entity)) {
       zones.set(zone.id, zone);
     }
   }

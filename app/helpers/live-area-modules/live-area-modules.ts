@@ -28,6 +28,7 @@ import { withModuleInputLimits } from '../recipe-input-scope/recipe-input-scope'
 import { resolveRecyclingSources } from '../recycling/recycling'
 import { resolveSyncedResourceId } from '../synced-resources/synced-resources'
 import { typedEntries } from '../typed-entries/typed-entries'
+import { defaultLiveAreaZone, getLiveAreaZones } from './live-area-zones'
 
 const plannedConstructionStates = new Set([
   'NotStarted',
@@ -68,11 +69,8 @@ const fixedAreaRecipeByPrototypeId = new Map<string, Recipe>(
   }),
 )
 
-export const DEFAULT_LIVE_AREA_ZONE_ID = -1
+export const DEFAULT_LIVE_AREA_ZONE_ID = defaultLiveAreaZone.id
 const DEFAULT_LIVE_AREA_MODULE_ID = 'general'
-
-const hasNamedZone = (entity: Pick<SyncedAreaEntity, 'zones'>) =>
-  entity.zones.some(zone => Boolean(zone.name))
 
 type OreSorterProduct = NonNullable<SyncedAreaEntity['oreSorter']>['products'][number]
 
@@ -102,13 +100,11 @@ export const getModeledTerrainSorterEntityIds = (
   const modeledZoneIds = new Set(
     liveModules.flatMap(module => (module.liveArea ? [module.liveArea.zoneId] : [])),
   )
-  const modelsDefaultArea = modeledZoneIds.has(DEFAULT_LIVE_AREA_ZONE_ID)
 
   return new Set(
     entities.flatMap(entity =>
       entity.oreSorter &&
-      (entity.zones.some(zone => modeledZoneIds.has(zone.id)) ||
-        (modelsDefaultArea && !hasNamedZone(entity))) &&
+      getLiveAreaZones(entity).some(zone => modeledZoneIds.has(zone.id)) &&
       resolveTerrainSourceProducts(entity.oreSorter.products).length > 0
         ? [entity.entityId]
         : [],
@@ -221,9 +217,7 @@ export const createLiveAreaModules = (
     const plan = plans[zone.id]
     const zoneEntities = entities.filter(
       entity =>
-        (isDefaultArea
-          ? !hasNamedZone(entity)
-          : entity.zones.some(entityZone => entityZone.id === zone.id)) &&
+        getLiveAreaZones(entity).some(entityZone => entityZone.id === zone.id) &&
         (entity.constructed || isPlannedEntity(entity)),
     )
     const modeledZoneEntities = zoneEntities.filter(

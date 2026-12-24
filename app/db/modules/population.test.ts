@@ -2,6 +2,8 @@ import { expect, it } from "vitest";
 
 import { calculateBuildingStats } from "../../helpers/building-stats/building-stats";
 import { calculateNet } from "../../helpers/calculate/calculate";
+import { createLiveAreaModules } from "../../helpers/live-area-modules/live-area-modules";
+import { defaultLiveAreaZone } from "../../helpers/live-area-modules/live-area-zones";
 import { calculateHousingCapacity } from "../../helpers/modifiers/calculate-housing-capacity";
 import { type ResolvedPopulationEntityInventory } from "../../helpers/population-entity-sync/population-entity-sync";
 import { buildModuleLines } from '../../test-fixtures/build-module-lines';
@@ -10,7 +12,7 @@ import { withTestBuildingRequirements } from '../../test-fixtures/building-requi
 const activeHousingType = getHousingTypes(testPlanningDefinitions).housingIII;
 
 import { defaultInfiniteResearchLevels } from '../../test-fixtures/historical-planning'
-import { testPlanningDefinitions } from '../../test-fixtures/recorded-game-data';
+import { testNativeAreaEntities, testPlanningDefinitions } from '../../test-fixtures/recorded-game-data';
 import { getHousingTypes } from "../housing";
 import { settlementRecipeIds } from "../settlement";
 import { type Module } from "./modules";
@@ -277,6 +279,24 @@ it("preserves the generated area while supplying recipe-less settlement calculat
   expect(result.regularResults.find(item => (
     item.recipe.id === settlementRecipeIds.residents
   ))?.actualInputs.find(input => input.resourceId === "water")?.quantity).toBeCloseTo(273.7152);
+});
+
+it("keeps dedicated and shared digester recipes when housing joins their area", () => {
+  const dedicated = testNativeAreaEntities.find(entity => entity.entityId === 429988)!;
+  const shared = testNativeAreaEntities.find(entity => entity.entityId === 334729)!;
+  const [area] = createLiveAreaModules([defaultLiveAreaZone], [
+    { ...dedicated, zones: [] },
+    { ...shared, recipes: [...shared.recipes, ...dedicated.recipes] },
+  ]);
+  const synced = inventory({
+    [settlementRecipeIds.residents]: { built: 1, running: 1 },
+    [settlementRecipeIds.anaerobicDigester]: { built: 2, running: 2 },
+  });
+  const population = createPopulationModule(testPlanningDefinitions, synced, area, 4, null);
+  const { lines } = buildModuleLines(population, population.presets[0]);
+
+  expect(lines.filter(line => line.recipe.id !== settlementRecipeIds.residents))
+    .toEqual(buildModuleLines(area, area.presets[0]).lines);
 });
 
 it("projects recipe-less housing construction ghosts without inventing plan narration", () => {

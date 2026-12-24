@@ -4,6 +4,7 @@ import { computingRecipeIds } from '../../db/computing'
 import { activeCropFarmGroups } from '../../db/crop-farm-plans'
 import { getLiveAreaPlans } from '../../db/live-area-plans'
 import { getCropFarmGroundwaterClaimId } from '../../db/modules/crop-farm-areas'
+import { settlementRecipeIds } from '../../db/settlement'
 import { type GameStateSnapshot, type SyncedProductionEntity } from '../../game-state'
 import { createCacheTestModel } from '../../test-fixtures/factory-calculation-cache'
 import { deriveCalculatorModel } from './derive-calculator-model'
@@ -140,6 +141,38 @@ const createSnapshot = (housingCount = 18): GameStateSnapshot => {
     },
   }
 }
+
+it('keeps unzoned racks and occupied housing in Default through a housing expansion', () => {
+  const snapshot = createSnapshot()
+  const center = {
+    entityId: 900, prototypeId: 'DataCenter', running: true, recipeIds: [],
+    zones: [], dataCenterRacks: 48, nuclearReactor: null,
+  }
+
+  for (const entity of [...snapshot.productionEntities, ...snapshot.areaEntities]) {
+    if (entity.entityId === 1 || entity.prototypeId === 'HousingT2') entity.zones = []
+  }
+  snapshot.productionEntities.push(center)
+  snapshot.areaEntities.push({
+    ...center, prototypeName: 'Data center', constructionState: 'Constructed',
+    constructed: true, tile: { x: 900, y: 0 }, recipes: [],
+  })
+  const options = { snapshot, revision: null, machineZoneAssignments: {} }
+  const model = deriveCalculatorModel({ ...options, presetId: 'baseline' })
+  const preset = model.configuredModules.find(area => area.id === 'general')?.presets[0]
+
+  expect(model.syncedComputingConfigs.running.rackCount).toBe(48)
+  expect(preset?.activeBuildings).toMatchObject({
+    [computingRecipeIds.basicRack]: 48,
+    [settlementRecipeIds.residents]: 1,
+  })
+  expect(preset?.speedLevels?.[settlementRecipeIds.residents]).toBeCloseTo(1.2)
+  expect(model.populationCapacity).toBe(5184)
+
+  const expansion = deriveCalculatorModel({ ...options, presetId: 'science-expansion' })
+
+  expect(expansion.researchEfficiency.population).toBe(7488)
+})
 
 it.each([
   { zoneId: 14, name: 'Population', running: true },
