@@ -1,4 +1,5 @@
 import { focusCatalog, officeCatalog, type FocusEffectId } from './db/office-catalog';
+import { isSupportedProductId } from './helpers/synced-resources/synced-resources';
 
 export interface OfficeDefinition {
   prototypeId: string;
@@ -24,9 +25,16 @@ const amount = (value: unknown): value is number => typeof value === 'number' &&
 const name = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 const isFocusId = (value: unknown): value is FocusEffectId => focusCatalog.some(focus => focus.id === value);
 
-const isOfficeDefinition = (office: unknown): office is OfficeDefinition => record(office) && name(office.prototypeId) && name(office.suppliesProductId)
-  && amount(office.suppliesPerCycle) && Array.isArray(office.boosts) && office.boosts.length === 3
-  && office.boosts.every(boost => record(boost) && amount(boost.focusBonusPercent) && amount(boost.computingTflops));
+const isOfficeDefinition = (office: unknown): office is OfficeDefinition =>
+  record(office) &&
+  name(office.prototypeId) &&
+  isSupportedProductId(office.suppliesProductId) &&
+  amount(office.suppliesPerCycle) &&
+  Array.isArray(office.boosts) &&
+  office.boosts.length === 3 &&
+  office.boosts.every(
+    boost => record(boost) && amount(boost.focusBonusPercent) && amount(boost.computingTflops),
+  )
 
 const isFocusDefinition = (focus: unknown): focus is NativeFocusDefinition => record(focus) && isFocusId(focus.id) && Array.isArray(focus.pointCosts)
   && focus.pointCosts.length >= 2 && focus.pointCosts.length <= 10001 && focus.pointCosts[0] === 0

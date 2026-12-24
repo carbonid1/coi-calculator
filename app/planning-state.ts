@@ -1,6 +1,7 @@
 import { edictCatalog, type EdictId } from './db/edict-catalog'
 import { researchCatalog, type InfiniteResearchId } from './db/research-catalog'
 import { type FactoryDefinitions, isFactoryDefinitions } from './factory-definitions'
+import { isSupportedProductId } from './helpers/synced-resources/synced-resources'
 
 export interface PlanningEffect {
   id: string
@@ -132,7 +133,7 @@ export const isPlanningDefinitions = (value: unknown): value is PlanningDefiniti
     Array.isArray(values) &&
     values.length > 0 &&
     values.length <= 100 &&
-    values.every(p => record(p) && text(p.productId) && amount(p.quantity)) &&
+    values.every(p => record(p) && isSupportedProductId(p.productId) && amount(p.quantity)) &&
     new Set(values.map(p => p.productId)).size === values.length
 
   if (
@@ -140,8 +141,8 @@ export const isPlanningDefinitions = (value: unknown): value is PlanningDefiniti
     computing.rackCapacity <= 0 ||
     !amount(computing.computingPerRack) ||
     computing.computingPerRack <= 0 ||
-    !text(computing.coolantInProductId) ||
-    !text(computing.coolantOutProductId) ||
+    !isSupportedProductId(computing.coolantInProductId) ||
+    !isSupportedProductId(computing.coolantOutProductId) ||
     !amount(computing.coolantInPerRack) ||
     !amount(computing.coolantOutPerRack) ||
     !products(computing.chillerInputs) ||
@@ -242,7 +243,7 @@ export const isPlanningDefinitions = (value: unknown): value is PlanningDefiniti
   )
     return false
   return (
-    text(data.statue.fuelProductId) &&
+    isSupportedProductId(data.statue.fuelProductId) &&
     amount(data.statue.fuelPerCycle) &&
     Array.isArray(data.statue.reductionsByCount) &&
     data.statue.reductionsByCount.length > 1 &&

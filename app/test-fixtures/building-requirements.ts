@@ -263,6 +263,8 @@ const fixturePrototypeIds: Record<string, string> = {
   "loose module (l)": "CargoDepotModuleLooseT3",
   "household goods module": "SettlementHouseholdGoodsModule",
   "rubber maker": "VacuumDistillationTower",
+  "office i": "OfficeBuildingT1",
+  "office ii": "OfficeBuildingT2",
   "office iii": "OfficeBuildingT3",
   "stacker tower": "StackerTower",
   "aluminum cell": "AluminumCell",

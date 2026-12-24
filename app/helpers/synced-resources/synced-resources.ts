@@ -69,3 +69,7 @@ export const resolveSyncedResourceId = (
   ?? resourceIdByKey.get(normalizeResourceKey(product.name))
   ?? resourceIdByKey.get(normalizeResourceKey(product.productId))
 )
+
+export const isSupportedProductId = (productId: unknown) =>
+  typeof productId === 'string' &&
+  resolveSyncedResourceId({ productId, name: productId }) !== undefined

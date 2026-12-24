@@ -1132,6 +1132,9 @@ export const normalizeGameStateSnapshot = (value: unknown): GameStateSnapshot | 
   if (!isSpaceStationLevels(snapshot.spaceStationLevels)) return null
   if (!isCropFarmingDefinitions(snapshot.cropFarming)) return null
   if (!isOfficeFocusDefinitions(snapshot.officeFocusDefinitions)) return null
+  for (const { prototypeId } of snapshot.officeFocusDefinitions.offices) {
+    if (!snapshot.buildingDefinitions.some(building => building.id === prototypeId)) return null
+  }
   if (!isPlanningDefinitions(snapshot.planningDefinitions)) return null
   if (snapshot.products !== undefined && (!isNativeProducts(snapshot.products)
     || snapshot.products.gameId !== snapshot.gameId || snapshot.products.sessionId !== snapshot.sessionId)) return null

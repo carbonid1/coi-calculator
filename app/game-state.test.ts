@@ -11,7 +11,16 @@ import {
 import { testBuildingDefinitions } from './test-fixtures/building-requirements'
 import { defaultInfiniteResearchLevels } from './test-fixtures/historical-planning'
 import { testProducts } from './test-fixtures/products'
-import { testGroundwater , testChickenFarmDefinition, testCropFarming, testOfficeFocusDefinitions, testPlanningDefinitions, testRocketIiDefinition, testSpaceStationLevels } from './test-fixtures/recorded-game-data'
+import {
+  testChickenFarmDefinition,
+  testCropFarming,
+  testGroundwater,
+  testNativeAreaEntities,
+  testOfficeFocusDefinitions,
+  testPlanningDefinitions,
+  testRocketIiDefinition,
+  testSpaceStationLevels,
+} from './test-fixtures/recorded-game-data'
 import { emptySettlement, testWeather } from './test-fixtures/synced-island-settings'
 
 const emptyHistory = { averagePerCycle: 0, sampleMonths: 0 }
@@ -30,7 +39,7 @@ const currentSnapshot = {
   spaceStationLevels: testSpaceStationLevels,
   cropFarming: testCropFarming,
   officeFocusDefinitions: testOfficeFocusDefinitions,
-    planningDefinitions: testPlanningDefinitions,
+  planningDefinitions: testPlanningDefinitions,
   buildingDefinitions: testBuildingDefinitions,
   recycling: { efficiencyPercent: 20, scrapPerRecyclable: 2, products: [] },
   gameVersion: '0.8.8',
@@ -179,10 +188,33 @@ describe('game-state snapshot validation', () => {
   })
 
   it('rejects malformed building requirements instead of calculating partial totals', () => {
-    expect(isGameStateSnapshot({
-      ...currentSnapshot,
-      buildingDefinitions: [{ ...testBuildingDefinitions[0], workers: -1 }],
-    })).toBe(false)
+    const buildingDefinitions = testBuildingDefinitions.map((building, index) =>
+      index === 0 ? { ...building, workers: -1 } : building,
+    )
+
+    expect(normalizeGameStateSnapshot({ ...currentSnapshot, buildingDefinitions })).toBeNull()
+  })
+
+  it('rejects unresolved planning products and still accepts supported aliases', () => {
+    const { computing, statue } = testPlanningDefinitions
+    const productId = 'Product_UnknownModded'
+    const unknown = { productId, quantity: 1 }
+
+    for (const change of [
+      { computing: { ...computing, coolantInProductId: productId } },
+      { computing: { ...computing, coolantOutProductId: productId } },
+      { computing: { ...computing, chillerInputs: [...computing.chillerInputs, unknown] } },
+      { computing: { ...computing, chillerOutputs: [...computing.chillerOutputs, unknown] } },
+      { statue: { ...statue, fuelProductId: productId } },
+    ]) {
+      const planningDefinitions = { ...testPlanningDefinitions, ...change }
+
+      expect(normalizeGameStateSnapshot({ ...currentSnapshot, planningDefinitions })).toBeNull()
+    }
+    const snapshot = structuredClone(currentSnapshot)
+
+    snapshot.planningDefinitions.computing.coolantInProductId = 'Product_SteamHi'
+    expect(normalizeGameStateSnapshot(snapshot)).not.toBeNull()
   })
 
   it('rejects every non-current exporter schema', () => {
@@ -382,7 +414,7 @@ describe('game-state snapshot validation', () => {
     }
   })
 
-  it('requires exact forestry, sorter, and office configurations', () => {
+  it('requires a valid forestry configuration', () => {
     const baseEntity = {
       entityId: 7,
       prototypeId: 'ForestryTower',
@@ -412,6 +444,30 @@ describe('game-state snapshot validation', () => {
       ...currentSnapshot,
       areaEntities: [{ ...baseEntity, forestry: null }],
     })).toBe(false)
+  })
+
+  it('requires supplies and building definitions for active and unbuilt Office tiers', () => {
+    const office = testNativeAreaEntities.find(
+      entity => entity.prototypeId === 'OfficeBuildingT3' && entity.running,
+    )
+
+    if (!office) throw new Error('Recorded factory has no active Office III')
+    const snapshot = { ...currentSnapshot, areaEntities: [office] }
+    const definitions = testOfficeFocusDefinitions
+    const offices = definitions.offices.map(tier =>
+      tier.prototypeId === office.prototypeId
+        ? { ...tier, suppliesProductId: 'Product_UnknownModded' }
+        : tier,
+    )
+    const officeFocusDefinitions = { ...definitions, offices }
+
+    expect(normalizeGameStateSnapshot({ ...snapshot, officeFocusDefinitions })).toBeNull()
+    for (const { prototypeId } of definitions.offices) {
+      const buildingDefinitions = testBuildingDefinitions.filter(entry => entry.id !== prototypeId)
+
+      expect(normalizeGameStateSnapshot({ ...snapshot, buildingDefinitions })).toBeNull()
+    }
+    expect(normalizeGameStateSnapshot(snapshot)).not.toBeNull()
   })
 
   it('requires unique contract ownership', () => {
