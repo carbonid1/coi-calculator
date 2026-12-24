@@ -5,6 +5,7 @@ import { resolvePlanningBaselines } from '../../db/planning-baselines'
 import { activeContracts } from '../../test-fixtures/active-contracts'
 import { calculateFactoryTotal } from '../../test-fixtures/factory-total'
 import { createWorldRoute, createWorldState } from '../../test-fixtures/world-mines'
+import { type SyncedWorldState } from '../../world-state'
 import { calculateFactoryCalculation } from '../factory-calculation/factory-calculation'
 import { calculateReserveRunway, getReserveDrawPerProductionCycle } from '../reserves/reserves'
 import { calculateWorldMines } from './calculate-world-mines'
@@ -26,31 +27,60 @@ const solve = (world = createWorldState(), balance = 250123) => {
   return { result, draw, mining }
 }
 
-it('balances world cargo against demand, retains enabled crews and mine costs, and persists a full-throttle alternative', () => {
-  const world = createWorldState()
-  const run = (sulfur: number, fullThrottle: boolean) => calculateFactoryCalculation({
-    contracts: [], contractsProfitMultiplier: 1, links: [], outputModifiers: {}, recyclingEfficiencyPercent: 90,
-    modules: [{ ...demand, presets: [{ ...demand.presets[0]!, fixedDemands: { sulfur } }] },
-      createReservesModule({ sulfur: 250123, gold: 0, fuelGas: 0 })],
+const planCargo = (world: SyncedWorldState, sulfur: number, fullThrottle: boolean) =>
+  calculateFactoryCalculation({
+    contracts: [],
+    contractsProfitMultiplier: 1,
+    links: [],
+    outputModifiers: {},
+    recyclingEfficiencyPercent: 90,
+    modules: [
+      { ...demand, presets: [{ ...demand.presets[0]!, fixedDemands: { sulfur } }] },
+      createReservesModule({ sulfur: 250123, gold: 0, fuelGas: 0 }),
+    ],
     worldMinePlanning: { world, fullThrottle: { Product_Sulfur: fullThrottle } },
   })
-  const balanced = run(100, false)
+
+it('balances world cargo against demand, retains enabled crews and mine costs, and persists a full-throttle alternative', () => {
+  const world = createWorldState()
+  const balanced = planCargo(world, 100, false)
 
   expect(balanced.worldMines?.supplies.sulfur).toBeCloseTo(100)
   expect(balanced.worldMines?.fuelDemands.hydrogen).toBeCloseTo(100 / 9600 * 800)
   expect(balanced.worldMines?.workers).toBe(180)
   expect(balanced.worldMines?.mineUnityPerCycle).toBe(1.6)
   expect(balanced.factoryResult.flows.find(flow => flow.resourceId === 'sulfur')?.net).toBeCloseTo(0)
-  expect(run(0, false).worldMines?.fuelDemands.hydrogen ?? 0).toBe(0)
-  const full = run(100, true)
+  expect(planCargo(world, 0, false).worldMines?.fuelDemands.hydrogen ?? 0).toBe(0)
+  const full = planCargo(world, 100, true)
 
   expect(full.worldMines?.supplies.sulfur).toBeCloseTo(432)
   expect(full.factoryResult.flows.find(flow => flow.resourceId === 'sulfur')?.net).toBeCloseTo(332)
   world.routes[0]!.ship!.running = false
-  const paused = run(100, false)
+  const paused = planCargo(world, 100, false)
 
   expect(paused.worldMines?.supplies.sulfur ?? 0).toBe(0)
   expect(getReserveDrawPerProductionCycle(paused.factoryResult.calculation.sourceResults, 'sulfur-virtual-provision', 'sulfur')).toBeCloseTo(100)
+})
+
+it('charges missing fuel only above the working ship capacity when balancing', () => {
+  const world = createWorldState()
+
+  Object.assign(world.routes[0]!.operation.ship!, { state: 'NotEnoughFuel', fuelQuantity: 0 })
+  world.routes.push(createWorldRoute(1, 200))
+  const full = planCargo(world, 100, true).worldMines!
+
+  expect(full.supplies.sulfur).toBe(300)
+  expect(full.fuelDemands.hydrogen).toBe(200 + 11)
+  const covered = planCargo(world, 100, false).worldMines!
+
+  expect(covered.supplies.sulfur).toBeCloseTo(100)
+  expect(covered.fuelDemands.hydrogen).toBeCloseTo((100 / 1200) * 800)
+  const short = planCargo(world, 360, false)
+
+  expect(short.worldMines?.supplies.sulfur).toBe(300)
+  expect(
+    short.factoryResult.flows.find(flow => flow.resourceId === 'hydrogen')?.consumed,
+  ).toBeCloseTo(200 + 5)
 })
 
 it('counts only verified depot storage, deduplicates shared buffers, and withholds incomplete evidence', () => {

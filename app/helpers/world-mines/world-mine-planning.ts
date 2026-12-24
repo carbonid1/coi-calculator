@@ -22,11 +22,16 @@ export const getBalancedWorldResources = ({ world, fullThrottle }: WorldMinePlan
 export const limitWorldMineDeliveries = (full: WorldMineResult, targets: Partial<Record<ResourceId, number>>): WorldMineResult => {
   const supplies: WorldMineResult['supplies'] = {}, sustainedSupplies: WorldMineResult['supplies'] = {}, fuelDemands: WorldMineResult['supplies'] = {}
   const limits = new Map<ResourceId, { ratio: number; drawRatio: number }>()
+  const blockedShares = new Map<ResourceId, number>()
 
   for (const [id, target] of typedEntries(targets)) {
     const supply = full.supplies[id] ?? 0
 
-    if (supply <= 0 || target >= supply) continue
+    if (supply <= 0) continue
+    const blocked = full.routes.reduce((sum, route) => sum + (route.blockedCargo?.[id] ?? 0), 0)
+
+    if (blocked > 0) blockedShares.set(id, Math.min(1, Math.max(0, target - supply) / blocked))
+    if (target >= supply) continue
     const ratio = Math.max(0, target) / supply
     // Production freed by limiting one route can cover another ship's delivery.
     // Only the pooled shortfall draws stock, in proportion to each unmet load.
@@ -54,8 +59,13 @@ export const limitWorldMineDeliveries = (full: WorldMineResult, targets: Partial
       sustainedSupplies[id] = (sustainedSupplies[id] ?? 0) + sustained[id]
     }
     // One mixed-cargo trip serves every product: charge its fuel once, at the largest retained share.
-    const share = Object.keys(route.delivered).length === 0 ? 1
-      : Math.max(0, ...typedEntries(route.delivered).map(([id, quantity]) => quantity > 0 ? (delivered[id] ?? 0) / quantity : 0))
+    const share = Math.max(
+      0,
+      ...typedEntries(route.blockedCargo ?? route.delivered).map(([id, quantity]) => {
+        if (quantity <= 0) return 0
+        return route.blockedCargo ? (blockedShares.get(id) ?? 1) : (limits.get(id)?.ratio ?? 1)
+      }),
+    )
     const fuelPerCycle = route.fuelPerCycle === null ? null : route.fuelPerCycle * share
     const horizons = typedEntries(delivered).flatMap(([id, quantity]) => {
       const extra = quantity - (sustained[id] ?? 0)

@@ -9,6 +9,8 @@ export interface WorldCargoResult {
   capacities: Quantities
   pickupLoads: Quantities
   delivered: Quantities
+  /** Uncovered cargo used to estimate missing fuel, never credited as supply. */
+  blockedCargo?: Quantities
   sustained: Quantities
   offshoreAvailable: Quantities
   onboard: Quantities
@@ -28,6 +30,9 @@ const entries = (values: Quantities) => typedEntries(values)
 const EPSILON = 1e-6
 
 type CargoCandidate = WorldCargoResult & { cycleDuration: number }
+
+const needsFuel = (cargo: WorldCargoResult) =>
+  cargo.status === 'NotEnoughFuel' && !cargo.route.operation.ship?.canUseUnityForFuel
 
 const allocateCargo = (
   candidates: CargoCandidate[],
@@ -120,8 +125,16 @@ const allocateCargo = (
         pool.stock -= quantity
         pool.rate -= rate
       }
+      // Future burst stock can still cover a blocked ship's next pickup.
+      if (currentTrip && departing.length) remaining[id] = pool.stock
     }
   }
+  const unshipped = { ...production }
+
+  for (const [id, rate] of entries(transport)) {
+    unshipped[id] = Math.max(0, (production[id] ?? 0) - rate)
+  }
+  return { remaining, unshipped }
 }
 
 export const getWorldMineWorkers = (mine: SyncedWorldMine) => Math.max(mine.workers, mine.repaired && mine.running ? mine.workersNeeded : 0)
@@ -220,7 +233,14 @@ export const calculateWorldMines = (world: SyncedWorldState) => {
     (route): route is CargoCandidate => !blocked.has(route.status) && route.cycleDuration !== null,
   )
 
-  allocateCargo(candidates, offshore, production)
+  const { remaining, unshipped } = allocateCargo(
+    candidates.filter(cargo => !needsFuel(cargo)),
+    offshore,
+    production,
+  )
+  const waiting = candidates.filter(needsFuel)
+
+  if (waiting.length) allocateCargo(waiting, remaining, unshipped)
   const supplies: Quantities = {}, sustainedSupplies: Quantities = {}, fuelDemands: Quantities = {}
   const fuel = { complete: world.unassignedShipIds.length === 0 }
 
@@ -267,9 +287,11 @@ export const calculateWorldMines = (world: SyncedWorldState) => {
       }
       if (route.fuelResourceId) add(fuelDemands, route.fuelResourceId, route.fuelPerCycle)
     }
-    if (route.status === 'NotEnoughFuel' && !route.route.operation.ship?.canUseUnityForFuel) {
+    if (needsFuel(route)) {
+      route.blockedCargo = route.delivered
       route.delivered = {}
       route.sustained = {}
+      route.offshoreAvailable = {}
       route.burstCyclesRemaining = null
     }
     for (const [id, quantity] of entries(route.delivered)) add(supplies, id, quantity)

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { createWorldMine, createWorldRoute, createWorldState } from '../../test-fixtures/world-mines'
 import { calculateWorldMines } from './calculate-world-mines'
 
+const noFuel = { state: 'NotEnoughFuel', fuelQuantity: 0 }
+
 describe('world-mine delivery', () => {
   it('follows actual production and shared shipping fuel without demand-capping imports', () => {
     const result = calculateWorldMines(createWorldState())
@@ -85,6 +87,13 @@ describe('world-mine delivery', () => {
     expect(both.supplies.sulfur).toBe(4800)
     expect(both.fuelDemands.hydrogen).toBe(400)
     expect(both.routes.map(route => route.burstCyclesRemaining)).toEqual([4, 4])
+
+    Object.assign(first.operation.ship!, noFuel)
+    const missing = calculateWorldMines(world)
+
+    expect(missing.supplies.sulfur).toBe(2400)
+    expect(missing.fuelDemands.hydrogen).toBe(400)
+    expect(missing.routes[1]!.burstCyclesRemaining).toBe(8)
   })
   it('preserves cargo already aboard when the ship is paused', () => {
     const world = createWorldState()
@@ -143,15 +152,20 @@ describe('world-mine delivery', () => {
     expect(result.fuelDemands.hydrogen).toBe(200)
   })
   it('shares one voyage between mixed resources, including a partial second product', () => {
-    const world = createWorldState(createWorldMine({ bufferQuantity: 19000 }))
+    const world = createWorldState(createWorldMine({ bufferQuantity: 9600 }))
     const water = createWorldMine({ entityId: 2, product: { productId: 'Product_Water', name: 'Water' }, outputPerCycle: 25, capacityPerCycle: 25, bufferQuantity: 100 })
 
     world.mines.push(water)
     world.routes[0]!.modules.slice(4).forEach(module => { module.selectedProduct = water.product })
     world.routes[0]!.operation.ship!.availableCargo = [
-      { product: world.mines[0]!.product, quantity: 19000, capacity: 19000 },
+      { product: world.mines[0]!.product, quantity: 9600, capacity: 19000 },
       { product: water.product, quantity: 100, capacity: 19000 },
     ]
+    const blocked = createWorldRoute(8, 200)
+
+    Object.assign(blocked.operation.ship!, noFuel)
+    blocked.operation.ship!.availableCargo[0]!.quantity = 9600
+    world.routes.push(blocked)
     const result = calculateWorldMines(world)
 
     expect(result.supplies.sulfur).toBe(1200)
@@ -190,23 +204,39 @@ describe('world-mine delivery', () => {
     slow.modules.reverse()
     expect(calculateWorldMines(world).supplies).toEqual(full.supplies)
   })
-  it('keeps missing-fuel pressure while withholding blocked deliveries', () => {
+  it('charges missing fuel only for cargo that working ships cannot carry', () => {
     const world = createWorldState()
 
-    world.routes[0]!.operation.ship!.state = 'NotEnoughFuel'
-    world.routes[0]!.operation.ship!.fuelQuantity = 0
-    const result = calculateWorldMines(world)
+    Object.assign(world.routes[0]!.operation.ship!, noFuel)
+    world.routes.push(createWorldRoute(8, 200))
+    const covered = calculateWorldMines(world)
 
-    expect(result.supplies).toEqual({})
-    expect(result.sustainedSupplies).toEqual({})
-    expect(result.fuelDemands.hydrogen).toBe(36)
+    expect(covered.sustainedSupplies.sulfur).toBe(432)
+    expect(covered.routes[0]).toMatchObject({ status: 'NotEnoughFuel', fuelPerCycle: 0 })
+    expect(covered.routes[1]!.delivered.sulfur).toBe(432)
+    expect(covered.fuelDemands.hydrogen).toBe(36)
+
+    Object.assign(world.routes[1]!.operation.ship!, noFuel)
+    for (const routes of [world.routes, world.routes.slice(0, 1)]) {
+      const result = calculateWorldMines({ ...world, routes })
+
+      expect(result.supplies).toEqual({})
+      expect(result.sustainedSupplies).toEqual({})
+      expect(result.fuelDemands.hydrogen).toBe(36)
+    }
   })
   it('does not charge both full fuel and Unity for a fuel shortfall', () => {
     const world = createWorldState()
 
-    Object.assign(world.routes[0]!.operation.ship!, { fuelQuantity: 400, canUseUnityForFuel: true, unityPerTrip: 3 })
+    Object.assign(world.routes[0]!.operation.ship!, {
+      state: 'NotEnoughFuel',
+      fuelQuantity: 400,
+      canUseUnityForFuel: true,
+      unityPerTrip: 3,
+    })
     const result = calculateWorldMines(world)
 
+    expect(result.supplies.sulfur).toBe(432)
     expect(result.fuelDemands.hydrogen).toBe(18)
     expect(result.routes[0]!.unityPerCycle).toBeCloseTo(432 / 9600 * 3)
   })

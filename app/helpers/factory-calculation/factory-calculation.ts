@@ -193,6 +193,7 @@ const calculateModeledFactory = (input: ModeledFactoryInput): FactoryCalculation
   // A full-capacity first pass reveals downstream demand, including chains that would otherwise stay idle.
   // Reconcile fuel and contracts in the same worker, never during rendering or game simulation.
   while (balanced.length > 0 && allocation.iteration++ < 8) {
+    const current = allocation.result.worldMines
     const targets: Partial<Record<ResourceId, number>> = {}
 
     for (const id of balanced) {
@@ -201,12 +202,23 @@ const calculateModeledFactory = (input: ModeledFactoryInput): FactoryCalculation
         source.recipe.sourceMode === 'demand' ? source.actualOutputs.reduce((total, output) => total + (output.resourceId === id ? output.quantity : 0), 0) : 0
       ), 0)
 
-      targets[id] = Math.min(full.supplies[id] ?? 0, Math.max(0,
-        (flow?.consumed ?? 0) - (flow?.produced ?? 0) + (allocation.result.worldMines.supplies[id] ?? 0) + reserve))
+      // Demand beyond working capacity still determines missing voyage fuel.
+      const netDemand = (flow?.consumed ?? 0) - (flow?.produced ?? 0)
+
+      targets[id] = Math.max(0, netDemand + (current.supplies[id] ?? 0) + reserve)
     }
     const next = limitWorldMineDeliveries(full, targets)
 
-    if (balanced.every(id => Math.abs((next.supplies[id] ?? 0) - (allocation.result.worldMines.supplies[id] ?? 0)) < 0.001)) break
+    if (
+      balanced.every(
+        id => Math.abs((next.supplies[id] ?? 0) - (current.supplies[id] ?? 0)) < 0.001,
+      ) &&
+      typedEntries(next.fuelDemands).every(
+        ([id, fuel]) => Math.abs(fuel - (current.fuelDemands[id] ?? 0)) < 0.001,
+      )
+    ) {
+      break
+    }
     allocation.result = run(next)
   }
   return allocation.result
