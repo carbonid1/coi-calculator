@@ -29,7 +29,7 @@ export const limitWorldMineDeliveries = (full: WorldMineResult, targets: Partial
       const ratio = target === undefined ? 1 : Math.min(1, Math.max(0, target) / (full.supplies[id] || Infinity))
 
       delivered[id] = quantity * ratio
-      sustained[id] = (sustained[id] ?? 0) * ratio
+      sustained[id] = Math.min(route.sustained[id] ?? 0, delivered[id])
       supplies[id] = (supplies[id] ?? 0) + delivered[id]
       sustainedSupplies[id] = (sustainedSupplies[id] ?? 0) + sustained[id]
     }

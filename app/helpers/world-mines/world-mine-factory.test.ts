@@ -71,6 +71,21 @@ it('counts only verified depot storage, deduplicates shared buffers, and withhol
   expect(getWorldMineLocalStock(routes, 'sulfur', storages)).toBeNull()
 })
 
+it('draws offshore stock only for balanced deliveries above sustained production', () => {
+  const world = createWorldState()
+
+  world.mines[0]!.bufferQuantity = 19000
+  world.routes[0]!.operation.ship!.availableCargo[0]!.quantity = 19000
+  const full = calculateWorldMines(world)
+  const covered = limitWorldMineDeliveries(full, { sulfur: 100 })
+  const burst = limitWorldMineDeliveries(full, { sulfur: 600 })
+
+  expect(covered.sustainedSupplies.sulfur).toBeCloseTo(100)
+  expect(covered.routes[0]!.burstCyclesRemaining).toBeNull()
+  expect(burst.sustainedSupplies.sulfur).toBeCloseTo(432)
+  expect(burst.routes[0]!.burstCyclesRemaining).toBeCloseTo(19000 / 168)
+})
+
 it('keeps a shared voyage cost and recalculates finite stock horizons when balancing mixed cargo', () => {
   const world = createWorldState()
 
