@@ -5,7 +5,13 @@ import { type ReactNode } from 'react'
 import { type ResourceId } from '../db/resources'
 import { formatInGameDuration } from '../helpers/format-in-game-duration'
 import { resolveSyncedResourceId } from '../helpers/synced-resources/synced-resources'
-import { getWorldCargoWorkers, getWorldMineWorkers, type WorldCargoResult, type WorldMineResult } from '../helpers/world-mines/calculate-world-mines'
+import {
+  getWorldCargoWorkers,
+  getWorldMineWorkers,
+  getWorldShippingStatus,
+  type WorldCargoResult,
+  type WorldMineResult,
+} from '../helpers/world-mines/calculate-world-mines'
 import { getWorldMineLocalStock } from '../helpers/world-mines/world-mine-storage'
 import { type SyncedStorage, type SyncedWorldMine, type SyncedWorldState } from '../world-state'
 import { ResourceToken } from './ResourceToken'
@@ -16,15 +22,6 @@ const mineState = (mine: SyncedWorldMine) => {
   if (mine.state === 'Working') return 'Running'
   if (mine.state === 'FullStorage') return 'Storage full'
   return mine.state.replaceAll(/([a-z])([A-Z])/g, '$1 $2')
-}
-const groupState = (mines: SyncedWorldMine[], routes: WorldCargoResult[], active: boolean, shipping: boolean) => {
-  if (!active) return shipping ? 'Mine paused' : 'Paused'
-  if (!mines.some(mine => mine.running && (mine.state === 'Working' || mine.state === 'FullStorage'))) return 'Mine blocked'
-  if (!shipping) return routes.length > 0 ? 'Shipping paused' : 'No depot'
-  if (routes.every(cargo => cargo.status === 'ShoreStorageFull')) return 'Storage full'
-  if (routes.every(cargo => cargo.status === 'NotEnoughFuel')) return 'No ship fuel'
-  if (routes.every(cargo => cargo.status === 'NotEnoughWorkers')) return 'No ship workers'
-  return 'Running'
 }
 const stateTone = (state: string) => {
   if (state === 'Running') return 'text-success-foreground'
@@ -49,7 +46,28 @@ const shipStates: Record<string, string> = {
   Paused: 'Paused', NoShip: 'No ship', InTransit: 'In transit', TransferringCargo: 'Transferring cargo',
   NotEnoughToPickUp: 'Waiting for cargo', NothingToPickUp: 'Waiting for cargo', NotEnoughFuel: 'No fuel',
   NotEnoughWorkers: 'No workers', CannotLeave: 'Dock blocked', ShoreStorageFull: 'Shore storage full',
-  NoCargoCapacity: 'No import modules', UnknownJourney: 'Journey not measured', UnknownFuel: 'Fuel not measured',
+  NoModulesBuilt: 'No modules built', NoCargoCapacity: 'No import capacity',
+  UnknownJourney: 'Journey not measured', UnknownFuel: 'Fuel not measured',
+}
+const groupState = (
+  mines: SyncedWorldMine[],
+  active: boolean,
+  shipping: boolean,
+  status: string,
+) => {
+  if (!active) return shipping ? 'Mine paused' : 'Paused'
+  const operating = mines.some(
+    mine => mine.running && (mine.state === 'Working' || mine.state === 'FullStorage'),
+  )
+
+  if (!operating) return 'Mine blocked'
+  if (status === 'NoDepot') return 'No depot'
+  if (status === 'Paused') return 'Shipping paused'
+  if (status === 'ShoreStorageFull') return 'Storage full'
+  if (status === 'NotEnoughFuel') return 'No ship fuel'
+  if (status === 'NotEnoughWorkers') return 'No ship workers'
+  if (status === 'Running') return 'Running'
+  return shipStates[status] ?? 'Shipping blocked'
 }
 
 const ShippingDetails = ({ cargo, resourceId, storages }: { cargo: WorldCargoResult; resourceId: ResourceId; storages: SyncedStorage[] }) => {
@@ -122,9 +140,12 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
     const resourceId = resolveSyncedResourceId(mine.product)
     const routes = resourceId ? result.routes.filter(cargo => cargo.route.modules.some(module => module.direction === 'import' && module.selectedProduct?.productId === productId)) : []
     const active = mines.some(mine => mine.running)
-    const shipping = routes.some(cargo => cargo.route.running && cargo.route.ship?.running)
+    const status =
+      resourceId && routes.length ? getWorldShippingStatus(routes, resourceId) : 'NoDepot'
+    const shipping = status !== 'NoDepot' && status !== 'Paused'
+    const state = groupState(mines, active, shipping, status)
 
-    return [{ productId, mines, resourceId, routes, active, shipping, name: mine.product.name }]
+    return [{ productId, mines, resourceId, routes, active, shipping, state, name: mine.product.name }]
   }).toSorted((a, b) => Number(b.active) - Number(a.active) || Number(b.shipping) - Number(a.shipping)
     || a.name.localeCompare(b.name))
   const running = world.mines.filter(mine => mine.repaired && mine.running).length
@@ -140,7 +161,7 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
           <span>Mine</span><span className="text-right">Production<br />/ month</span><span className="text-right">Delivery<br />/ month</span><span className="text-right">Deposit left</span><span className="text-right">Unity / month<br />Workers</span><span>State</span><span />
         </div>
         <div className="space-y-xs">
-          {rows.map(({ productId, mines, resourceId, routes, active, shipping, name }) => {
+          {rows.map(({ productId, mines, resourceId, routes, active, shipping, state, name }) => {
             const fullThrottle = fullThrottlePreferences[productId] !== false
             const lineLimited = routes.some(cargo => cargo.route.operation.connections?.some(connection => (
               connection.direction === 'import' && connection.product.productId === productId && connection.capacityPerCycle !== null
@@ -152,7 +173,6 @@ export const WorldMinesView = ({ world, result, storages, fullThrottlePreference
             const sharedActive = routes.some(cargo => !dedicated.includes(cargo) && getWorldCargoWorkers(cargo.route) > 0)
             const finite = mines.filter(mine => mine.depositQuantity !== null)
             const deposit = finite.length > 0 ? `${format(finite.reduce((total, mine) => total + (mine.depositQuantity ?? 0), 0))}${finite.length < mines.length ? ' + ∞' : ''}` : '∞'
-            const state = groupState(mines, routes, active, shipping)
             const PausedIcon = state === 'Paused' || state === 'Mine paused' ? CirclePause : Ship
             const Icon = state === 'Running' ? Check : PausedIcon
             const idle = !active && !shipping

@@ -31,8 +31,35 @@ const EPSILON = 1e-6
 
 type CargoCandidate = WorldCargoResult & { cycleDuration: number }
 
+const blocked = new Set([
+  'Paused',
+  'NoShip',
+  'CannotLeave',
+  'ShoreStorageFull',
+  'NoModulesBuilt',
+  'NoCargoCapacity',
+  'NotEnoughWorkers',
+  'UnknownJourney',
+  'UnknownFuel',
+])
+const isCargoCandidate = (cargo: WorldCargoResult): cargo is CargoCandidate =>
+  !blocked.has(cargo.status) && cargo.cycleDuration !== null
+
 const needsFuel = (cargo: WorldCargoResult) =>
   cargo.status === 'NotEnoughFuel' && !cargo.route.operation.ship?.canUseUnityForFuel
+
+export const getWorldShippingStatus = (routes: WorldCargoResult[], id: ResourceId) => {
+  const blockers = new Set<string>()
+
+  for (const cargo of routes) {
+    if (cargo.status === 'Paused' || cargo.status === 'NoShip') continue
+    if (!isCargoCandidate(cargo) || needsFuel(cargo)) blockers.add(cargo.status)
+    else if ((cargo.pickupLoads[id] ?? 0) > 0) return 'Running'
+    else blockers.add('NoCargoCapacity')
+  }
+  if (blockers.size > 1) return 'Blocked'
+  return [...blockers][0] ?? 'Paused'
+}
 
 const allocateCargo = (
   candidates: CargoCandidate[],
@@ -228,10 +255,7 @@ export const calculateWorldMines = (world: SyncedWorldState) => {
       cycleDuration, fuelResourceId, fuelPerCycle: state.status === 'UnknownJourney' || state.status === 'UnknownFuel' ? null : 0,
       unityPerCycle: 0, burstCyclesRemaining: null, status: state.status }
   })
-  const blocked = new Set(['Paused', 'NoShip', 'CannotLeave', 'ShoreStorageFull', 'NoModulesBuilt', 'NoCargoCapacity', 'NotEnoughWorkers', 'UnknownJourney', 'UnknownFuel'])
-  const candidates = routes.filter(
-    (route): route is CargoCandidate => !blocked.has(route.status) && route.cycleDuration !== null,
-  )
+  const candidates = routes.filter(isCargoCandidate)
 
   const { remaining, unshipped } = allocateCargo(
     candidates.filter(cargo => !needsFuel(cargo)),
@@ -248,7 +272,7 @@ export const calculateWorldMines = (world: SyncedWorldState) => {
   for (const route of routes) {
     const trips = { perCycle: 0 }
 
-    if (!blocked.has(route.status) && route.cycleDuration !== null) {
+    if (isCargoCandidate(route)) {
       const duration = route.cycleDuration
       const recurringTrips = Math.max(0, ...entries(route.sustained).map(([id, quantity]) => quantity / (route.pickupLoads[id] || Infinity)))
       // Any full product can trigger a mixed-cargo voyage. A manual partial

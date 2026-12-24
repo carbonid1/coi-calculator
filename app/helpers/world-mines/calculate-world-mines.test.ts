@@ -1,9 +1,44 @@
 import { describe, expect, it } from 'vitest'
 
 import { createWorldMine, createWorldRoute, createWorldState } from '../../test-fixtures/world-mines'
-import { calculateWorldMines } from './calculate-world-mines'
+import { calculateWorldMines, getWorldShippingStatus } from './calculate-world-mines'
 
 const noFuel = { state: 'NotEnoughFuel', fuelQuantity: 0 }
+
+describe('world-mine shipping status', () => {
+  it('ignores paused ships and accepts a Unity-fueled ship even with no cargo available', () => {
+    const world = createWorldState(createWorldMine({ outputPerCycle: 0 }))
+    const sibling = createWorldRoute(1, 200)
+    const status = () => getWorldShippingStatus(calculateWorldMines(world).routes, 'sulfur')
+
+    world.routes[0]!.operation.dockBlocked = true
+    world.routes.push(sibling)
+    sibling.ship!.running = false
+    expect(status()).toBe('CannotLeave')
+    sibling.ship!.running = true
+    Object.assign(sibling.operation.ship!, noFuel)
+    expect(status()).toBe('Blocked')
+    sibling.operation.ship!.canUseUnityForFuel = true
+    expect(status()).toBe('Running')
+  })
+
+  it('requires pickup capacity for the selected product on a mixed ship', () => {
+    const route = createWorldRoute(2)
+    const world = createWorldState(createWorldMine(), route)
+    const coal = createWorldMine({
+      entityId: 2,
+      product: { productId: 'Product_Coal', name: 'Coal' },
+    })
+
+    world.mines.push(coal)
+    route.modules[0]!.running = false
+    route.modules[1]!.selectedProduct = coal.product
+    const { routes } = calculateWorldMines(world)
+
+    expect(getWorldShippingStatus(routes, 'sulfur')).toBe('NoCargoCapacity')
+    expect(getWorldShippingStatus(routes, 'coal')).toBe('Running')
+  })
+})
 
 describe('world-mine delivery', () => {
   it('follows actual production and shared shipping fuel without demand-capping imports', () => {

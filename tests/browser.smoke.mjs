@@ -156,6 +156,7 @@ test('recorded factory: browser → Next API → replayed game API → worker �
 
           return { ...route, running: true, modules: route.modules.map(module => ({ ...module, running: true, workers: 5 })),
             ship: { ...route.ship, running: true, workers: 36 }, operation: { ...route.operation,
+              dockBlocked: state.dockBlocked,
               connections: [{ product: route.modules[0].selectedProduct, direction: 'import', capacityPerCycle: 450, storageEntityIds: local.map(storage => storage.entityId) }],
               modules: route.operation.modules.map(module => ({ ...module, state: 'Idle', operational: true, shoreQuantity: 0, shoreFreeCapacity: module.shoreCapacity, onboardQuantity: 0 })),
               ship: { ...route.operation.ship, state: 'NotEnoughToPickUp', availableCargo: [{ product: route.modules[0].selectedProduct, quantity: 0, capacity: 19000 }] },
@@ -1010,19 +1011,28 @@ test('recorded factory: browser → Next API → replayed game API → worker �
 
   await t.test('shows built world mines, local stock and saved demand-balanced shipping', async () => {
     state.worldMining = true
+    state.dockBlocked = true
     await page.reload()
     await ready()
     await click('Mines')
     const row = '[data-world-product="Product_Sulfur"]'
     const delivery = `${row} > button > span:nth-child(3)`
+    const summary = page.locator(`${row} > button`)
 
+    await summary.getByText('172 workers').waitFor()
+    assert.equal(await page.locator(delivery).evaluate(cell => cell.firstChild.textContent), '0')
+    assert.match(await summary.innerText(), /Dock blocked/)
+    await summary.scrollIntoViewIfNeeded()
+    await screenshot('world-mines-dock-blocked')
+    state.dockBlocked = false
+    await click('Sync now')
     await page.waitForFunction(`document.querySelector('${delivery}')?.firstChild.textContent === '432'`, null, { timeout: 45_000 })
+    assert.match(await summary.innerText(), /Running/)
     assert.equal(await page.evaluate('document.querySelector("[data-world-product]").dataset.worldProduct'), 'Product_Sulfur')
     assert.equal(await page.evaluate('document.querySelectorAll("[data-world-product]").length'), new Set(fixture.world.mines.filter(mine => mine.repaired).map(mine => mine.product.productId)).size)
-    assert.match(await page.evaluate(`document.querySelector('${row} > button').innerText`), /172 workers/)
-    assert.doesNotMatch(await page.evaluate(`document.querySelector('${row} > button').innerText`), /8\/8/)
+    assert.doesNotMatch(await summary.innerText(), /8\/8/)
     assert.match(await page.evaluate('document.querySelector("[data-world-product=Product_CrudeOil] > button").innerText'), /3,287,900/)
-    await page.locator(`${row} > button`).focus()
+    await summary.focus()
     await page.keyboard.press('Enter')
     assert.ok(await page.evaluate(`Array.from(document.querySelectorAll('${row} .text-success-foreground')).some(element => element.textContent === '8/8')`))
     const local = fixture.storages.filter(storage => storage.product.productId === 'Product_Sulfur').slice(0, 2)
