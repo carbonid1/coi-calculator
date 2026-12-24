@@ -29,6 +29,7 @@ import { WaterPlanningView } from './components/WaterPlanningView'
 import { WorldMinesView } from './components/WorldMinesView'
 import { getBuildingData } from './db/buildings'
 import { baseConfig } from './db/config'
+import { getFactoryPreset } from './db/factory-presets'
 import { getHousingTypes } from './db/housing'
 import { selectMaintenanceDepotLines } from './db/modules/area-maintenance'
 import {
@@ -587,7 +588,9 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
     )
   const linkedModuleLines = [...linkedModulesResult.moduleResults.values()]
     .flatMap(result => result.lines)
-  const hasPlannedChanges = (lines: readonly ProductionLine[]) => (settled.model.presetId !== 'current' || settled.model.operatingOverrides) || lines.some(line => (
+  const hasForecast =
+    getFactoryPreset(settled.model.presetId).layers.length > 0 || settled.model.operatingOverrides
+  const hasPlannedChanges = (lines: readonly ProductionLine[]) => hasForecast || lines.some(line => (
     line.dataSource === 'planned'
     || (line.constructionGhosts ?? 0) > 0
     || (line.unplacedPlannedBuildings ?? 0) > 0
