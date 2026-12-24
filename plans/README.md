@@ -52,14 +52,14 @@ Run `ai:improve` to review drafts, deliver ready plans, reconcile open work or a
 | [041 Recover the Supply trail when an area disappears](041-supply-scope.md) | DONE | `6912110` |
 | [042 Show blocked shipping in the world mine summary](042-shipping-status.md) | DONE | `3011733` |
 | [043 Require an explicit sensor choice after a storage changes product](043-sensor-product.md) | DONE | `e580958` |
-| [047 Check only relevant flows during solver retries](047-deficit-probes.md) | READY | — |
-| [048 Reuse the fresh server import for the first polling interval](048-first-poll.md) | READY | — |
-| [049 Keep sync status changes from rerendering factory cards](049-sync-render.md) | READY | — |
-| [050 Return only the calculation when the worker settles](050-worker-reply.md) | READY | — |
-| [051 Reuse invariant demand calculations across propagation passes](051-demand-loop.md) | READY | — |
-| [052 Derive the calculator model once saved settings are ready](052-ready-model.md) | READY | — |
-| [053 Skip decoding the unused browser fallback on live startup](053-snapshot-fallback.md) | READY | — |
-| [054 Avoid serializing the same irrigation inputs throughout a solve](054-irrigation-lookups.md) | READY | — |
+| [047 Check only relevant flows during solver retries](047-deficit-probes.md) | DONE | `77bda22` |
+| [048 Reuse the fresh server import for the first polling interval](048-first-poll.md) | DONE | `6702800` |
+| [049 Keep sync status changes from rerendering factory cards](049-sync-render.md) | DONE | `3469f97` |
+| [050 Return only the calculation when the worker settles](050-worker-reply.md) | DONE | `35e6cd3` |
+| [051 Reuse invariant demand calculations across propagation passes](051-demand-loop.md) | DONE | `6c70a87` |
+| [052 Derive the calculator model once saved settings are ready](052-ready-model.md) | DONE | `60996f8` |
+| [053 Skip decoding the unused browser fallback on live startup](053-snapshot-fallback.md) | DONE | `da73054` |
+| [054 Avoid serializing the same irrigation inputs throughout a solve](054-irrigation-lookups.md) | DONE | `a0e6dae` |
 
 ## Dependency notes
 
@@ -68,6 +68,15 @@ Run `ai:improve` to review drafts, deliver ready plans, reconcile open work or a
 - Keep 034 → 037 → 044, 035 → 045 and 036 → 046 in order within their shared validation or allocation paths. Run 038 separately from edits to the core solver.
 - Deliver 039 → 040 → 041 → 042 in order for calculator and browser coverage. Plan 042 also uses 046. Plan 043 is independent.
 - Sequence 047 → 051 in the solver, 048 → 053 in the sync hook and 049 → 052 in the calculator. Keep any shared browser smoke edits sequential. Plans 050 and 054 are independent.
+
+## Performance results for 047–054
+
+- The headless replay took one Bridge capture through the first calculation, down from two. A failed import still retried immediately.
+- In a production React replay of Default, an unchanged sync went from 139 card groups visited per status update to zero. The header still updated. This excludes layout and paint.
+- The recorded worker reply fell from 3,804,900 to 1,198,304 bytes using Node V8 serialization.
+- Against `46c9aed`, median solver time fell from 3.37 to 2.25 seconds on Baseline and from 31.27 to 20.05 seconds on Appliances & Iron Ore. All results matched, including map and set order.
+
+Solver measurements used Node 24 and the unfiltered `tests/fixtures/factory.json.gz`. Bundle both versions with Rolldown, alternate their order across four trials each, normalize the snapshot, derive the preset with empty pump assignments and copy the input with `structuredClone`. Time only `calculateFactoryCalculation`. These measurements exclude import, rendering and the live game.
 
 ## Needs your call
 
