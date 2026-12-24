@@ -29,21 +29,21 @@ Run `ai:improve` to review drafts, deliver ready plans, reconcile open work or a
 | [021 Correct offshore stock forecasts for balanced deliveries](021-balanced-mine-bursts.md) | DONE | `a50929b` |
 | [022 Check Steam installs even when a drive is missing](022-probe-steam-drives.md) | DONE | `1efd9b7` |
 | [023 Label an unchanged Baseline as calculated](023-baseline-summary.md) | DONE | `75aa6cf` |
-| [024 Keep navigation consistent when a synced area disappears](024-removed-area.md) | READY | — |
-| [025 Pause only at the start of a train jam alert](025-new-jam-pause.md) | READY | — |
-| [026 Remove unreachable source cards from Mines](026-mines-cleanup.md) | READY | — |
-| [027 Count computing at each Office boost rate](027-mixed-office-computing.md) | READY | — |
-| [028 Resolve building requirements across game languages](028-translated-buildings.md) | READY | — |
-| [029 Reject unusable planning definitions before rendering](029-validate-planning-inputs.md) | READY | — |
-| [030 Retain housing and computing in mixed and Default areas](030-mixed-area-inventory.md) | READY | — |
-| [031 Keep Bridge and native fuel data in the same in-game month](031-snapshot-month.md) | READY | — |
-| [032 Run game-independent mod checks without an installed game](032-portable-mod-tests.md) | READY | — |
-| [033 Keep the previous Mine Storage rule active when saving fails](033-mine-rule-save.md) | READY | — |
+| [024 Keep navigation consistent when a synced area disappears](024-removed-area.md) | DONE | `46d0626` |
+| [025 Pause only at the start of a train jam alert](025-new-jam-pause.md) | DONE | `a42b1b3` |
+| [026 Remove unreachable source cards from Mines](026-mines-cleanup.md) | DONE | `6eee177` |
+| [027 Count computing at each Office boost rate](027-mixed-office-computing.md) | DONE | `323b086` |
+| [028 Resolve building requirements across game languages](028-translated-buildings.md) | DONE | `e458ddf` |
+| [029 Reject unusable planning definitions before rendering](029-validate-planning-inputs.md) | DONE | `94c00ac` |
+| [030 Retain housing and computing in mixed and Default areas](030-mixed-area-inventory.md) | DONE | `531cd29` |
+| [031 Keep Bridge and native fuel data in the same in-game month](031-snapshot-month.md) | DONE | `d600e70` |
+| [032 Run game-independent mod checks without an installed game](032-portable-mod-tests.md) | DONE | `77b4f7c` |
+| [033 Keep the previous Mine Storage rule active when saving fails](033-mine-rule-save.md) | DONE | `53406f7` |
 
 ## Dependency notes
 
 - Plans 021–026 are independent. Deliver 023, 024 and 026 in order because they edit the same calculator component.
-- Plans 027–032 have no hard dependencies. Serialize changes to the same recorded scenario, model or browser replay and recheck each against the delivery base.
+- Plan 030 uses the recorded area entities exposed in 029 for its digester regression. Plans 027, 028 and 031–033 have no dependencies.
 
 ## Needs your call
 
