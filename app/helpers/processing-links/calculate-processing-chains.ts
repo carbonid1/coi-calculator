@@ -1,3 +1,4 @@
+import { type Recipe } from '../../db/recipes'
 import { type ResourceId } from '../../db/resources'
 import { type ProductionLine, type RegularResult, type ResourceFlow } from '../calculate/calculate'
 import { getRecipeInputQuantity, getRecipeOutputQuantity, type RecipeModifierMultipliers } from '../modifiers/recipe-output'
@@ -10,6 +11,22 @@ type Balance = Pick<ResourceFlow, 'resourceId' | 'net' | 'produced' | 'consumed'
 interface ChainSolve {
   result: { regularResults: RegularResult[]; allResourceFlows: ResourceFlow[] }
   restrictedModuleBalances: ReadonlyMap<string, Balance>
+}
+
+const processingRecipe = (recipe: Recipe, resourceId: ResourceId): Recipe => {
+  const otherInput = (id: ResourceId) => id !== resourceId
+
+  return {
+    ...recipe,
+    // The route replaces surplus cleanup so its draw is reserved only once.
+    consumeSurplusInputIds: recipe.consumeSurplusInputIds?.filter(otherInput),
+    // Input-balanced recipes still need their local limit above the processing floor.
+    ...(recipe.balanceBy === 'output' && {
+      moduleInputIds: getModuleInputIds(recipe).filter(otherInput),
+      balanceInputScope: undefined,
+      balanceInputIds: recipe.balanceInputIds?.filter(otherInput),
+    }),
+  }
 }
 
 /**
@@ -46,17 +63,10 @@ export const calculateProcessingChains = <T extends ChainSolve>(
   const roots = new Map<string, number>()
   const configured = () => lines.map(line => ({
     ...line,
-    // A named route replaces broad local-surplus behavior for this input.
-    // Keeping both policies would exclude the same draw from pooled demand
-    // twice and leave ordinary consumers short of their reserved material.
-    ...(line.processingInput && floors.has(key(line)) ? { recipe: {
-      ...line.recipe,
-      consumeSurplusInputIds: line.recipe.consumeSurplusInputIds?.filter(id => id !== line.processingInput?.resourceId),
-      moduleInputIds: getModuleInputIds(line.recipe).filter(id => id !== line.processingInput?.resourceId),
-      balanceInputScope: undefined,
-      balanceInputIds: line.recipe.balanceBy === 'output'
-        ? line.recipe.balanceInputIds?.filter(id => id !== line.processingInput?.resourceId) : line.recipe.balanceInputIds,
-    } } : {}),
+    recipe:
+      line.processingInput && floors.has(key(line))
+        ? processingRecipe(line.recipe, line.processingInput.resourceId)
+        : line.recipe,
     allocationLimit: roots.get(key(line)) ?? line.allocationLimit,
     processingFloor: floors.get(key(line)),
     processingRequiredBuildings: required.get(key(line)),

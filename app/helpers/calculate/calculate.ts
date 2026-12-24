@@ -692,6 +692,8 @@ const calculateNetCore = (
     const scopedInputIds = getModuleInputIds(line.recipe);
 
     for (const resourceId of scopedInputIds) {
+      // The floor reserves just the linked draw. Other consumers can use the rest.
+      if (line.processingFloor?.resourceId === resourceId) continue;
       const keys = moduleScopedInputKeysByResource.get(resourceId) ?? new Set<string>();
 
       keys.add(moduleResourceKey(line.moduleId, resourceId));
@@ -923,7 +925,7 @@ const calculateNetCore = (
 
     return flow;
   };
-  const getUnreservedGlobalInput = (resourceId: ResourceId) => {
+  const getUnreservedGlobalInput = (resourceId: ResourceId, ownKey?: string) => {
     const globalFlow = getFlow(resourceId);
     const reservedModuleKeys = new Set([
       ...(ownedModuleSupplyKeysByResource.get(resourceId) ?? []),
@@ -931,6 +933,7 @@ const calculateNetCore = (
     ]);
     const unavailableModuleSupply = [...reservedModuleKeys]
       .reduce((total, key) => {
+        if (key === ownKey) return total;
         const capacity = ownedModuleSupplyCapacityByResource.get(key) ?? 0;
         const moduleFlow = actualModuleFlows.get(key) ?? { consumed: 0, produced: 0 };
         const nonSourceProduction = moduleFlow.produced - capacity;
@@ -1005,7 +1008,13 @@ const calculateNetCore = (
           return total + capacity * ratio;
         }, 0);
 
-      return flow.produced - flow.consumed + pendingLocalProduction;
+      const available = flow.produced - flow.consumed + pendingLocalProduction;
+
+      // A linked producer can also serve ordinary demand in another module.
+      if (line.processingFloor?.resourceId === resourceId && !hasOwnedModuleSource) {
+        return Math.min(available, getUnreservedGlobalInput(resourceId, moduleKey));
+      }
+      return available;
     }
 
     return getUnreservedGlobalInput(resourceId);
@@ -1138,7 +1147,12 @@ const calculateNetCore = (
       flow.consumed += actualQuantity;
       getActualModuleFlow(line.moduleId, input.resourceId, true).consumed += actualQuantity;
 
-      if (isModuleInput(line.recipe, input.resourceId)) {
+      // The linked producer still counts toward pooled output. Keep its matching
+      // draw in pooled demand, even when ordinary draws are limited to local stock.
+      if (
+        isModuleInput(line.recipe, input.resourceId)
+        && line.processingFloor?.resourceId !== input.resourceId
+      ) {
         moduleScopedInputConsumption.set(
           input.resourceId,
           (moduleScopedInputConsumption.get(input.resourceId) ?? 0) + actualQuantity,
@@ -1350,17 +1364,18 @@ const calculateNetCore = (
       if (limit3.ratio <= 1e-9) continue;
 
       for (const input of line.recipe.inputs) {
-        const explicitlyInputBalanced = line.recipe.balanceInputIds?.includes(
-          input.resourceId,
-        ) ?? false;
+        const requiresStock =
+          line.recipe.balanceInputIds?.includes(input.resourceId)
+          ?? (line.processingInput?.resourceId === input.resourceId
+            && isModuleInput(line.recipe, input.resourceId));
 
-        if (line.recipe.balanceInputIds && !explicitlyInputBalanced) continue;
+        if (line.recipe.balanceInputIds && !requiresStock) continue;
         // Output-balanced producers run in the later demand-propagation pass. Let
         // their products go temporarily negative here so downstream demand can
-        // start them; explicit input-balancing still requires available stock.
-        if (demandProducedIds.has(input.resourceId) && !explicitlyInputBalanced) continue;
-        if (line.recipe.balanceBy !== "input" && !explicitlyInputBalanced
-          && !constrained.has(input.resourceId)) continue;
+        // start them, except for explicit limits and local processing inputs.
+        if (demandProducedIds.has(input.resourceId) && !requiresStock) continue;
+        if (line.recipe.balanceBy !== "input" && !requiresStock && !constrained.has(input.resourceId))
+          continue;
 
         const available = getAvailableInput(line, input.resourceId);
         const needed = getRecipeInputQuantity(input, outputModifiers) * factor;

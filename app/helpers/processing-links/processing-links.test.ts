@@ -32,6 +32,68 @@ it('does not use unrelated pooled iron to drive a chain with an idle root', () =
   expect(result.regularResults.map(result => result.supplyRatio)).toEqual([0, 0, 0])
 })
 
+const localCasterLines = (balanceInputIds?: Recipe['balanceInputIds']) => {
+  const input = lines()
+
+  input[2].recipe = {
+    ...input[2].recipe,
+    balanceBy: 'input',
+    balanceInputIds,
+    moduleInputIds: ['moltenSteel'],
+  }
+  return input
+}
+
+const moltenSteelSource = (moduleId: string, quantity: number) =>
+  line('source', [], [{ resourceId: 'moltenSteel', quantity }], {
+    moduleId,
+    operatingMode: 'fixed',
+  })
+
+it.each([
+  { oxygen: 0, local: 0, processed: 0, cast: 0, implicit: true },
+  { oxygen: 0, local: 0, processed: 0, cast: 0, implicit: false },
+  { oxygen: 1, local: 0, processed: 5, cast: 5, implicit: false },
+  { oxygen: 1, local: 5, processed: 5, cast: 10, implicit: false },
+])(
+  'keeps a caster local with $oxygen oxygen, $local extra steel and implicit inputs $implicit',
+  ({ oxygen, local, processed, cast, implicit }) => {
+    const input = localCasterLines(implicit ? undefined : ['moltenSteel'])
+
+    input.push(moltenSteelSource('remote', 10))
+    if (local) input.push(moltenSteelSource('general', local))
+    const result = calculateNet(input, { oxygen, water: 2 }, undefined, {}, { titaniumSlag: 10 })
+    const caster = result.regularResults[2]
+
+    expect(caster.supplyRatio).toBeCloseTo(cast / 10)
+    expect(caster.processingQuantity).toBeCloseTo(processed)
+    expect(result.allResourceFlows.find(flow => flow.resourceId === 'moltenSteel')).toMatchObject({
+      produced: 10 + processed + local,
+      consumed: cast,
+      net: 10,
+    })
+  },
+)
+
+it('leaves excess molten steel available to ordinary casters in the same module', () => {
+  const input = localCasterLines(['moltenSteel'])
+  const ordinary = line(
+    'ordinary',
+    [{ resourceId: 'moltenSteel', quantity: 10 }],
+    [{ resourceId: 'steel', quantity: 10 }],
+  )
+
+  ordinary.recipe.balanceInputIds = ['moltenSteel']
+  input.push(moltenSteelSource('general', 15), ordinary)
+  const demand = { titaniumSlag: 10, steel: 15 }
+  const result = calculateNet(input, { oxygen: 0, water: 2 }, undefined, {}, demand)
+
+  expect(result.regularResults[4].supplyRatio).toBeCloseTo(0.5)
+  for (const id of ['steel', 'moltenSteel']) {
+    expect(result.allResourceFlows.find(flow => flow.resourceId === id)?.net).toBeCloseTo(0)
+  }
+})
+
 it('uses spare demand-driven supporting capacity even when its initial flow is zero', () => {
   const result = calculateNet([
     ...lines(),
@@ -70,7 +132,10 @@ it('preserves ordinary steel production above the linked throughput and displace
   for (const [index, item] of [input[1], input[2], iron, steel, cast].entries()) {
     item.recipe = { ...item.recipe, allocation: 'fallback', allocationPriority: index, balanceInputIds: [] }
   }
-  const result = calculateNet([...input, iron, steel, cast], { oxygen: 2, water: 2 }, undefined, {}, { titaniumSlag: 5, steel: 30 })
+  const demand = { titaniumSlag: 5, steel: 30 }
+  const calculate = () =>
+    calculateNet([...input, iron, steel, cast], { oxygen: 2, water: 2 }, undefined, {}, demand)
+  const result = calculate()
 
   expect(result.regularResults[1].supplyRatio).toBeCloseTo(1)
   expect(result.regularResults[2].supplyRatio).toBeCloseTo(1)
@@ -78,6 +143,21 @@ it('preserves ordinary steel production above the linked throughput and displace
   expect(result.allResourceFlows.find(flow => flow.resourceId === 'moltenIron')?.net).toBeCloseTo(0)
   expect(result.regularResults[1].processingQuantity).toBeCloseTo(6)
   expect(result.regularResults[2].processingQuantity).toBeCloseTo(5)
+
+  // An input-balanced caster must leave the extra furnace output to the
+  // ordinary caster that already requested it.
+  input[2].recipe = {
+    ...input[2].recipe,
+    balanceBy: 'input',
+    balanceInputIds: ['moltenSteel'],
+    balanceInputScope: 'module',
+  }
+  for (const item of [iron, steel, cast]) item.moduleId = 'remote'
+  const local = calculate()
+
+  expect(local.regularResults[2].supplyRatio).toBeCloseTo(0.5)
+  expect(local.allResourceFlows.find(flow => flow.resourceId === 'steel')?.net).toBeCloseTo(0)
+  expect(local.allResourceFlows.find(flow => flow.resourceId === 'moltenSteel')?.net).toBeCloseTo(0)
 })
 
 it('replaces broad local-surplus rules without dropping ordinary consumers from the material ledger', () => {
