@@ -38,7 +38,7 @@ Run `ai:improve` to review drafts, deliver ready plans, reconcile open work or a
 | [030 Retain housing and computing in mixed and Default areas](030-mixed-area-inventory.md) | READY | — |
 | [031 Keep Bridge and native fuel data in the same in-game month](031-snapshot-month.md) | READY | — |
 | [032 Run game-independent mod checks without an installed game](032-portable-mod-tests.md) | READY | — |
-| [033 Keep the previous Mine Storage rule active when saving fails](033-mine-rule-save.md) | DRAFT | — |
+| [033 Keep the previous Mine Storage rule active when saving fails](033-mine-rule-save.md) | READY | — |
 
 ## Dependency notes
 
