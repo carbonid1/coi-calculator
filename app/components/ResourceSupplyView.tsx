@@ -31,21 +31,37 @@ const numeric = (quantity: number) => (
 export const ResourceSupplyView = ({
   modules,
   calculation,
+  updating,
   priorityModules = modules,
   onProcessingPriorityChange,
   initialResourceId = 'carbonDioxide',
 }: {
   modules: readonly Module[]
   calculation: FactoryCalculation
+  updating: boolean
   priorityModules?: readonly Module[]
   onProcessingPriorityChange?: (zoneId: number, resourceId: ResourceId, priority: ResourceProcessingPriority) => void
   initialResourceId?: ResourceId
 }) => {
   const inspectFactoryResource = useResourceNavigation()
   const resources = useResources()
-  const [trail, setTrail] = useState<SupplyTarget[]>([{ resourceId: initialResourceId }])
-  const target = trail[trail.length - 1] ?? { resourceId: initialResourceId }
-  const { resourceId } = target
+  const [savedTrail, setTrail] = useState<SupplyTarget[]>([{ resourceId: initialResourceId }])
+  const hasScope = (step: SupplyTarget) =>
+    !step.moduleId || modules.some(module => module.id === step.moduleId)
+  const selected = savedTrail.at(-1) ?? { resourceId: initialResourceId }
+  const { resourceId } = selected
+  const target: SupplyTarget = hasScope(selected) ? selected : { resourceId }
+  const trail = savedTrail.every(hasScope)
+    ? savedTrail
+    : [
+        ...savedTrail.filter(
+          step => hasScope(step) && supplyTargetKey(step) !== supplyTargetKey(target),
+        ),
+        target,
+      ]
+
+  if (!updating && trail !== savedTrail) setTrail(trail)
+
   const [showRouting, setShowRouting] = useState(false)
   const routingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -56,7 +72,7 @@ export const ResourceSupplyView = ({
       headingRef.current?.focus()
       focusAfterInspect.current = false
     }
-  }, [trail])
+  }, [savedTrail])
   const inspector = useMemo(() => createSupplyInspector(modules, calculation), [modules, calculation])
   const inspect = (next: SupplyTarget) => {
     focusAfterInspect.current = true

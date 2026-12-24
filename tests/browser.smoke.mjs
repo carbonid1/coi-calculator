@@ -80,7 +80,10 @@ test('recorded factory: browser → Next API → replayed game API → worker �
   const state = { mode: 'live', powerMeter: false, inventoryBonus: 0, pausedPumps: false, mapMode: 'live', layoutMode: 'live', addedBuilding: false, officeCostBonus: 0, planningCostBonus: 0, limitedConnections: false, worldMining: false }
   const requests = new Set()
   const snapshotRequests = { count: 0 }
-  const replayLab = entity => {
+  const replayEntity = entity => {
+    if (state.removedAreaId && entity.zones.some(zone => zone.id === state.removedAreaId)) {
+      return { ...entity, zones: entity.zones.filter(zone => zone.id !== state.removedAreaId) }
+    }
     if (!state.research || !entity.prototypeId.startsWith('ResearchLab')) return entity
     if (state.research.labIIIArea && entity.entityId === 317963) {
       return {
@@ -135,15 +138,15 @@ test('recorded factory: browser → Next API → replayed game API → worker �
       saveId: state.saveId ?? fixture.saveId,
       focus: state.focus ?? fixture.focus,
       logisticsZones: [
-        ...fixture.logisticsZones,
+        ...fixture.logisticsZones.filter(zone => zone.id !== state.removedAreaId),
         ...(state.tempArea ? [{ id: 1900001, name: 'Temp Area' }] : []),
         ...(state.research?.labIIIArea ? [state.research.labIIIArea] : []),
       ],
       spaceStation: state.research
         ? { ...fixture.spaceStation, currentLevel: state.research.level, crewDisabled: false }
         : fixture.spaceStation,
-      productionEntities: fixture.productionEntities.map(replayLab),
-      areaEntities: fixture.areaEntities.map(replayLab),
+      productionEntities: fixture.productionEntities.map(replayEntity),
+      areaEntities: fixture.areaEntities.map(replayEntity),
       world: state.worldMining ? { ...fixture.world,
         mines: fixture.world.mines.map(mine => mine.product.productId === 'Product_Sulfur'
           ? { ...mine, running: true, state: 'Working', outputPerCycle: 432, capacityPerCycle: 432, workers: 96, unityPerCycle: 1.6 } : mine),
@@ -693,9 +696,10 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     assert.deepEqual(errors, [])
   })
 
-  await t.test('falls back when sync removes an open area or supply origin', async () => {
-    const syncArea = async present => {
-      state.tempArea = present
+  await t.test('recovers navigation and supply when sync removes an area', async () => {
+    const syncArea = async (tempArea, removedAreaId) => {
+      state.tempArea = tempArea
+      state.removedAreaId = removedAreaId
       await click('Sync now')
       await ready()
     }
@@ -707,16 +711,20 @@ test('recorded factory: browser → Next API → replayed game API → worker �
       assert.match(await text(), /Factory Summary/)
     }
 
+    const watchPendingArea = selector =>
+      page.evaluate(selector => {
+        const observer = new MutationObserver(() => {
+          if (!document.querySelector('[data-previous-result]')) return
+          window.pendingArea = document.querySelector(selector)?.textContent
+          observer.disconnect()
+        })
+
+        observer.observe(document.body, { childList: true, subtree: true })
+      }, selector)
+
     await syncArea(true)
     await area('Temp Area')
-    await page.evaluate(`(() => {
-      const observer = new MutationObserver(() => {
-        if (!document.querySelector('[data-previous-result]')) return
-        window.pendingArea = document.querySelector('h2').textContent
-        observer.disconnect()
-      })
-      observer.observe(document.body, { childList: true, subtree: true })
-    })()`)
+    await watchPendingArea('h2')
     await syncArea(false)
     assert.equal(await page.evaluate('window.pendingArea'), 'Temp Area')
     await assertFactoryTotal()
@@ -726,9 +734,33 @@ test('recorded factory: browser → Next API → replayed game API → worker �
     await area('Temp Area')
     await click('Resource supply')
     assert.ok(await page.getByRole('button', { name: 'Back to Temp Area' }).isVisible())
+    await pick('Resource', 'Core fuel')
+    await page
+      .getByRole('button', { name: /^Steel · Input/ })
+      .first()
+      .click()
+    await click('Inspect Steel in Steel #1')
+    const trail = () => page.locator('[aria-label="Supply trail"] button').allTextContents()
+    const diagnosis = () => page.locator('[aria-label="Steel supply diagnosis"]').innerText()
+
     await syncArea(false)
+    assert.deepEqual(await trail(), ['Core fuel', 'Steel', 'Steel · Steel #1'])
+    await watchPendingArea('[aria-label="Supply trail"] [aria-current]')
+    await syncArea(false, 21)
+    assert.equal(await page.evaluate('window.pendingArea'), 'Steel · Steel #1')
+    const recovered = await diagnosis()
+
+    await screenshot('removed-supply-area')
+    assert.deepEqual(await trail(), ['Core fuel', 'Steel'])
+    await click('Core fuel')
+    assert.ok(await page.locator('[aria-label="Core fuel supply diagnosis"]').isVisible())
     await click('Back to Factory Total')
     await assertFactoryTotal()
+    await click('Resource supply')
+    await pick('Resource', 'Steel')
+    assert.equal(recovered, await diagnosis())
+    await syncArea(false)
+    await click('Back to Factory Total')
   })
 
   await t.test('syncs current inventory by keyboard without reloading and disables sync during the request', async () => {

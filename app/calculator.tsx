@@ -788,6 +788,7 @@ export const Calculator: React.FC<Props> = ({ initialGameState, calculationVersi
           key={supplyResourceId}
           initialResourceId={supplyResourceId}
           modules={configuredModules}
+          updating={settled.isStale}
           priorityModules={latestModel?.configuredModules ?? configuredModules}
           calculation={settled.calculation}
           onProcessingPriorityChange={(zoneId, resourceId, priority) => {
