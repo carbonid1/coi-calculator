@@ -1,5 +1,6 @@
 import { factoryRecipeBindings } from './db/recipe-bindings'
 import { type SyncedContractState } from './game-state'
+import { resolveSyncedResourceId } from './helpers/synced-resources/synced-resources'
 
 export interface NativeFactoryRecipe {
   buildingId: string
@@ -31,6 +32,27 @@ const products = (values: unknown) =>
   values.every(p => record(p) && text(p.productId) && amount(p.quantity))
 const product = (value: unknown) => record(value) && text(value.productId) && text(value.name)
 
+/** null means deliberately ignored, undefined means unsupported. */
+export const resolveFactoryProduct = (
+  recipe: NativeFactoryRecipe,
+  side: 'inputs' | 'outputs',
+  productId: string,
+) => {
+  if (productId === 'Product_Virtual_PollutedAir' || productId === 'Product_Virtual_PollutedWater')
+    return null
+  // Turbine mechanical power is already represented by the native Generator II output.
+  if (
+    side === 'outputs' &&
+    recipe.electricityOutputMw > 0 &&
+    productId === 'Product_Virtual_MechPower'
+  )
+    return null
+  return resolveSyncedResourceId({ productId, name: productId })
+}
+
+const indexRecipes = (recipes: NativeFactoryRecipe[]) =>
+  new Map(recipes.map(r => [r.buildingId + ':' + r.recipeId, r]))
+
 export const isFactoryDefinitions = (value: unknown): value is FactoryDefinitions => {
   if (
     !record(value) ||
@@ -51,18 +73,21 @@ export const isFactoryDefinitions = (value: unknown): value is FactoryDefinition
         integer(r.storageCapacity) &&
         products(r.inputs) &&
         products(r.outputs),
-    ) ||
-    new Set(value.recipes.map(r => r.buildingId + ':' + r.recipeId)).size !== value.recipes.length
-  )
-    return false
-  const recipeIds = new Set(value.recipes.map(r => r.buildingId + ':' + r.recipeId))
-
-  if (
-    !Object.values(factoryRecipeBindings).every(binding =>
-      recipeIds.has(binding.buildingId + ':' + binding.recipeId),
     )
   )
     return false
+  const recipes = indexRecipes(value.recipes)
+
+  if (recipes.size !== value.recipes.length) return false
+  for (const { buildingId, recipeId } of Object.values(factoryRecipeBindings)) {
+    const recipe = recipes.get(buildingId + ':' + recipeId)
+
+    if (!recipe) return false
+    for (const side of ['inputs', 'outputs'] as const) {
+      if (recipe[side].some(p => resolveFactoryProduct(recipe, side, p.productId) === undefined))
+        return false
+    }
+  }
   if (
     !Array.isArray(value.contracts) ||
     value.contracts.length > 10000 ||
@@ -108,9 +133,7 @@ export const getFactoryRecipe = (
   buildingId: string,
   recipeId: string,
 ) => {
-  const index =
-    indexes.get(definitions) ??
-    new Map(definitions.recipes.map(r => [r.buildingId + ':' + r.recipeId, r]))
+  const index = indexes.get(definitions) ?? indexRecipes(definitions.recipes)
 
   indexes.set(definitions, index)
   const recipe = index.get(buildingId + ':' + recipeId)

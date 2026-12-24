@@ -1,7 +1,10 @@
 import { type Recipe, type Ingredient } from '../../db/recipes'
-import { getFactoryRecipe, getLabSpacePoints } from '../../factory-definitions'
+import {
+  getFactoryRecipe,
+  getLabSpacePoints,
+  resolveFactoryProduct,
+} from '../../factory-definitions'
 import { type PlanningDefinitions } from '../../planning-state'
-import { resolveSyncedResourceId } from '../synced-resources/synced-resources'
 
 /** Keep solver policy local while the native recipe supplies every physical rate. */
 export const withFactoryDefinition = (
@@ -37,30 +40,14 @@ export const withFactoryDefinition = (
   if (recipe.groundwaterConstraint) return { ...recipe, factoryRecipe: undefined }
   const native = getFactoryRecipe(definitions.factory, buildingId, binding.recipeId)
   const scale = (60 / native.durationSeconds) * (binding.storage ? native.storageCapacity : 1)
-  const convert = (
-    products: typeof native.inputs,
-    policies: Ingredient[],
-    output: boolean,
-  ): Ingredient[] =>
-    products.flatMap(product => {
-      const resourceId = resolveSyncedResourceId({
-        productId: product.productId,
-        name: product.productId,
-      })
+  const convert = (side: 'inputs' | 'outputs'): Ingredient[] =>
+    native[side].flatMap(product => {
+      const resourceId = resolveFactoryProduct(native, side, product.productId)
 
-      // Turbine mechanical power is converted using the native Generator II ratio.
-      if (
-        output &&
-        native.electricityOutputMw > 0 &&
-        product.productId === 'Product_Virtual_MechPower'
-      )
-        return []
-      if (
-        ['Product_Virtual_PollutedAir', 'Product_Virtual_PollutedWater'].includes(product.productId)
-      )
-        return []
-      if (!resourceId) throw new Error('Unsupported recipe product: ' + product.productId)
-      const policy = policies.find(ingredient => ingredient.resourceId === resourceId)
+      if (resourceId === null) return []
+      if (resourceId === undefined)
+        throw new Error('Unsupported recipe product: ' + product.productId)
+      const policy = recipe[side].find(ingredient => ingredient.resourceId === resourceId)
       // Installed 0.8.8 NuclearReactor.Recipe omits EnrichmentStepData.FuelMultiplier
       // from its displayed fuel rates. Runtime consumption applies 50% at 0x;
       // spent fuel follows consumption, while water and steam remain unchanged.
@@ -85,7 +72,7 @@ export const withFactoryDefinition = (
     electricityMultiplier: native.electricityMultiplier,
     recyclesInputs: native.recyclesInputs,
     inputs: [
-      ...convert(native.inputs, recipe.inputs, false),
+      ...convert('inputs'),
       ...(isLab && needsSpacePoints
         ? [
             {
@@ -96,7 +83,7 @@ export const withFactoryDefinition = (
         : []),
     ],
     outputs: [
-      ...convert(native.outputs, recipe.outputs, true),
+      ...convert('outputs'),
       ...(native.electricityOutputMw > 0
         ? [{ resourceId: 'electricity' as const, quantity: native.electricityOutputMw }]
         : []),
