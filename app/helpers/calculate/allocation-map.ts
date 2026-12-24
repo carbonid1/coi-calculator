@@ -27,16 +27,23 @@ export class AllocationMap<Key, Value extends number | object = number> extends 
     super.clear();
   }
 
+  /** Live until the next restore. Deletions and clears require a full comparison. */
+  changedKeysSince(checkpoint: ReadonlyMap<Key, Value>): ReadonlySet<Key> | undefined {
+    return this.checkpoint === checkpoint && !this.orderChanged ? this.changed : undefined;
+  }
+
   /** Mutable values need a copier so the next probe cannot alter its checkpoint. */
   restore(
     checkpoint: ReadonlyMap<Key, Value>,
     restoreValue: (saved: Value, current?: Value) => Value = value => value,
   ): void {
-    if (this.checkpoint !== checkpoint || this.orderChanged) {
+    const changed = this.changedKeysSince(checkpoint);
+
+    if (!changed) {
       super.clear();
       for (const [key, value] of checkpoint) super.set(key, restoreValue(value));
     } else {
-      for (const key of this.changed) {
+      for (const key of changed) {
         const value = checkpoint.get(key);
 
         if (value === undefined) super.delete(key);

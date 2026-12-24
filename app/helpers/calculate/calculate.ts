@@ -1610,30 +1610,17 @@ const calculateNetCore = (
     recycling.sortedRecyclableSources = cloneLineResourceMaps(state.sortedRecyclableSources);
     capacityTracker.restore(state.capacity);
   };
-  const hasNewDeficit = <Key extends string>(
-    before: ReadonlyMap<Key, { consumed: number; produced: number }>,
-    after: ReadonlyMap<Key, { consumed: number; produced: number }>,
-    isIgnored: (key: Key) => boolean = () => false,
-  ) => {
-    const keys = new Set([...before.keys(), ...after.keys()]);
+  const guardedModuleKeys = new Set<string>();
 
+  for (const [resourceId, keys] of [
+    ...ownedModuleSupplyKeysByResource,
+    ...moduleScopedInputKeysByResource,
+  ]) {
+    if (suppliedIds.has(resourceId)) continue;
     for (const key of keys) {
-      if (isIgnored(key)) continue;
-
-      const beforeFlow = before.get(key);
-      const afterFlow = after.get(key);
-      const beforeAvailable = (beforeFlow?.produced ?? 0) - (beforeFlow?.consumed ?? 0);
-      const afterAvailable = (afterFlow?.produced ?? 0) - (afterFlow?.consumed ?? 0);
-
-      if (afterAvailable < Math.min(0, beforeAvailable) - 1e-7) return true;
+      if (!plannedSupportingModuleKeys.has(key)) guardedModuleKeys.add(key);
     }
-
-    return false;
-  };
-  const isModuleRestrictedKey = (key: string) => (
-    [...ownedModuleSupplyKeysByResource.values()].some(keys => keys.has(key))
-    || [...moduleScopedInputKeysByResource.values()].some(keys => keys.has(key))
-  );
+  }
   // Demand propagation settles to within rounding; anything under this is not
   // a shortage a surplus route should be refused for.
   const DEFICIT_TOLERANCE = 1e-3;
@@ -1762,7 +1749,9 @@ const calculateNetCore = (
     // propagates through modeled internal production may add a projected deficit.
     if (line.dataSource === "planned") return false;
 
-    const resourceIds = new Set([...baseline.flows.keys(), ...flows.keys()]);
+    const resourceIds =
+      flows.changedKeysSince(baseline.flows) ??
+      new Set([...baseline.flows.keys(), ...flows.keys()]);
 
     for (const resourceId of resourceIds) {
       const globalIncrease = getGlobalDeficitIncrease(
@@ -1792,19 +1781,30 @@ const calculateNetCore = (
       if (globalIncrease > supportedIncrease + 1e-7) return true;
     }
 
-    return hasNewDeficit(
-      baseline.actualModuleFlows,
-      actualModuleFlows,
-      key => (
-        !isModuleRestrictedKey(key)
-        || plannedSupportingModuleKeys.has(key)
-        || [...suppliedIds].some(resourceId => key.endsWith(`:${resourceId}`))
-        || getDeficitIncrease(baseline.actualModuleFlows.get(key), actualModuleFlows.get(key))
-          <= getModuleSlackAllowance(line, key, baseline.actualModuleFlows.get(key))
-            + getModuleKeySlackAllowance(line, key, baseline)
-            + tolerance
-      ),
-    );
+    const moduleKeys =
+      actualModuleFlows.changedKeysSince(baseline.actualModuleFlows) ?? guardedModuleKeys;
+
+    for (const key of moduleKeys) {
+      if (!guardedModuleKeys.has(key)) continue;
+
+      const beforeFlow = baseline.actualModuleFlows.get(key);
+      const afterFlow = actualModuleFlows.get(key);
+
+      if (
+        getDeficitIncrease(beforeFlow, afterFlow) <=
+        getModuleSlackAllowance(line, key, beforeFlow) +
+          getModuleKeySlackAllowance(line, key, baseline) +
+          tolerance
+      )
+        continue;
+
+      const beforeAvailable = (beforeFlow?.produced ?? 0) - (beforeFlow?.consumed ?? 0);
+      const afterAvailable = (afterFlow?.produced ?? 0) - (afterFlow?.consumed ?? 0);
+
+      if (afterAvailable < Math.min(0, beforeAvailable) - 1e-7) return true;
+    }
+
+    return false;
   };
   const blockedRoutes: BlockedSurplusRoute[] = [];
   const blockedRouteLines = new WeakMap<BlockedSurplusRoute, ProductionLine>();

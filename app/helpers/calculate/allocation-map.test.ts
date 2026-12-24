@@ -11,19 +11,26 @@ it('rolls back repeated probes and older branches without changing checkpoint va
   state.set('third', 3);
   const branch = new Map(state);
 
+  expect(state.changedKeysSince(original)).toBeUndefined();
   state.restore(original);
   for (const quantity of [1, 0.5, 0]) {
     state.set('first', quantity).set('trial', quantity);
+    expect(state.changedKeysSince(original)).toEqual(new Set(['first', 'trial']));
     state.restore(original);
+    expect(state.changedKeysSince(original)?.size).toBe(0);
     expect([...state]).toEqual([...original]);
   }
   state.delete('first');
   state.set('first', 9);
+  expect(state.changedKeysSince(original)).toBeUndefined();
   state.restore(original);
   expect([...state]).toEqual([...original]);
   state.restore(branch);
+  expect(state.changedKeysSince(original)).toBeUndefined();
+  expect(state.changedKeysSince(branch)?.size).toBe(0);
   expect([...state]).toEqual([['first', 0], ['second', 2], ['third', 3]]);
   state.clear();
+  expect(state.changedKeysSince(branch)).toBeUndefined();
   state.restore(branch);
   expect([...state]).toEqual([...branch]);
   expect([...original]).toEqual([['first', 0], ['second', 2]]);
@@ -47,6 +54,7 @@ it('rolls back repeated probes and older branches without changing checkpoint va
     flows.markChanged('water');
     flow.consumed = quantity;
     flow.sources.set('iron', quantity);
+    expect(flows.changedKeysSince(checkpoint)).toEqual(new Set(['water']));
     copy.mockClear();
     restore();
     expect(copy).toHaveBeenCalledTimes(1);
