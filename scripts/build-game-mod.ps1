@@ -11,7 +11,7 @@ if ([string]::IsNullOrWhiteSpace($CoiRoot)) {
         "C:\Program Files (x86)\Steam\steamapps\common\Captain of Industry"
     )
     $CoiRoot = $steamCandidates | Where-Object {
-        Test-Path -LiteralPath (Join-Path $_ "Captain of Industry_Data\Managed\Mafi.Core.dll")
+        Test-Path -LiteralPath "$_\Captain of Industry_Data\Managed\Mafi.Core.dll"
     } | Select-Object -First 1
 }
 

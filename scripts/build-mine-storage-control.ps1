@@ -10,7 +10,7 @@ if ([string]::IsNullOrWhiteSpace($CoiRoot)) {
         "E:\Steam\steamapps\common\Captain of Industry",
         "C:\Program Files (x86)\Steam\steamapps\common\Captain of Industry"
     ) | Where-Object {
-        Test-Path -LiteralPath (Join-Path $_ "Captain of Industry_Data\Managed\Mafi.Core.dll")
+        Test-Path -LiteralPath "$_\Captain of Industry_Data\Managed\Mafi.Core.dll"
     } | Select-Object -First 1
 }
 if ([string]::IsNullOrWhiteSpace($CoiRoot)) { throw "Set COI_ROOT to the installed game directory." }
