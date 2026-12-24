@@ -33,68 +33,32 @@ export const getInitialRefreshAt = ({ snapshot, source, status, isFresh }: GameS
   return age >= 0 && age < FRESHNESS_WINDOW_MS ? capturedAt : undefined;
 };
 
-type SnapshotCacheIdentity = Pick<GameStateSnapshot, "exportedAtUtc" | "saveId">;
-
-export const shouldPersistInitialSnapshot = (
-  snapshot: SnapshotCacheIdentity,
-  cachedSnapshot: SnapshotCacheIdentity | null,
-) => (
-  !cachedSnapshot
-  || cachedSnapshot.saveId !== snapshot.saveId
-  || cachedSnapshot.exportedAtUtc !== snapshot.exportedAtUtc
-);
-
-/**
- * Coalesce writes: only the newest value is written, after the caller's
- * current work. `defer` returns its own cancel function.
- */
-export const createLatestWriter = <Value,>(
-  write: (value: Value) => void,
-  defer: (run: () => void) => () => void,
-) => {
-  const state: { pending: { value: Value } | null; cancel: (() => void) | null } = {
-    pending: null,
-    cancel: null,
-  };
-
-  return {
-    schedule: (value: Value) => {
-      state.pending = { value };
-      if (state.cancel) return;
-      state.cancel = defer(() => {
-        const { pending } = state;
-
-        state.cancel = null;
-        state.pending = null;
-        if (pending) write(pending.value);
-      });
-    },
-    dispose: () => {
-      state.cancel?.();
-      state.cancel = null;
-      state.pending = null;
-    },
-  };
-};
-
-const readCachedSnapshot = (): GameStateSnapshot | null => {
+const readSnapshotText = () => {
   try {
-    const cached = window.localStorage.getItem(GAME_STATE_CACHE_KEY);
-
-    return cached ? normalizeGameStateSnapshot(JSON.parse(cached)) : null;
+    return window.localStorage.getItem(GAME_STATE_CACHE_KEY);
   } catch {
     return null;
   }
 };
-const writeCachedSnapshot = (snapshot: GameStateSnapshot) => {
+
+const decodeSnapshot = (text: string) => {
   try {
-    window.localStorage.setItem(GAME_STATE_CACHE_KEY, JSON.stringify(snapshot));
+    return normalizeGameStateSnapshot(JSON.parse(text));
+  } catch {
+    return null;
+  }
+};
+
+const writeCachedSnapshot = (snapshot: GameStateSnapshot, cached?: string | null) => {
+  try {
+    const text = JSON.stringify(snapshot);
+
+    if (text !== cached) window.localStorage.setItem(GAME_STATE_CACHE_KEY, text);
   } catch {
     // An older factory must never outlive a snapshot that could not be saved.
     try {
       window.localStorage.removeItem(GAME_STATE_CACHE_KEY);
-    } catch {
-    }
+    } catch {}
   }
 };
 
@@ -107,6 +71,44 @@ const deferUntilIdle = (run: () => void) => {
   const handle = window.setTimeout(run, 1_000);
 
   return () => window.clearTimeout(handle);
+};
+
+export const startSnapshotCache = (
+  initialSnapshot: GameStateSnapshot | null,
+  restore: (snapshot: GameStateSnapshot) => void,
+) => {
+  const state: { pending: GameStateSnapshot | null; cancel: (() => void) | null } = {
+    pending: initialSnapshot,
+    cancel: null,
+  };
+  const flush = (cached?: string | null) => {
+    const { pending } = state;
+
+    state.cancel = null;
+    state.pending = null;
+    if (pending) {
+      writeCachedSnapshot(pending, cached);
+    } else if (cached) {
+      const snapshot = decodeSnapshot(cached);
+
+      if (snapshot) restore(snapshot);
+    }
+  };
+  // A sync that beats the startup timer replaces the server snapshot in the same queue.
+  const timer = window.setTimeout(() => flush(readSnapshotText()), 0);
+
+  state.cancel = () => window.clearTimeout(timer);
+  return {
+    schedule: (snapshot: GameStateSnapshot) => {
+      state.pending = snapshot;
+      state.cancel ??= deferUntilIdle(() => flush());
+    },
+    dispose: () => {
+      state.cancel?.();
+      state.cancel = null;
+      state.pending = null;
+    },
+  };
 };
 
 const readErrorMessage = async (response: Response): Promise<string | null> => {
@@ -156,22 +158,9 @@ export const useGameState = (initialResult: GameStateResult) => {
     const lifecycle = {
       isActive: true,
     };
-    const cacheWriter = createLatestWriter(writeCachedSnapshot, deferUntilIdle);
-    const cachedSnapshot = readCachedSnapshot();
-    const initialSnapshot = initialResultRef.current.snapshot;
-    const initialCacheWriteTimer = initialSnapshot
-      && shouldPersistInitialSnapshot(initialSnapshot, cachedSnapshot)
-      ? window.setTimeout(() => {
-          if (lifecycle.isActive) writeCachedSnapshot(initialSnapshot);
-        }, 0)
-      : undefined;
-    const cacheTimer = cachedSnapshot
-      ? window.setTimeout(() => {
-          if (!lifecycle.isActive) return;
-
-          setResult(current => withCachedSnapshot(current, cachedSnapshot));
-        }, 0)
-      : undefined;
+    const cache = startSnapshotCache(initialResultRef.current.snapshot, snapshot => {
+      setResult(current => withCachedSnapshot(current, snapshot));
+    });
 
     const setUnavailable = (status: "missing" | "error", error: string | null = null) => {
       if (!lifecycle.isActive) return;
@@ -284,7 +273,7 @@ export const useGameState = (initialResult: GameStateResult) => {
               status: "available",
             };
           });
-          if (snapshotChanged) cacheWriter.schedule(snapshot);
+          if (snapshotChanged) cache.schedule(snapshot);
         }
       } catch {
         if (!lifecycle.isActive || signal.aborted) return;
@@ -305,12 +294,10 @@ export const useGameState = (initialResult: GameStateResult) => {
 
     return () => {
       lifecycle.isActive = false;
-      cacheWriter.dispose();
+      cache.dispose();
       pollingRef.current = null;
       polling.dispose();
       document.removeEventListener("visibilitychange", polling.visibilityChanged);
-      if (initialCacheWriteTimer !== undefined) window.clearTimeout(initialCacheWriteTimer);
-      if (cacheTimer !== undefined) window.clearTimeout(cacheTimer);
     };
   }, []);
 

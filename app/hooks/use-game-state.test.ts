@@ -1,89 +1,107 @@
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 
-import {
-  createLatestWriter,
-  getInitialRefreshAt,
-  shouldPersistInitialSnapshot,
-  withCachedSnapshot,
-} from './use-game-state'
+import * as gameState from '../game-state'
+import { createCacheTestModel } from '../test-fixtures/factory-calculation-cache'
+import { getInitialRefreshAt, startSnapshotCache, withCachedSnapshot } from './use-game-state'
 
-const snapshot = (saveId: string | null, exportedAtUtc: string) => ({
-  exportedAtUtc,
-  saveId,
-})
+const cacheKey = 'coi-game-state-last-valid-v1'
 
-it('persists a server snapshot when no browser fallback exists', () => {
-  expect(shouldPersistInitialSnapshot(snapshot('save-a', '2026-08-31T10:00:00Z'), null)).toBe(true)
-})
+const mockStorage = (cached: string | null) => {
+  vi.useFakeTimers()
+  const localStorage = {
+    getItem: vi.fn(() => cached),
+    setItem: vi.fn(),
+    removeItem: vi.fn(),
+  }
 
-it('replaces a stale fallback from the same or a different save', () => {
-  const current = snapshot('save-a', '2026-08-31T10:00:05Z')
-
-  expect(shouldPersistInitialSnapshot(
-    current,
-    snapshot('save-a', '2026-08-31T10:00:00Z'),
-  )).toBe(true)
-  expect(shouldPersistInitialSnapshot(
-    current,
-    snapshot('save-b', '2026-08-31T10:00:05Z'),
-  )).toBe(true)
-})
-
-it('skips rewriting the current browser fallback', () => {
-  const current = snapshot('save-a', '2026-08-31T10:00:05Z')
-
-  expect(shouldPersistInitialSnapshot(current, current)).toBe(false)
-})
-
-const manualDefer = () => {
-  const callbacks: Array<() => void> = []
-  const cancel = vi.fn()
-  const defer = vi.fn((run: () => void) => {
-    callbacks.push(run)
-    return cancel
-  })
-
-  return { callbacks, cancel, defer }
+  vi.stubGlobal('window', { localStorage, setTimeout, clearTimeout })
+  return localStorage
 }
 
-it('writes only the newest scheduled value once', () => {
-  const write = vi.fn()
-  const { callbacks, defer } = manualDefer()
-  const writer = createLatestWriter(write, defer)
-
-  writer.schedule('a')
-  writer.schedule('b')
-  expect(callbacks).toHaveLength(1)
-  callbacks[0]()
-
-  expect(write).toHaveBeenCalledTimes(1)
-  expect(write).toHaveBeenCalledWith('b')
-  expect(defer).toHaveBeenCalledTimes(1)
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
-it('defers again after a scheduled write has run', () => {
-  const write = vi.fn()
-  const { callbacks, defer } = manualDefer()
-  const writer = createLatestWriter(write, defer)
+it('compares live snapshots without decoding storage and writes only changed content', () => {
+  const { snapshot } = createCacheTestModel()
+  const storage = mockStorage(JSON.stringify(snapshot))
+  const normalize = vi.spyOn(gameState, 'normalizeGameStateSnapshot')
 
-  writer.schedule('a')
-  callbacks[0]()
-  writer.schedule('c')
+  startSnapshotCache(snapshot, vi.fn())
+  expect(storage.getItem).not.toHaveBeenCalled()
+  vi.runAllTimers()
+  expect(storage.setItem).not.toHaveBeenCalled()
 
-  expect(defer).toHaveBeenCalledTimes(2)
+  const updated = { ...snapshot, sessionId: 'different-session' }
+
+  startSnapshotCache(updated, vi.fn())
+  vi.runAllTimers()
+  expect(storage.setItem).toHaveBeenCalledExactlyOnceWith(cacheKey, JSON.stringify(updated))
+  expect(normalize).not.toHaveBeenCalled()
 })
 
-it('cancels a pending write on dispose', () => {
-  const write = vi.fn()
-  const { callbacks, cancel, defer } = manualDefer()
-  const writer = createLatestWriter(write, defer)
+it('persists a sync that beats the startup timer even if reading storage fails', () => {
+  const { snapshot } = createCacheTestModel()
+  const latest = { ...snapshot, saveId: 'new' }
+  const storage = mockStorage(null)
 
-  writer.schedule('a')
-  writer.dispose()
-  callbacks[0]()
+  storage.getItem.mockImplementation(() => {
+    throw new Error('Read failed')
+  })
+  const cache = startSnapshotCache(snapshot, vi.fn())
 
-  expect(cancel).toHaveBeenCalledTimes(1)
-  expect(write).not.toHaveBeenCalled()
+  cache.schedule(latest)
+  vi.advanceTimersByTime(0)
+  expect(storage.setItem).toHaveBeenCalledExactlyOnceWith(cacheKey, JSON.stringify(latest))
+  vi.runAllTimers()
+  expect(storage.setItem).toHaveBeenCalledTimes(1)
+  expect(storage.removeItem).not.toHaveBeenCalled()
+})
+
+it('coalesces later writes and clears the older factory if a write fails', () => {
+  const { snapshot } = createCacheTestModel()
+  const storage = mockStorage(null)
+  const cache = startSnapshotCache(snapshot, vi.fn())
+
+  vi.advanceTimersByTime(0)
+  expect(storage.setItem).toHaveBeenCalledExactlyOnceWith(cacheKey, JSON.stringify(snapshot))
+  storage.setItem.mockImplementation(() => {
+    throw new Error('Quota exceeded')
+  })
+  const latest = { ...snapshot, saveId: 'latest' }
+
+  cache.schedule({ ...snapshot, saveId: 'intermediate' })
+  cache.schedule(latest)
+  expect(storage.setItem).toHaveBeenCalledTimes(1)
+  vi.runAllTimers()
+  expect(storage.setItem).toHaveBeenCalledTimes(2)
+  expect(storage.setItem).toHaveBeenLastCalledWith(cacheKey, JSON.stringify(latest))
+  expect(storage.removeItem).toHaveBeenCalledExactlyOnceWith(cacheKey)
+})
+
+it('cancels pending startup and idle writes on disposal', () => {
+  const { snapshot } = createCacheTestModel()
+  const storage = mockStorage(null)
+
+  startSnapshotCache(snapshot, vi.fn()).dispose()
+  const cache = startSnapshotCache(null, vi.fn())
+
+  vi.runAllTimers()
+  cache.schedule(snapshot)
+  cache.dispose()
+  vi.runAllTimers()
+  expect(storage.setItem).not.toHaveBeenCalled()
+})
+
+it.each(['{', '{}'])('rejects an invalid offline fallback (%s)', cached => {
+  mockStorage(cached)
+  const restore = vi.fn()
+
+  startSnapshotCache(null, restore)
+  vi.runAllTimers()
+  expect(restore).not.toHaveBeenCalled()
 })
 
 // Only identity fields matter to the swap; a full snapshot is megabytes.
@@ -92,9 +110,8 @@ const serverResult = (status: 'loading' | 'available' | 'missing' | 'error', err
   error, exportedAtUtc: null, isFresh: false, revision: null, snapshot: null, source: 'none', status,
 })
 
-it('credits only a live snapshot still fresh at hydration', ({ onTestFinished }) => {
+it('credits only a live snapshot still fresh at hydration', () => {
   vi.useFakeTimers()
-  onTestFinished(() => vi.useRealTimers())
   const capturedAt = Date.now()
   const exportedAtUtc = new Date(capturedAt).toISOString()
   const live = {
