@@ -43,6 +43,7 @@ import { RESERVES_MODULE_ID } from './db/modules/reserves'
 import { type RecipeGroup } from './db/recipes'
 import { mapReserveResources } from './db/reserve-resources'
 import { type ResourceId } from './db/resources'
+import { createGroundwaterPumpClaims } from './db/shared-machine-claims'
 import { calculateUnityBudget, getResearchLabUnity } from './db/unity'
 import {
   calculateBuildingDiagnostics,
@@ -183,32 +184,41 @@ const CalculatorBody = ({
     key: string
     moduleId: string
   } | null>(null)
-  // Derivation is cheap; the factory solve behind it is not, so it runs off the
-  // main thread and the previous model stays on screen until it settles.
-  const latestModel = useMemo(() => (
-    latestSnapshot
-      ? deriveCalculatorModel({
-          presetId: factoryPreset.presetId,
-          operatingOverrides: factoryPreset.isModified,
-          contractFullThrottlePreferences: factoryPreset.changes.contracts,
-          worldMineFullThrottlePreferences: factoryPreset.changes.worldMines,
-          machineZoneAssignments,
-          resourcePriorityOverrides: factoryPreset.changes.priorities,
-          revision: latestRevision,
-          snapshot: latestSnapshot,
-        })
-      : null
-  ), [latestRevision, latestSnapshot, machineZoneAssignments, factoryPreset.changes, factoryPreset.presetId, factoryPreset.isModified])
-  const groundwaterPumpClaimIds = (latestModel?.groundwaterPumpClaims ?? [])
-    .map(claim => claim.id)
-    .join('|')
+  const groundwaterPumpClaimIds = useMemo(() => {
+    if (!latestSnapshot) return ''
+
+    return createGroundwaterPumpClaims(latestSnapshot.logisticsZones)
+      .map(claim => claim.id)
+      .join('|')
+  }, [latestSnapshot])
   const machineZoneAssignmentsStorageKey = latestSnapshot?.saveId
     ? `${MACHINE_ZONE_ASSIGNMENTS_KEY}:${encodeURIComponent(latestSnapshot.saveId)}`
     : null
-  const { failed, retry, settled } = useFactoryCalculation(
-    loadedAssignmentsKey === machineZoneAssignmentsStorageKey && factoryPreset.ready ? latestModel : null,
-    calculationVersion,
-  )
+  const settingsReady =
+    loadedAssignmentsKey === machineZoneAssignmentsStorageKey && factoryPreset.ready
+  const latestModel = useMemo(() => {
+    if (!latestSnapshot || !settingsReady) return null
+
+    return deriveCalculatorModel({
+      presetId: factoryPreset.presetId,
+      operatingOverrides: factoryPreset.isModified,
+      contractFullThrottlePreferences: factoryPreset.changes.contracts,
+      worldMineFullThrottlePreferences: factoryPreset.changes.worldMines,
+      machineZoneAssignments,
+      resourcePriorityOverrides: factoryPreset.changes.priorities,
+      revision: latestRevision,
+      snapshot: latestSnapshot,
+    })
+  }, [
+    settingsReady,
+    latestRevision,
+    latestSnapshot,
+    machineZoneAssignments,
+    factoryPreset.changes,
+    factoryPreset.presetId,
+    factoryPreset.isModified,
+  ])
+  const { failed, retry, settled } = useFactoryCalculation(latestModel, calculationVersion)
   const selectedModule = settled?.model.configuredModules.find(
     module => module.id === selectedSectionId,
   )
