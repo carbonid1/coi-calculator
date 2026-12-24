@@ -1,6 +1,6 @@
 # Improve plans
 
-All 20 plans are done.
+Run `ai:improve` to review drafts, deliver ready plans, reconcile open work or audit again.
 
 ## Plans
 
@@ -26,9 +26,32 @@ All 20 plans are done.
 | [018 Remove unused exports](018-remove-unreferenced-exports.md) | DONE | `a8c73da` |
 | [019 Report Bridge capture failures](019-bridge-reports-what-failed.md) | DONE | `78b3dc9` |
 | [020 Guard Mine Storage Control settings startup](020-guard-mine-storage-settings-startup.md) | DONE | `91fd53c` |
+| [021 Correct offshore stock forecasts for balanced deliveries](021-balanced-mine-bursts.md) | DONE | `a50929b` |
+| [022 Check Steam installs even when a drive is missing](022-probe-steam-drives.md) | DONE | `1efd9b7` |
+| [023 Label an unchanged Baseline as calculated](023-baseline-summary.md) | DONE | `75aa6cf` |
+| [024 Keep navigation consistent when a synced area disappears](024-removed-area.md) | READY | — |
+| [025 Pause only at the start of a train jam alert](025-new-jam-pause.md) | READY | — |
+| [026 Remove unreachable source cards from Mines](026-mines-cleanup.md) | READY | — |
+| [027 Count computing at each Office boost rate](027-mixed-office-computing.md) | READY | — |
+| [028 Resolve building requirements across game languages](028-translated-buildings.md) | READY | — |
+| [029 Reject unusable planning definitions before rendering](029-validate-planning-inputs.md) | READY | — |
+| [030 Retain housing and computing in mixed and Default areas](030-mixed-area-inventory.md) | READY | — |
+| [031 Keep Bridge and native fuel data in the same in-game month](031-snapshot-month.md) | READY | — |
+| [032 Run game-independent mod checks without an installed game](032-portable-mod-tests.md) | READY | — |
+| [033 Keep the previous Mine Storage rule active when saving fails](033-mine-rule-save.md) | DRAFT | — |
 
-Use `IN PROGRESS` while verification is pending. Use `TODO` for work that
-hasn't started and include a reason for `BLOCKED` or `REJECTED`.
+## Dependency notes
+
+- Plans 021–026 are independent. Deliver 023, 024 and 026 in order because they edit the same calculator component.
+- Plans 027–032 have no hard dependencies. Serialize changes to the same recorded scenario, model or browser replay and recheck each against the delivery base.
+
+## Needs your call
+
+None.
+
+## Findings considered and rejected
+
+- The production dependency audit traced its high and critical entries to lint and build tools. No affected use in the calculator runtime or mod distribution surfaced.
 
 ## Planning decisions
 
