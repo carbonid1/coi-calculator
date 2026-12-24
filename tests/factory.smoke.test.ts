@@ -858,6 +858,11 @@ it('replays native Office tiers, boost curves, Focus allocations and changed cos
     const lines = model.configuredModules.flatMap(module => buildModuleLines(module, module.presets[0], model.outputModifiers).lines)
       .filter(line => line.recipe.id.startsWith('officeI'))
 
+    for (const ordered of [lines, lines.toReversed()]) {
+      const stats = calculateBuildingStats(ordered, calculateNet(ordered), model.outputModifiers)
+
+      expect(stats.computingTflops).toBe(model.officePlanCalculation.computingTflops)
+    }
     return { model, lines }
   }
   const states = officeCatalog.flatMap((_office, tier) => ([0, 1, 2] as const).map(boost => ({ tier, boost })))
@@ -877,7 +882,6 @@ it('replays native Office tiers, boost curves, Focus allocations and changed cos
   expect(run.model.officePlanCalculation.officeSuppliesPerCycle).toBe(42)
   expect(run.model.officePlanCalculation.computingTflops).toBe(420)
   expect(run.lines.reduce((sum, line) => sum + line.recipe.inputs[0].quantity * line.activeBuildings, 0)).toBe(42)
-  expect(run.lines.reduce((sum, line) => sum + (line.recipe.buildingData?.computingTflops ?? 0) * line.activeBuildings, 0)).toBe(420)
   expect(replay(states.map(state => ({ ...state, running: false }))).model.officePlanCalculation)
     .toMatchObject({ focusPointsCapacity: 0, computingTflops: 0, officeSuppliesPerCycle: 0 })
   expect(replay(states.map(state => ({ ...state, ghost: true }))).model.officePlanCalculation).toEqual(run.model.officePlanCalculation)
@@ -899,7 +903,6 @@ it('replays native Office tiers, boost curves, Focus allocations and changed cos
   expect(updated.model.officePlanCalculation.computingTflops).toBe(840)
   expect(updated.model.officePlanCalculation.focusPointsCapacity).toBeGreaterThan(capacity)
   expect(updated.lines.reduce((sum, line) => sum + line.recipe.inputs[0].quantity * line.activeBuildings, 0)).toBe(63)
-  expect(updated.lines.reduce((sum, line) => sum + (line.recipe.buildingData?.computingTflops ?? 0) * line.activeBuildings, 0)).toBe(840)
   const cost = getFocusDefinitions(changed).reduce((sum, focus) => sum + focus.pointCosts[source.focus[focus.id].targetStep], 0)
 
   expect(updated.model.officePlanCalculation.focusPointsRequired).toBe(cost)

@@ -49,8 +49,8 @@ it('counts physical workers once and applies live recipe power multipliers while
   expect(calculateBuildingStats(lines, result)).toEqual({ workers: 12, electricityKw: 262.5, computingTflops: 24 })
 })
 
-it('keeps computing reservations separate for different prototypes sharing a display name', () => {
-  const second = { ...definition, id: 'OtherMachine', computingTflops: 8 }
+it('keeps computing reservations separate for prototypes sharing a name and rate', () => {
+  const second = { ...definition, id: 'OtherMachine' }
   const recipes: Recipe[] = [
     recipe,
     { ...recipe, id: 'water', gameBuildingId: 'OtherMachine', outputs: [{ resourceId: 'water', quantity: 1 }] },
@@ -58,5 +58,5 @@ it('keeps computing reservations separate for different prototypes sharing a dis
   const { lines } = buildModuleLines(moduleFor(recipes), null, { buildingDefinitions: [definition, second] })
   const result = calculateNet(lines, {}, 90, {}, { salt: 0.5, water: 0.5 })
 
-  expect(calculateBuildingStats(lines, result).computingTflops).toBe(32)
+  expect(calculateBuildingStats(lines, result).computingTflops).toBe(48)
 })

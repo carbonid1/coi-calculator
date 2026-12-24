@@ -130,9 +130,10 @@ export const calculateBuildingStats = (
     }
 
     const prototypeId = result.recipe.gameBuildingId ?? building?.prototypeId ?? result.recipe.building;
-    const current = machineComputing.get(prototypeId);
+    const poolKey = `${prototypeId}:${tflopsPerMachine}`;
+    const current = machineComputing.get(poolKey);
 
-    machineComputing.set(prototypeId, {
+    machineComputing.set(poolKey, {
       effectiveMachines: (current?.effectiveMachines ?? 0) + effectiveMachines,
       tflopsPerMachine,
     });
