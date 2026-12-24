@@ -241,7 +241,10 @@ internal sealed class MineStoragePanel : Column
         m_editor.Hide(); m_new.Show();
     }
     private void selectSensor(Dropdown<MineStorageChoice> dropdown, MineStorageSensor sensor)
-    { select(dropdown, m_storageOptions, sensor.StorageIds.Length == 1 ? sensor.StorageIds[0] : -1); }
+    {
+        select(dropdown, m_storageOptions, sensor.StorageIds.Length == 1 ? sensor.StorageIds[0] : -1,
+            sensor.ProductId);
+    }
     private static MineStorageSensor sensor(MineStorageChoice choice)
     { return new MineStorageSensor { ProductId = choice.ProductId, StorageIds = new int[] { choice.Id } }; }
     private void editorError(string message)
@@ -288,8 +291,13 @@ internal sealed class MineStoragePanel : Column
     {
         MineStorageChoice previous = dropdown.SelectedValue;
         dropdown.SetOptions(choices);
-        select(dropdown, choices, previous == null ? -1 : previous.Id);
+        if (previous == null) dropdown.SetValueIndex(-1, false);
+        else select(dropdown, choices, previous.Id, previous.ProductId);
     }
-    private static void select(Dropdown<MineStorageChoice> dropdown, MineStorageChoice[] choices, int id)
-    { dropdown.SetValueIndex(choices == null ? -1 : Array.FindIndex(choices, choice => choice.Id == id), false); }
+    private static void select(Dropdown<MineStorageChoice> dropdown, MineStorageChoice[] choices,
+        int id, string productId = null)
+    {
+        dropdown.SetValueIndex(choices == null ? -1 : Array.FindIndex(choices,
+            choice => choice.Id == id && choice.ProductId == productId), false);
+    }
 }
