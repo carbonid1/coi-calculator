@@ -23,4 +23,4 @@ Credit a successful fresh live server snapshot toward the first one-minute inter
 
 ## Acceptance and risks
 
-Prove one capture on a fresh visible startup using the replay counter or equivalent, with a bounded observation before the next due poll. Exercise fake timers, delayed hydration, hidden/resumed, failed startup and forced sync. Run affected tests and node --test tests/browser.smoke.mjs including 304. Never delay recovery or permit overlapping requests.
+Prove one capture on a fresh visible startup using the replay counter or equivalent, with a bounded observation before the next due poll. Exercise fake timers, delayed hydration, hidden/resumed, failed startup and forced sync. Run affected tests and node --test tests/browser.smoke.mjs including 304. Never delay recovery or permit overlapping requests. Require server freshness and a capture age of at least zero and under 20,000 ms at hydration. The first ready() in the browser replay provides a point to check snapshotRequests relative to the first page load.

@@ -23,4 +23,4 @@ Send the calculation with the settled response discriminator and revision. Recon
 
 ## Acceptance and risks
 
-Prove a fresh solve, exact restore, changed inventory with reusable input, preview and superseded job still pair with the correct model. Compare message size or transfer cost on the fixture. Run affected worker, scheduling and hook checks plus headless browser smoke. Do not attach an earlier result to the newest queued model.
+Prove a fresh solve, exact restore, changed inventory with reusable input, preview and superseded job still pair with the correct model. Compare message size or transfer cost on the fixture. Run affected worker, scheduling and hook checks plus headless browser smoke. Do not attach an earlier result to the newest queued model. Verify the client message handler while A is active and B queued. Pair A with its original model and preserve any preview’s independent revision.

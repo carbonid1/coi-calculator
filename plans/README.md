@@ -52,14 +52,14 @@ Run `ai:improve` to review drafts, deliver ready plans, reconcile open work or a
 | [041 Recover the Supply trail when an area disappears](041-supply-scope.md) | DONE | `6912110` |
 | [042 Show blocked shipping in the world mine summary](042-shipping-status.md) | DONE | `3011733` |
 | [043 Require an explicit sensor choice after a storage changes product](043-sensor-product.md) | DONE | `e580958` |
-| [047 Check only relevant flows during solver retries](047-deficit-probes.md) | DRAFT | — |
-| [048 Reuse the fresh server import for the first polling interval](048-first-poll.md) | DRAFT | — |
-| [049 Keep sync status changes from rerendering factory cards](049-sync-render.md) | DRAFT | — |
-| [050 Return only the calculation when the worker settles](050-worker-reply.md) | DRAFT | — |
-| [051 Reuse invariant demand calculations across propagation passes](051-demand-loop.md) | DRAFT | — |
-| [052 Derive the calculator model once saved settings are ready](052-ready-model.md) | DRAFT | — |
-| [053 Skip decoding the unused browser fallback on live startup](053-snapshot-fallback.md) | DRAFT | — |
-| [054 Avoid serializing the same irrigation inputs throughout a solve](054-irrigation-lookups.md) | DRAFT | — |
+| [047 Check only relevant flows during solver retries](047-deficit-probes.md) | READY | — |
+| [048 Reuse the fresh server import for the first polling interval](048-first-poll.md) | READY | — |
+| [049 Keep sync status changes from rerendering factory cards](049-sync-render.md) | READY | — |
+| [050 Return only the calculation when the worker settles](050-worker-reply.md) | READY | — |
+| [051 Reuse invariant demand calculations across propagation passes](051-demand-loop.md) | READY | — |
+| [052 Derive the calculator model once saved settings are ready](052-ready-model.md) | READY | — |
+| [053 Skip decoding the unused browser fallback on live startup](053-snapshot-fallback.md) | READY | — |
+| [054 Avoid serializing the same irrigation inputs throughout a solve](054-irrigation-lookups.md) | READY | — |
 
 ## Dependency notes
 

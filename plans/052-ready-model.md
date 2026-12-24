@@ -23,4 +23,4 @@ Use the existing claim definition to obtain IDs independently and apply the exis
 
 ## Acceptance and risks
 
-Count derivations before readiness and show none run with pending settings. Check identical IDs and the first usable model on baseline and a saved forecast. Exercise missing snapshots, switching saves and restored assignments, run affected checks and the maintained headless browser smoke. Keep the UI identical.
+Count derivations before readiness and show none run with pending settings. Check identical IDs and the first usable model on baseline and a saved forecast. Exercise missing snapshots, switching saves and restored assignments, run affected checks and the maintained headless browser smoke. Keep the UI identical. Pending means the current save-key and preset readiness check. Preserve behavior during same-save zone changes so a claim list update alone does not clear the worker or the visible result. Check saved pump choices and switching saves separately from navigation smoke.

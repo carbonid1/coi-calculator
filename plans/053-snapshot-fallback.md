@@ -23,4 +23,4 @@ On live startup avoid decoding and validating an unused fallback. Preserve timel
 
 ## Acceptance and risks
 
-Demonstrate zero fallback normalization on a live load. Verify that valid offline data works, malformed data is rejected, a newer sync wins and a storage failure leaves no older fallback where removal works. Preserve same-factory write suppression for identical content. Run affected storage and sync tests and headless browser smoke.
+Demonstrate zero fallback normalization on a live load. Verify that valid offline data works, malformed data is rejected, a newer sync wins and a storage failure leaves no older fallback where removal works. Preserve same-factory write suppression for identical content. Run affected storage and sync tests and headless browser smoke. Include the race where sync succeeds before the initial timer and a storage comparison read throws but a write can still succeed.

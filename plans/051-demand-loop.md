@@ -23,4 +23,4 @@ Hoist line and resource facts that are genuinely constant within one calculateNe
 
 ## Acceptance and risks
 
-Measure the incremental benefit on the recorded presets after 047. Compare complete results including ordered flow maps, sets and blockers for both presets. Verify local versus global supply, restricted inputs, fallback and shared capacity with affected Vitest, recorded factory and processing chains. Keep only simplifications with measurable benefit.
+Measure the incremental benefit on the recorded presets after 047. Compare complete results including ordered flow maps, sets and blockers for both presets. Verify local versus global supply, restricted inputs, fallback and shared capacity with affected Vitest, recorded factory and processing chains. Keep only simplifications with measurable benefit. Check all callers of getOutputDemandRatio, including initial allocation outside propagation. Use the normalized unfiltered tests/fixtures/factory.json.gz through deriveCalculatorModel and calculateFactoryCalculation(model.factoryCalculationInput) for baseline and next. Compare complete results with map and set entries in order.

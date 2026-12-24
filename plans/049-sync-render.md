@@ -23,4 +23,4 @@ Keep the header current without reconstructing the settled calculator body on pr
 
 ## Acceptance and risks
 
-Count Default card work across start and completion of an unchanged sync and show it disappears while the header updates. Verify a real data change, stale/unavailable transitions, startup and recovery still render. Run affected checks and the maintained headless browser smoke including keyboard sync, saved presets, navigation and stable focus. Avoid a custom comparison that can mask updates.
+Count Default card work across start and completion of an unchanged sync and show it disappears while the header updates. Verify a real data change, stale/unavailable transitions, startup and recovery still render. Run affected checks and the maintained headless browser smoke including keyboard sync, saved presets, navigation and stable focus. Avoid a custom comparison that can mask updates. Measure an unchanged 304 with a new timestamp and stable freshness separately from a real transition across the freshness boundary.
