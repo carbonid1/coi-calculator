@@ -3,7 +3,7 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 minimumReleaseAgeExclude:
-  - '@carbonid1/design-system@7.3.0 || 8.0.0 || 9.0.0 || 10.3.0 || 11.0.0 || 12.0.0 || 12.1.0 || 12.2.0 || 12.2.1 || 12.2.2'
+  - '@carbonid1/*'
   # Let the design system select its Base UI peer and matching utilities immediately.
   - '@base-ui/react'
   - '@base-ui/utils'
